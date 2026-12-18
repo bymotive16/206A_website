@@ -49,7 +49,7 @@ T = {"zh": {
     "supply_area": "积木区", "build_area": "搭建区", "robot": "机械臂底座",
     "v1": "总览", "v23": "近景", "v4": "搭建区", "v5": "特写",
     "top": "俯视", "side": "侧视：拍照高度",
-    "h1": "总览 约 48 cm", "h23": "近景 约 34 cm", "h5": "特写 约 33 cm", "table": "桌面",
+    "h1": "总览 42–46 cm", "h23": "近景 33–36 cm", "h5": "特写 33 cm", "table": "桌面", "temple_h": "Temple 15.5 cm",
     # world
     "w_title": "规划世界", "w_sub": "机器人对场景的认识",
     "w_items": ["机械臂、夹爪、相机支架", "测量得到的桌面", "每块积木的估计位姿", "认不出的占用空间"],
@@ -312,23 +312,34 @@ def scanviews(t):
     # robot base
     b.append(f'<path d="M{sx(-0.06):.1f},{H - 22} A{0.06 * s:.1f},{0.06 * s:.1f} 0 0 1 {sx(0.06):.1f},{H - 22}" fill="#fff" stroke="{INK}" stroke-width="1.3"/>')
     b.append(text(sx(0), H - 30, t["robot"], 12, 400, MUTED))
-    # side view: heights
-    X0, Y0 = 690, 60
+    # side view: camera heights above the table, to scale, with a ruler
+    X0 = 690
     b.append(f'<line x1="{X0 - 10}" y1="20" x2="{X0 - 10}" y2="{H - 20}" stroke="{LINE}"/>')
     b.append(text(X0 + 10, 34, t["side"], 15, 700, MUTED, "start"))
-    base = H - 60
-    k = 680  # px per metre
-    b.append(f'<line x1="{X0 + 10}" y1="{base}" x2="{W - 24}" y2="{base}" stroke="{INK}" stroke-width="1.5"/>')
+    base, k = H - 50, 700            # px per metre
+    rx = X0 + 26
+    b.append(f'<line x1="{rx}" y1="{base}" x2="{rx}" y2="{base - 0.5 * k}" stroke="{MUTED}" stroke-width="1"/>')
+    for cm in range(0, 51, 10):
+        y = base - cm / 100 * k
+        b.append(f'<line x1="{rx - 5}" y1="{y:.1f}" x2="{rx}" y2="{y:.1f}" stroke="{MUTED}"/>' + text(rx - 9, y + 4, f"{cm}", 11, 400, MUTED, "end"))
+    b.append(text(rx - 9, base - 0.5 * k - 14, "cm", 11, 400, MUTED, "end"))
+    b.append(f'<line x1="{rx}" y1="{base}" x2="{W - 24}" y2="{base}" stroke="{INK}" stroke-width="1.5"/>')
     b.append(text(W - 26, base + 20, t["table"], 13, 400, MUTED, "end"))
-    b.append(f'<rect x="{X0 + 160}" y="{base - 50 * k / 1000:.1f}" width="10" height="{50 * k / 1000:.1f}" fill="{THIN}" stroke="{INK}"/>')
-    for (hgt, label, col, cx) in [(0.48, t["h1"], INK, X0 + 70), (0.34, t["h23"], TAPE, X0 + 140), (0.33, t["h5"], BRONZE, X0 + 210)]:
+    # a standing block (50 mm) and the finished Temple (155 mm), to scale
+    b.append(f'<rect x="{X0 + 210}" y="{base - 0.05 * k:.1f}" width="{0.01 * k:.1f}" height="{0.05 * k:.1f}" fill="{THIN}" stroke="{INK}"/>')
+    tx = X0 + 248
+    for (dx, z0, w, h, col) in [(0, 0, 0.01, 0.05, THIN), (0.04, 0, 0.01, 0.05, THIN), (-0.005, 0.05, 0.055, 0.02, THICK),
+                                (0.012, 0.07, 0.01, 0.05, THIN), (0.03, 0.07, 0.01, 0.05, THIN), (0.005, 0.12, 0.045, 0.01, THIN), (0.0075, 0.13, 0.04, 0.025, THICK)]:
+        b.append(f'<rect x="{tx + dx * k:.1f}" y="{base - (z0 + h) * k:.1f}" width="{w * k:.1f}" height="{h * k:.1f}" fill="{col}" stroke="{INK}" stroke-width="1"/>')
+    b.append(text(tx + 0.025 * k, base - 0.155 * k - 8, t["temple_h"], 11, 400, MUTED))
+    cams = [(0.44, t["h1"], INK, X0 + 80), (0.345, t["h23"], TAPE, X0 + 150), (0.33, t["h5"], BRONZE, X0 + 215)]
+    for (hgt, label, col, cx) in cams:
         yy = base - hgt * k
         b.append(f'<rect x="{cx - 12}" y="{yy - 8:.1f}" width="24" height="10" fill="{col}"/>')
-        b.append(f'<path d="M{cx - 6},{yy + 2:.1f} L{cx - 30},{base} M{cx + 6},{yy + 2:.1f} L{cx + 30},{base}" stroke="{col}" stroke-opacity="0.45" stroke-dasharray="3 3" fill="none"/>')
-        b.append(f'<line x1="{cx + 16}" y1="{yy - 3:.1f}" x2="{W - 24}" y2="{yy - 3:.1f}" stroke="{col}" stroke-opacity="0.25"/>')
-    b.append(text(W - 26, base - 0.48 * k - 10, t["h1"], 13, 600, INK, "end"))
-    b.append(text(W - 26, base - 0.34 * k - 26, t["h23"], 13, 600, TAPE, "end"))
-    b.append(text(W - 26, base - 0.33 * k + 16, t["h5"], 13, 600, BRONZE, "end"))
+        b.append(f'<path d="M{cx - 6},{yy + 2:.1f} L{cx - 32},{base} M{cx + 6},{yy + 2:.1f} L{cx + 32},{base}" stroke="{col}" stroke-opacity="0.4" stroke-dasharray="3 3" fill="none"/>')
+    b.append(text(W - 26, base - 0.44 * k - 6, t["h1"], 13, 600, INK, "end"))
+    b.append(text(W - 26, base - 0.345 * k - 10, t["h23"], 13, 600, TAPE, "end"))
+    b.append(text(W - 26, base - 0.33 * k + 18, t["h5"], 13, 600, BRONZE, "end"))
     return svg(W, H, "".join(b), "camera views")
 
 

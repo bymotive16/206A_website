@@ -21,8 +21,8 @@
   <h2><span class="n">2</span>搭建流程</h2>
   <p>一次搭建分两段：准备阶段只做一次，之后对每一块积木重复同一个循环（图 2-1）。2.1 和 2.2 逐步说明两段的内容，2.3 和 2.4 分别展开其中两步。</p>
   <figure class="fig-wide">
-    <div class="fig-svg bare"><!--#include "assets/fig/zh_flow.svg"--></div>
-    <figcaption><b>图 2-1　一次搭建的流程。</b>灰色编号为准备阶段，铜色编号为每块积木的循环。放置检查发现问题时走棕色的修复路径。</figcaption>
+    <div class="fig-svg"><!--#include "assets/fig/zh_flow.svg"--></div>
+    <figcaption><b>图 2-1　一次搭建的流程。</b>上面是准备阶段，下面是每块积木的循环。放置检查发现问题时走棕色的修复路径。</figcaption>
   </figure>
 
   <h3><span class="sn">2.1</span>准备阶段</h3>
@@ -47,12 +47,12 @@
   <p class="ref">对应 2.1 第 4 步和 2.2 第 2 步。</p>
   <figure class="fig-wide">
     <div class="fig-svg bare"><!--#include "assets/fig/zh_scan.svg"--></div>
-    <figcaption><b>图 2-2　相机拍照的位置和高度。</b>左：俯视，各框是每张照片覆盖的范围，② 和 ③ 的重叠部分用斜线表示。右：侧视，三种拍照高度。</figcaption>
+    <figcaption><b>图 2-2　相机拍照的位置和高度。</b>左：俯视，各框是每张照片覆盖的范围，② 和 ③ 的重叠部分用斜线表示。右：侧视，按比例绘制，旁边是一块立着的积木（5 cm）和搭好的 Temple（15.5 cm）。</figcaption>
   </figure>
-  <p>从总览高度（约 48 cm）测量时，立体深度会把 PLA 顶面读低几毫米，窄的顶面也会读宽，薄块和厚块容易认错。所以扫描分几步完成：</p>
+  <p>拍照高度不是固定值，程序按积木区的大小计算：相机要高到让需要的范围完整进入画面。实验中积木区的边长大约 20 到 30 cm，对应的总览高度是 42 到 46 cm。从这个高度测量时，立体深度会把 PLA 顶面读低几毫米，窄的顶面也会读宽，薄块和厚块容易认错，所以扫描分几步完成：</p>
   <dl class="legend">
     <dt><span class="dot" style="background:#1b1d21"></span>① 总览</dt><dd>一张照片看全积木区，知道大概有什么。</dd>
-    <dt><span class="dot" style="background:#2a5ea6"></span>② ③ 近景</dt><dd>降到约 34 cm，左右各拍一张。两张有重叠，每块积木至少在一张里完整出现；两张都看到的积木，结论一致才采用。</dd>
+    <dt><span class="dot" style="background:#2a5ea6"></span>② ③ 近景</dt><dd>相机降到 33 到 36 cm，左右各拍一张。两张有重叠，每块积木至少在一张里完整出现；两张都看到的积木，结论一致才采用。</dd>
     <dt><span class="dot" style="background:#5e6269"></span>④ 搭建区</dt><dd>确认搭建区是空的，或者找出上次已经搭好的部分。</dd>
     <dt><span class="dot" style="background:#8a5b3b"></span>⑤ 特写</dt><dd>每次抓取前，在要拿的那块积木正上方约 33 cm 再拍一张。</dd>
   </dl>
