@@ -27,8 +27,8 @@
   --bronze: #8a5b3b;
   --graphite: #5e6269;
 
-  --sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Schibsted Grotesk", "Helvetica Neue", Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --serif: "Literata", Georgia, "Times New Roman", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 
   --text: 44rem;      /* reading column, ~70 characters of the serif */
@@ -64,9 +64,9 @@ code { font-family: var(--mono); font-size: 0.84em; background: var(--plate); pa
   border-bottom: 1px solid var(--rule); backdrop-filter: saturate(1.4) blur(6px); }
 .bar-in { max-width: var(--page); margin: 0 auto; padding: 0 1.5rem; height: 4.25rem;
   display: flex; align-items: center; gap: 2rem; }
-.mark { display: flex; align-items: center; gap: 0.6rem; font-family: var(--sans); font-weight: 700;
-  font-size: 1.125rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.mark svg { width: 26px; height: 18px; }
+.mark { display: flex; align-items: center; gap: 0.65rem; font-family: var(--sans); font-weight: 700; letter-spacing: -0.01em;
+  font-size: 1.3rem; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.mark svg { width: 32px; height: 22px; }
 .nav { display: flex; gap: 1.6rem; margin-left: auto; font-family: var(--sans); font-size: 1.0625rem; font-weight: 500; }
 .nav a { color: var(--muted); text-decoration: none; padding: 1.15rem 0; border-bottom: 2px solid transparent; white-space: nowrap; }
 .nav a:hover { color: var(--ink); }
@@ -91,13 +91,13 @@ code { font-family: var(--mono); font-size: 0.84em; background: var(--plate); pa
 
 /* ---------- article layout with "on this page" ---------- */
 .doc { max-width: var(--page); margin: 0 auto; padding: 3rem 1.5rem 5rem;
-  display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 3.5rem; }
-.toc { position: sticky; top: 6rem; align-self: start; font-family: var(--sans); font-size: 0.975rem; }
-.toc p { color: var(--muted); font-weight: 600; margin: 0 0 0.6rem; }
+  display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 3rem; }
+.toc { position: sticky; top: 6rem; align-self: start; font-family: var(--sans); font-size: 1.0625rem; }
+.toc p { color: var(--ink); font-weight: 700; margin: 0 0 0.75rem; }
 .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
-.toc li { counter-increment: t; margin: 0 0 0.45rem; }
-.toc a { color: var(--muted); text-decoration: none; display: grid; grid-template-columns: 1.4rem 1fr; }
-.toc a::before { content: counter(t); color: #9aa0a9; font-variant-numeric: tabular-nums; }
+.toc li { counter-increment: t; margin: 0 0 0.6rem; line-height: 1.45; }
+.toc a { color: #3d424a; font-weight: 500; text-decoration: none; display: grid; grid-template-columns: 1.6rem 1fr; }
+.toc a::before { content: counter(t); color: var(--tape); font-weight: 600; font-variant-numeric: tabular-nums; }
 .toc a:hover { color: var(--ink); }
 .prose { max-width: var(--text); }
 .prose > section { margin: 0 0 3.5rem; }

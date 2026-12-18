@@ -10,6 +10,17 @@ INK, MUTED, RULE, TAPE, BRONZE, PLATE = "#1b1d21", "#5a606b", "#c9d0d8", "#2a5ea
 FONT = "'Schibsted Grotesk','Microsoft YaHei','PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif"
 
 T = {
+    "en": {
+        "before": "Preparation: once per build", "loop": "Repeated for every block",
+        "design": ("Design", "3D editor in the browser"), "check": ("Check design", "rules · order · physics"),
+        "calib": ("Calibrate", "camera, table, fingers"), "scan": ("Scan supply", "overview + close views"),
+        "order": ("Check stock", "asks for missing blocks"), "once": "one-time",
+        "route": ("Choose a block", "5 pick routes"), "pick": ("Close-up", "confirm the pose"),
+        "plan": ("Plan the cycle", "IK · collision · RRT"), "exec": ("Execute", "release on contact"),
+        "verify": ("Check placement", "depth + rendering"),
+        "ok": "placed", "bad": "off or fallen", "repair": ("Repair", "re-place, stand up, swap"),
+        "next": "Next block", "done": "all placed", "final": ("Final check", "whole structure"),
+    },
     "zh": {
         "before": "准备阶段：每次搭建做一次",
         "loop": "每一块积木重复一次",
@@ -101,7 +112,7 @@ def flow(t):
     for i, (x, k) in enumerate(zip(xs, keys)):
         dash = k == "calib"
         b.append(box(x, 52, 168, 72, *t[k], stroke=MUTED if dash else INK))
-        if k == "calib":
+        if k == "calib" and t["once"] == "一次性":
             b.append(f'<text x="{x + 160}" y="70" text-anchor="end" font-size="12" fill="{MUTED}">{t["once"]}</text>')
         if i:
             b.append(arrow(xs[i - 1] + 168, 88, x - 4, 88))

@@ -1,0 +1,105 @@
+<!--{"title": "System Architecture", "section": "design", "page": "architecture",
+"lede": "Getting from a design to a finished structure takes calibration, perception, planning, execution and checking. This page walks through one build from start to finish, then shows how the software is organised and what each module does.",
+"tags": ["UR7e", "Robotiq Hand-E", "Wrist RealSense", "MuJoCo", "OpenCV", "ROS 2"],
+"toc": [["overview", "Overview"], ["pipeline", "Build pipeline"], ["software", "Software architecture"], ["modules", "Modules"]]}-->
+
+<section id="overview">
+  <h2><span class="n">1</span>Overview</h2>
+  <figure class="fig-wide">
+    <div class="trio">
+      <div class="frame"><img src="../assets/img/scene/design_view.jpg" alt="The Temple design in the web editor"><p><span class="iok">Input</span>Design in the editor</p></div>
+      <div class="frame"><img src="../assets/img/scene/scene_supply.jpg" alt="Fourteen blocks scattered in the supply area"><p><span class="iok">Input</span>Loose blocks on the table</p></div>
+      <div class="frame"><img src="../assets/img/scene/scene_built.jpg" alt="The finished Temple structure"><p><span class="iok out">Output</span>The built structure</p></div>
+    </div>
+    <figcaption><b>Figure 1-1. Inputs and output.</b> The example is Temple: ten blocks in three tiers, standing on four thin posts. The left image is from the project's web editor; the other two are from the MuJoCo simulation. [Draft: replace the middle and right images with lab photos.]</figcaption>
+  </figure>
+  <p>The user lays out a structure in a web editor. There are thin and thick blocks, and each block can stand, lie on its long edge or lie flat. A separate supply area on the table holds loose blocks in no particular arrangement, more than the design needs.</p>
+  <p>The system does the rest. It decides whether the design can be built, finds suitable blocks in the supply area, plans every pick and place, checks each block after releasing it and corrects what went wrong.</p>
+</section>
+
+<section id="pipeline">
+  <h2><span class="n">2</span>Build pipeline</h2>
+  <p>A build has two parts: a preparation stage that runs once, and a loop that runs once per block (Figure 2-1). Sections 2.1 and 2.2 go through both parts step by step; 2.3 and 2.4 expand on two of the steps.</p>
+  <figure class="fig-wide">
+    <div class="fig-svg"><!--#include "assets/fig/en_flow.svg"--></div>
+    <figcaption><b>Figure 2-1. One build.</b> Top: preparation. Bottom: the loop for each block. When the placement check finds a problem, the build follows the bronze repair path.</figcaption>
+  </figure>
+
+  <h3><span class="sn">2.1</span>Preparation</h3>
+  <ol class="timeline">
+    <li><span class="blk thick">1</span><h4>Design</h4><p class="out">Material, pose and position of every block</p><p>Blocks are placed in a 3D editor and snap to a 5 mm grid and to the edges and centres of their neighbours.</p></li>
+    <li><span class="blk thick">2</span><h4>Check design</h4><p class="out">A build order, or the reason it cannot be built</p><p>Design rules first, then a search for an order the gripper can carry out, then a physics test of every intermediate stage.</p></li>
+    <li><span class="blk thick">3</span><h4>Calibrate</h4><p class="out">Camera pose, depth correction, table, finger length</p><p>About 15 views, fully automatic. Only repeated after changing robots or bumping the camera.</p></li>
+    <li><span class="blk thick">4</span><h4>Scan supply</h4><p class="out">Position, material and pose of every block</p><p>The camera confirms each block from several viewpoints, <a href="#views">see 2.3</a>.</p></li>
+    <li><span class="blk thick">5</span><h4>Check stock</h4><p class="out">The final build order</p><p>The order is confirmed against the blocks actually on the table. If a material or pose is missing, the operator is asked to add it before the build starts.</p></li>
+  </ol>
+
+  <h3><span class="sn">2.2</span>Each block</h3>
+  <ol class="timeline">
+    <li><span class="blk thin">1</span><h4>Choose a block</h4><p class="out">Which block, and how to pick it</p><p>The system first decides which resting pose in the stock suits the target best, then chooses one block in that pose.</p></li>
+    <li><span class="blk thin">2</span><h4>Close-up</h4><p class="out">A more accurate pose of that block</p><p>The camera takes one image from about 33 cm directly above the block, then the arm goes straight in to grasp it, <a href="#views">see 2.3</a>.</p></li>
+    <li><span class="blk thin">3</span><h4>Plan the cycle</h4><p class="out">A full trajectory from pick to release</p><p>Every motion is planned and collision-checked before the arm moves, <a href="#precompute">see 2.4</a>.</p></li>
+    <li><span class="blk thin">4</span><h4>Execute</h4><p class="out">The block at its target</p><p>The arm lowers the block slowly and opens the gripper once the wrist force sensor feels contact.</p></li>
+    <li><span class="blk thin">5</span><h4>Check placement</h4><p class="out">In place, shifted, fallen or missing</p><p>Errors above 5 mm or 7° are corrected. A placed block is only moved again when at least two camera views agree that it is wrong.</p></li>
+  </ol>
+
+  <h3 id="views"><span class="sn">2.3</span>Camera views during a scan</h3>
+  <p class="ref">Expands step 4 of 2.1 and step 2 of 2.2.</p>
+  <figure class="fig-wide">
+    <div class="fig-svg bare"><!--#include "assets/fig/en_scan.svg"--></div>
+    <figcaption><b>Figure 2-2. Where and how high the camera looks.</b> Left: top view; each outline is the area one image covers, and the hatched band is where views ② and ③ overlap. Right: side view to scale, with a standing block (5 cm) and the finished Temple (15.5 cm) for reference.</figcaption>
+  </figure>
+  <p>The camera height is computed from the size of the supply area, so that the area to be imaged fits in the frame. In our runs the supply area was about 20 to 30 cm on a side, which puts the overview at 42 to 46 cm. From that distance the stereo depth reads PLA tops a few millimetres low and narrow tops too wide, and thin and thick blocks are easily confused. The scan therefore takes several images:</p>
+  <dl class="legend">
+    <dt><span class="dot" style="background:#1b1d21"></span>① Overview</dt><dd>One image of the whole supply area, to see roughly what is there.</dd>
+    <dt><span class="dot" style="background:#2a5ea6"></span>② ③ Close views</dt><dd>The camera drops to 33 to 36 cm and takes one image of each half. The two overlap, so every block appears whole in at least one; a block seen in both is only accepted when the two agree.</dd>
+    <dt><span class="dot" style="background:#5e6269"></span>④ Build area</dt><dd>Confirms that the build area is empty, or finds the part of the structure that is already standing.</dd>
+    <dt><span class="dot" style="background:#8a5b3b"></span>⑤ Close-up</dt><dd>Before every pick, one more image from about 33 cm above the block that is about to be picked.</dd>
+  </dl>
+  <p>A block that cannot be identified clearly gets an extra image of its own.</p>
+
+  <h3 id="precompute"><span class="sn">2.4</span>Plan first, then move</h3>
+  <p class="ref">Expands steps 1 to 3 of 2.2.</p>
+  <p>Choosing the block, choosing how to pick it and planning the trajectory all happen in computation. The system tries candidate plans in turn; if any segment of a plan is infeasible, that plan is dropped and the next one is tried, while the arm stays still. The arm only executes motions that have been fully planned and checked for collisions, which is why on the real robot it goes straight to the block and straight to the target.</p>
+</section>
+
+<section id="software">
+  <h2><span class="n">3</span>Software architecture</h2>
+  <figure class="fig-wide">
+    <div class="fig-svg bare"><!--#include "assets/fig/en_layers.svg"--></div>
+    <figcaption><b>Figure 3-1. Software layers.</b> White boxes are our code; the light bronze labels are drivers provided by the lab. The rounded labels under the executor are modules shared by several parts of the system.</figcaption>
+  </figure>
+  <p>The software has five layers (Figure 3-1). The user works in the browser, and the web server turns each action into a background job, such as checking a structure, running a simulation, calibrating or building on the robot. Only one job runs at a time. The executor makes every decision during a build: scanning, choosing blocks, planning, executing and checking.</p>
+  <p>The executor controls the robot through a small interface: read the joint angles, run a trajectory, open or close the gripper, capture an image, read the force sensor. The simulation backend implements this interface with MuJoCo. The robot backend forwards each request to the ROS 2 bridge, which talks to the lab's drivers. As a result the same executor code runs in simulation and on the robot, and the main program does not need ROS installed.</p>
+
+  <h3><span class="sn">3.1</span>Planning world</h3>
+  <figure class="fig-wide"><div class="fig-svg bare"><!--#include "assets/fig/en_world.svg"--></div><figcaption><b>Figure 3-2. The planning world.</b> Modules on the left update it; modules on the right compute with it.</figcaption></figure>
+  <p>Most modules work together through the planning world (Figure 3-2), which holds the robot's current picture of the scene: the geometry of the arm, the measured table, the estimated pose of every block, and anything the camera sees but cannot identify, which is treated as an obstacle. Perception and the placement check update it with every new observation, and inverse kinematics, collision checking, motion planning and the build-order check all compute against it. Simulation and the real robot use the same planning world; only the source of the observations differs.</p>
+</section>
+
+<section id="modules">
+  <h2><span class="n">4</span>Modules</h2>
+  <p>In the order they are used during a build. Each entry gives the input and output first, then the method and the tools it relies on.</p>
+  <div class="specs">
+    <div class="spec"><div class="spec-h"><span class="blk ink">1</span><h4>Calibration</h4><ul class="tools"><li>OpenCV: tag detection, initial estimate</li><li>Optimisation: our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>Tag images from about 15 views, with joint angles</span><span class="arr">→</span><span>camera pose on the flange, depth correction, table plane, finger length</span></p><p>A few small wrist rotations and OpenCV's hand-eye solvers give a first estimate. Levenberg–Marquardt then refines the camera mount, the tag pose and the tag size together, down-weighting corners that disagree. The finger length is measured by touching the table with the wrist force sensor. <a class="more" href="../implementation/calibration.html">Calibration</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">2</span><h4>Structure check</h4><ul class="tools"><li>MuJoCo: physics, geometric distance</li><li>Search: our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>The designed blocks</span><span class="arr">→</span><span>a build order and the grasps allowed at each step, or the reason it cannot be built</span></p><p>Five design rules come first. A depth-first search with memoisation then looks for an order in which supports go down first, nothing blocks a slot from above, and the gripper can close, open fully and retreat without touching placed blocks. Finally each block is added in a physics simulation, which must stay stable with every block 2.5 mm off. <a class="more" href="../implementation/planning.html">Planning</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">3</span><h4>Perception</h4><ul class="tools"><li>OpenCV, NumPy</li><li>Pipeline: our design</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>One RGB-D frame and the joint angles at capture</span><span class="arr">→</span><span>position, heading, material and pose of every block</span></p><p>The depth image becomes a point cloud, the table plane is fitted, and a 1 mm height map is split into one layer per resting pose. Each layer is searched for connected regions, and rectangles of known size are fitted to them. Colour edges fill in outlines the depth image leaves incomplete. <a class="more" href="../implementation/perception.html">Perception</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">4</span><h4>Block and route choice</h4><ul class="tools"><li>Our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>Material and target pose of the next block, the stock</span><span class="arr">→</span><span>which block, and how to pick it</span></p><p>There are five routes: pick it as it is, turn it 90° in the hand, stand it up and knock it flat, set it down in a staging area and re-grasp, or pinch its sides at an angle to keep it standing. Blocks already in the build area, blocks without failed attempts and blocks already in the right pose come first, and poses that later steps will need are kept in reserve. <a class="more" href="../implementation/planning.html">Planning</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">5</span><h4>Inverse kinematics</h4><ul class="tools"><li>Derived and implemented by us</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>A target gripper pose</span><span class="arr">→</span><span>six joint angles</span></p><p>A closed-form solution from the UR7e's geometry gives up to eight solutions; the one closest to the current pose that is free of collisions is used. The elbow is limited to 155° after a calibration view once folded the arm onto itself. <a class="more" href="../implementation/planning.html">Planning</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">6</span><h4>Collision checking</h4><ul class="tools"><li>MuJoCo: convex distance</li><li>Rules: our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>Joint angles and the planning world</span><span class="arr">→</span><span>collision or not, and the closest distance</span></p><p>Bounding spheres rule out distant objects quickly; exact distances between convex shapes are computed for the rest. The fingers are checked separately, including the full width of the open gripper. <a class="more" href="../implementation/planning.html">Planning</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">7</span><h4>Motion planning</h4><ul class="tools"><li>Our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>Start and goal</span><span class="arr">→</span><span>a timed joint trajectory</span></p><p>A straight joint-space line is used when it is free; otherwise RRT-Connect finds a path, which is then shortened. Near the table and the blocks the gripper moves in straight Cartesian lines. The result is timed under joint velocity and acceleration limits. <a class="more" href="../implementation/planning.html">Planning</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">8</span><h4>Execution</h4><ul class="tools"><li>Lab: UR driver, gripper service</li><li>ROS 2 bridge: our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>A joint trajectory</span><span class="arr">→</span><span>arm motion, block released</span></p><p>Trajectories go through the ROS 2 bridge to the UR trajectory controller. To place a block the arm descends at 8 mm/s and treats a wrist force above 6 N as contact, then opens the gripper. <a class="more" href="../implementation/execution.html">Execution &amp; Recovery</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">9</span><h4>Placement check</h4><ul class="tools"><li>Our implementation</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>One to three images taken after release</span><span class="arr">→</span><span>in place, shifted, fallen or missing, with the measured pose</span></p><p>The measured height map is compared with the one expected from the design. When that is not conclusive, candidate poses are rendered and compared with the depth, edges and colours in the images, and the best match is taken. <a class="more" href="../implementation/execution.html">Execution &amp; Recovery</a></p></div></div>
+    <div class="spec"><div class="spec-h"><span class="blk ink">10</span><h4>Simulation</h4><ul class="tools"><li>MuJoCo</li><li>Scene and camera model: built by us</li></ul></div>
+      <div class="spec-b"><p class="flowline"><span>A design and a random supply area</span><span class="arr">→</span><span>a complete simulated build, with video</span></p><p>One scene builder produces three MuJoCo worlds: the physics simulation, the collision world used for planning, and a gripper-only world for fast checks. The simulated camera reproduces the RealSense's stereo depth noise, so the whole pipeline can be tested before it runs on the robot. <a class="more" href="../implementation/simulation.html">Simulation</a></p></div></div>
+  </div>
+</section>

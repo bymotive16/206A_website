@@ -14,7 +14,25 @@ TAPE, BRONZE, THIN, THICK = "#2a5ea6", "#8a5b3b", "#b7865f", "#9a9ea5"
 COOL, WARM, WHITE = "#eef2f7", "#f6efe8", "#ffffff"
 FONT = "'Schibsted Grotesk','Microsoft YaHei','PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif"
 
-T = {"zh": {
+T = {"en": {
+    "band_ui": "UI", "band_srv": "Server", "band_core": "Logic", "band_be": "Backends", "band_ros": "ROS 2",
+    "browser": ("Browser", "Design, Simulate and Real robot tabs"), "server": ("Web server", "FastAPI, one background job at a time"),
+    "checker": ("Structure check", "rules, order, physics"), "executor": ("Executor", "same code for simulation and robot"),
+    "shared": "Shared", "mods": ["Planning world", "UR kinematics", "Perception", "Calibration"],
+    "sim": ("Simulation backend", "MuJoCo physics, rendered camera"), "real": ("Robot backend", "local TCP link"),
+    "bridge": ("ROS 2 bridge", "rclpy, relays messages only"),
+    "drivers": ["UR driver", "Gripper service", "RealSense", "Force sensor"], "lab": "From the lab",
+    "ours": "Ours", "theirs": "From the lab", "http": "HTTP / JSON",
+    "supply_area": "supply area", "build_area": "build area", "robot": "robot base",
+    "v1": "Overview", "v23": "Close view", "v4": "Build area", "v5": "Close-up",
+    "top": "Top view", "side": "Side view: camera height",
+    "h1": "Overview 42–46 cm", "h23": "Close views 33–36 cm", "h5": "Close-up 33 cm", "table": "table", "temple_h": "Temple 15.5 cm",
+    "w_title": "Planning world", "w_sub": "what the robot believes is on the table",
+    "w_items": ["Arm, gripper, camera mount", "Measured table plane", "Estimated pose of each block", "Unrecognised occupied space"],
+    "w_write": "Updates it", "w_read": "Uses it",
+    "w_writers": ["Perception", "Placement check", "Execution"], "w_writers_sub": ["scans, close-ups", "views after release", "pick, release"],
+    "w_readers": ["Inverse kinematics", "Collision checking", "Motion planning", "Build-order check"],
+}, "zh": {
     "prep": "准备阶段　每次搭建一次",
     "loop": "每一块积木　重复直到全部放完",
     "s_design": ("设计结构", "网页 3D 编辑器"),
@@ -244,8 +262,8 @@ def layers(t):
     # shared modules as chips, used by both
     b.append(text(X + 346, 325, t["shared"], 13, 600, MUTED, "end"))
     for i, m in enumerate(t["mods"]):
-        cx = X + 400 + i * 98
-        b.append(f'<rect x="{cx - 44}" y="{306}" width="88" height="28" rx="14" fill="#fff" stroke="{LINE}"/>' + text(cx, 325, m, 13, 600))
+        cx = X + 412 + i * 118
+        b.append(f'<rect x="{cx - 55}" y="{306}" width="110" height="28" rx="14" fill="#fff" stroke="{LINE}"/>' + text(cx, 325, m, 13, 600))
     b.append(arrow(f"M{X + 400},{290} L{X + 400},{302}", dash=True))
     # backends
     b.append(arrow(f"M{X + 420},{342} L{X + 230},{374}"))
@@ -266,7 +284,7 @@ def layers(t):
 def scanviews(t):
     W, H = 1000, 470
     b = [f'<rect x="0" y="0" width="{W}" height="{H}" rx="12" fill="#f7f8fa"/>']
-    b.append(text(24, 34, t["top"], 15, 700, MUTED, "start"))
+    b.append(text(440, 34, t["top"], 15, 700, MUTED, "start"))
     s = 860  # px per metre
     ox, oy = 40, 60
     sx = lambda y: ox + (y + 0.40) * s
@@ -301,7 +319,7 @@ def scanviews(t):
     b.append(rect(cxb - 0.035, cxb + 0.035, cyb - 0.035, cyb + 0.035, fill="none", stroke=BRONZE, stroke_width=2.2, rx=3))
     # labels as tags
     def tag(x, y, n, label, col):
-        w = 30 + 15 * len(label)
+        w = 32 + sum(14 if ord(c) > 255 else 7.6 for c in label)
         return (f'<rect x="{x}" y="{y}" width="{w}" height="24" rx="12" fill="{col}"/>'
                 + text(x + 12, y + 17, n, 13, 700, WHITE, "start") + text(x + 26, y + 17, label, 13, 600, WHITE, "start"))
     b.append(tag(sx(-0.375), sy(0.715) - 32, "①", t["v1"], INK))
@@ -338,8 +356,8 @@ def scanviews(t):
         b.append(f'<rect x="{cx - 12}" y="{yy - 8:.1f}" width="24" height="10" fill="{col}"/>')
         b.append(f'<path d="M{cx - 6},{yy + 2:.1f} L{cx - 32},{base} M{cx + 6},{yy + 2:.1f} L{cx + 32},{base}" stroke="{col}" stroke-opacity="0.4" stroke-dasharray="3 3" fill="none"/>')
     b.append(text(W - 26, base - 0.44 * k - 6, t["h1"], 13, 600, INK, "end"))
-    b.append(text(W - 26, base - 0.345 * k - 10, t["h23"], 13, 600, TAPE, "end"))
-    b.append(text(W - 26, base - 0.33 * k + 18, t["h5"], 13, 600, BRONZE, "end"))
+    b.append(text(W - 26, base - 0.345 * k - 16, t["h23"], 13, 600, TAPE, "end"))
+    b.append(text(W - 26, base - 0.33 * k + 24, t["h5"], 13, 600, BRONZE, "end"))
     return svg(W, H, "".join(b), "camera views")
 
 
@@ -347,7 +365,7 @@ def scanviews(t):
 def world(t):
     W, H = 1000, 330
     b = [f'<rect x="0" y="0" width="{W}" height="{H}" rx="12" fill="#f7f8fa"/>']
-    hx, hy, hw, hh = 370, 40, 260, 250
+    hx, hy, hw, hh = 350, 40, 300, 250
     b.append(f'<rect x="{hx}" y="{hy}" width="{hw}" height="{hh}" rx="12" fill="{COOL}" stroke="{TAPE}" stroke-width="1.8"/>')
     b.append(text(hx + hw / 2, hy + 36, t["w_title"], 19, 700, TAPE))
     b.append(text(hx + hw / 2, hy + 58, t["w_sub"], 13, 400, MUTED))
@@ -363,7 +381,7 @@ def world(t):
     for i, r in enumerate(t["w_readers"]):
         y = 50 + i * 66
         b.append(f'<rect x="740" y="{y}" width="220" height="48" rx="9" fill="#fff" stroke="{LINE}" filter="url(#sh)"/>' + text(850, y + 30, r, 16, 700))
-        b.append(arrow(f"M{hx + hw + 8},{hy + hh / 2 + (i - 1.5) * 16} C 690,{hy + hh / 2} 690,{y + 24} 734,{y + 24}"))
+        b.append(arrow(f"M{hx + hw + 8},{hy + hh / 2 + (i - 1.5) * 16} C 700,{hy + hh / 2} 700,{y + 24} 734,{y + 24}"))
     return svg(W, H, "".join(b), "planning world")
 
 
