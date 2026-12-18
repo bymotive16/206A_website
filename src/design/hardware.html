@@ -1,0 +1,75 @@
+<!--{"title": "Hardware", "section": "design", "page": "hardware",
+"lede": "The system uses the lab's UR7e arm, Robotiq Hand-E gripper and wrist-mounted RealSense D435i camera, together with two types of 3D-printed blocks. There are no fixtures or locating jigs on the table: the supply and build areas are regions set in the web interface, and block positions are measured by the camera.",
+"tags": [["Actuation", ["UR7e", "Robotiq Hand-E"]], ["Perception", ["RealSense D435i", "ArUco markers"]], ["Material", ["PLA blocks"]]],
+"toc": [["cell", "Work cell"], ["parts", "Main components"], ["mount", "Camera bracket"]]}-->
+
+<section id="cell">
+  <h2><span class="n">1</span>Work cell</h2>
+  <figure class="photo-slot">
+    <div class="slot">Photo to be added: arm, wrist camera, supply area and build area</div>
+    <figcaption><b>Figure 1-1.</b> The work cell.</figcaption>
+  </figure>
+  <p>Only the arm and its wrist camera are fixed. Everything else is placed by the operator and located by the camera before each build.</p>
+  <dl class="facts facts-row">
+    <div><dt>Supply area</dt><dd>Not a physical region on the table: its extent is set in the web interface and can be changed at any time. In use it is typically 20–30&nbsp;cm across, holding loose blocks in no particular arrangement, more than the design needs.</dd></div>
+    <div><dt>Build area</dt><dd>Also without a physical boundary; its position and heading are set in the web interface. Its size matches the build plate in the editor, 240&nbsp;×&nbsp;200&nbsp;mm by default.</dd></div>
+    <div><dt>Initial calibration marker</dt><dd>A 150&nbsp;mm marker provided by the course, used for the initial camera calibration; its size can be set in the web interface.</dd></div>
+    <div><dt>Live check marker</dt><dd>About 50&nbsp;mm, fixed at a corner of the build area to check the area's position and heading during a build.</dd></div>
+  </dl>
+</section>
+
+<section id="parts">
+  <h2><span class="n">2</span>Main components</h2>
+  <div class="hw-cards">
+    <article class="hw">
+      <div class="hw-art"><!--#include "assets/fig/hw_ur7e.svg"--></div>
+      <h3>Universal Robots UR7e</h3>
+      <p class="hw-spec">6 DOF · 850&nbsp;mm reach · wrist force/torque sensor</p>
+      <p>The UR7e shares its kinematic parameters with the UR5e, from which we derive a closed-form inverse kinematics solution. Trajectories run through the ROS 2 trajectory controller, at 60% speed by default on the real robot. The force sensor calibrates the fingertip length and detects unexpected contact.</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><!--#include "assets/fig/hw_hande.svg"--></div>
+      <h3>Robotiq Hand-E</h3>
+      <p class="hw-spec">50&nbsp;mm stroke · 146&nbsp;mm flange to fingertip · open or closed only</p>
+      <p>Every grasp opens fully and then closes until contact, so planning checks collisions with the fingers fully open. The aged finger pads are slightly sticky, which shapes how blocks are released; see <a href="decisions.html#d4-2">Design Decisions 4.2</a>.</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><!--#include "assets/fig/hw_d435i.svg"--></div>
+      <h3>Intel RealSense D435i</h3>
+      <p class="hw-spec">Colour and depth 640&nbsp;×&nbsp;480 · 30 fps · depth aligned to colour</p>
+      <p>Mounted on the wrist, the camera moves with the arm to capture images from different heights. Each capture takes the median of five depth frames to reduce stereo depth noise. The camera pose is obtained by hand-eye calibration.</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><!--#include "assets/fig/hw_thin.svg"--></div>
+      <h3>Thin block</h3>
+      <p class="hw-spec">50&nbsp;×&nbsp;25&nbsp;×&nbsp;10&nbsp;mm · height: upright 50 / on edge 25 / flat 10&nbsp;mm</p>
+      <p>A 3D-printed PLA cuboid. The three resting poses have different heights, which the perception module uses to separate poses by height layer. Standing upright, the block shows a top of only 25&nbsp;×&nbsp;10&nbsp;mm, the hardest case for depth-based detection.</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><!--#include "assets/fig/hw_thick.svg"--></div>
+      <h3>Thick block</h3>
+      <p class="hw-spec">50&nbsp;×&nbsp;25&nbsp;×&nbsp;20&nbsp;mm · height: upright 50 / on edge 25 / flat 20&nbsp;mm</p>
+      <p>Same length and width as the thin block, twice as thick. Lying flat (20&nbsp;mm) and on edge (25&nbsp;mm) differ by only 5&nbsp;mm, so the width of the top-view outline is also used to tell them apart.</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><!--#include "assets/fig/hw_markers.svg"--></div>
+      <h3>ArUco markers</h3>
+      <p class="hw-spec">Initial calibration 150&nbsp;mm · live check about 50&nbsp;mm (ID 23)</p>
+      <p>The 150&nbsp;mm marker is used for the initial hand-eye calibration. The 50&nbsp;mm marker stays at a corner of the build area: it corrects the area's position and heading before a build, and every placement check looks at it again, stopping the run and alerting the operator if it has moved.</p>
+    </article>
+  </div>
+</section>
+
+<section id="mount">
+  <h2><span class="n">3</span>Camera bracket</h2>
+  <figure class="photo-slot">
+    <div class="slot slot-short">Photo to be added: close-up of the wrist, gripper and camera bracket</div>
+    <figcaption><b>Figure 3-1.</b> Gripper and camera bracket at the wrist.</figcaption>
+  </figure>
+  <ul class="pts">
+    <li><b>Structure.</b> A 3D-printed bracket provided by the lab is clamped between the wrist and the gripper, extends sideways and holds the camera at its outer end, about 15&nbsp;cm from the flange axis.</li>
+    <li><b>Collision model.</b> We measured the bracket and added it to the collision model, which keeps it at a safe distance from the robot links, the table and the blocks.</li>
+    <li><b>Camera height.</b> The lens sits about 12&nbsp;cm above the fingertips, so when the camera takes a close-up 33&nbsp;cm above the table, the fingertips are still about 21&nbsp;cm above it; see <a href="architecture.html#views">System Architecture 2.3</a>.</li>
+    <li><b>Wrist orientation.</b> With a strongly tilted wrist the bracket comes close to the wrist joints, the forearm and the table, so the real robot uses only grasps with the wrist pointing straight down; see <a href="decisions.html#d4-3">Design Decisions 4.3</a>.</li>
+  </ul>
+</section>
