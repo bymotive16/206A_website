@@ -6,14 +6,12 @@
 <section id="overview">
   <h2><span class="n">1</span>系统概览</h2>
   <figure class="fig-wide">
-    <div class="io-fig">
-      <div><img src="../../assets/img/ui_design_temple.jpg" alt="网页编辑器中的 Temple 设计"><span>设计：网页编辑器里的 10 块结构</span></div>
-      <div class="op">+</div>
-      <div><img src="../../assets/img/scene/scene_supply.jpg" alt="积木区里随意散放的 14 块积木"><span>桌上散放的积木</span></div>
-      <div class="op">→</div>
-      <div><img src="../../assets/img/scene/scene_built.jpg" alt="搭好的 Temple 结构"><span>搭好的结构</span></div>
+    <div class="trio">
+      <div class="frame"><img src="../../assets/img/scene/design_view.jpg" alt="网页编辑器中设计好的 Temple 结构"><p><span class="iok">输入</span>编辑器里的设计</p></div>
+      <div class="frame"><img src="../../assets/img/scene/scene_supply.jpg" alt="积木区里随意散放的 14 块积木"><p><span class="iok">输入</span>桌上散放的积木</p></div>
+      <div class="frame"><img src="../../assets/img/scene/scene_built.jpg" alt="搭好的 Temple 结构"><p><span class="iok out">输出</span>搭好的结构</p></div>
     </div>
-    <figcaption><b>输入和输出。</b>左边是项目自带的网页编辑器，中间和右边是 MuJoCo 仿真画面。[讨论稿：右边两张之后换成实验室照片。]</figcaption>
+    <figcaption><b>图 1-1　输入和输出。</b>以 Temple 为例：10 块积木，分三层，最底层是 4 根薄立柱。左图截自项目的网页编辑器，中图和右图来自 MuJoCo 仿真。[讨论稿：中图和右图之后换成实验室照片。]</figcaption>
   </figure>
   <p>用户在网页编辑器里摆出想要的结构。积木有薄、厚两种，每块可以立着、侧放或平放。桌上另有一片积木区，积木随意散放，数量比设计需要的多。</p>
   <p>剩下的事由系统完成：判断这个设计能不能搭，在积木区里找到合适的积木，规划每一次抓取和放置，搭完一块检查一块，发现问题就修正。</p>
@@ -21,51 +19,62 @@
 
 <section id="pipeline">
   <h2><span class="n">2</span>搭建流程</h2>
-  <p>一次搭建分成两段。准备阶段只做一次，把能提前确定的事情都确定下来；之后对每一块积木重复同一个循环。</p>
+  <p>一次搭建分两段：准备阶段只做一次，之后对每一块积木重复同一个循环（图 2-1）。2.1 和 2.2 逐步说明两段的内容，2.3 和 2.4 分别展开其中两步。</p>
   <figure class="fig-wide">
-    <div class="fig-svg"><!--#include "assets/fig/zh_flow.svg"--></div>
-    <figcaption><b>一次搭建的流程。</b>棕色是检查发现问题时的修复路径。相机标定只在换机器人或相机被碰动后重做。</figcaption>
+    <div class="fig-svg bare"><!--#include "assets/fig/zh_flow.svg"--></div>
+    <figcaption><b>图 2-1　一次搭建的流程。</b>灰色编号为准备阶段，铜色编号为每块积木的循环。放置检查发现问题时走棕色的修复路径。</figcaption>
   </figure>
 
-  <h3>准备阶段</h3>
-  <ol class="timeline"><li><span class="blk thick">1</span><h4>设计结构</h4><p class="out">每块积木的材料、姿态和位置</p><p>在 3D 编辑器里摆积木，位置对齐到 5 mm 网格，也会吸附到相邻积木的边和中心。</p></li><li><span class="blk thick">2</span><h4>可行性检查</h4><p class="out">搭建顺序，或者不能搭的原因</p><p>依次检查设计规则、搜索夹爪能执行的搭建顺序、在物理仿真里逐层验证稳定性。</p></li><li><span class="blk thick">3</span><h4>相机标定</h4><p class="out">相机位姿、深度修正、桌面、指尖长度</p><p>大约拍 15 个视角，全自动完成。换机器人时才需要重做。</p></li><li><span class="blk thick">4</span><h4>扫描积木区</h4><p class="out">每块积木的位置、材料和姿态</p><p>相机在几个位置拍照，具体见下图。</p></li><li><span class="blk thick">5</span><h4>核对库存</h4><p class="out">最终的搭建顺序</p><p>按桌上实际有的积木重新确认顺序。缺少某种积木或姿态时，开始前提示操作员补充。</p></li></ol>
+  <h3><span class="sn">2.1</span>准备阶段</h3>
+  <ol class="timeline">
+    <li><span class="blk thick">1</span><h4>设计结构</h4><p class="out">每块积木的材料、姿态和位置</p><p>在 3D 编辑器里摆积木，位置对齐到 5 mm 网格，也会吸附到相邻积木的边和中心。</p></li>
+    <li><span class="blk thick">2</span><h4>可行性检查</h4><p class="out">搭建顺序，或者不能搭的原因</p><p>依次检查设计规则、搜索夹爪能执行的搭建顺序、在物理仿真里逐层验证稳定性。</p></li>
+    <li><span class="blk thick">3</span><h4>相机标定</h4><p class="out">相机位姿、深度修正、桌面、指尖长度</p><p>拍约 15 个视角，全自动完成。换机器人或相机被碰动后才需要重做。</p></li>
+    <li><span class="blk thick">4</span><h4>扫描积木区</h4><p class="out">每块积木的位置、材料和姿态</p><p>相机从多个角度确认每块积木，<a href="#views">见 2.3</a>。</p></li>
+    <li><span class="blk thick">5</span><h4>核对库存</h4><p class="out">最终的搭建顺序</p><p>按桌上实际有的积木重新确认顺序。缺少某种积木或姿态时，开始前提示操作员补充。</p></li>
+  </ol>
 
-  <h3>每一块积木</h3>
-  <ol class="timeline"><li><span class="blk thin">1</span><h4>选积木和取法</h4><p class="out">用哪一块，怎么拿</p><p>先看库存里哪种姿态的积木最合适，再在其中挑具体的一块。</p></li><li><span class="blk thin">2</span><h4>抓取前特写</h4><p class="out">这块积木更准确的位姿</p><p>相机移到积木正上方约 33 cm 拍一张，确认位置后直接下去夹。</p></li><li><span class="blk thin">3</span><h4>规划整个循环</h4><p class="out">抓取到放下的完整轨迹</p><p>每一段运动都在执行前规划好并检查碰撞。</p></li><li><span class="blk thin">4</span><h4>执行</h4><p class="out">积木放到目标位置</p><p>放下时慢速下降，腕部力传感器感觉到接触再松开夹爪。</p></li><li><span class="blk thin">5</span><h4>放置检查</h4><p class="out">在位、偏移、倒下或缺失</p><p>偏差超过 5 mm 或 7° 时修正；至少两个视角结论一致才会移动已放的积木。</p></li></ol>
+  <h3><span class="sn">2.2</span>每一块积木</h3>
+  <ol class="timeline">
+    <li><span class="blk thin">1</span><h4>选积木和取法</h4><p class="out">用哪一块，怎么拿</p><p>先看库存里哪种姿态的积木最合适，再在其中挑具体的一块。</p></li>
+    <li><span class="blk thin">2</span><h4>抓取前特写</h4><p class="out">这块积木更准确的位姿</p><p>相机移到积木正上方约 33 cm 拍一张，确认位置后直接下去夹，<a href="#views">见 2.3</a>。</p></li>
+    <li><span class="blk thin">3</span><h4>规划整个循环</h4><p class="out">抓取到放下的完整轨迹</p><p>每一段运动都在执行前规划好并检查碰撞，<a href="#precompute">见 2.4</a>。</p></li>
+    <li><span class="blk thin">4</span><h4>执行</h4><p class="out">积木放到目标位置</p><p>放下时慢速下降，腕部力传感器感觉到接触再松开夹爪。</p></li>
+    <li><span class="blk thin">5</span><h4>放置检查</h4><p class="out">在位、偏移、倒下或缺失</p><p>偏差超过 5 mm 或 7° 时修正；至少两个视角结论一致才会移动已放的积木。</p></li>
+  </ol>
 
-  <h3>相机在哪些位置拍照</h3>
-  <div class="side">
-    <figure><div class="fig-svg"><!--#include "assets/fig/zh_scan.svg"--></div></figure>
-    <div>
-      <p>从总览高度（约 48 cm）测量时，立体深度会把 PLA 顶面读低几毫米，窄的顶面也会读宽，薄块和厚块容易认错。所以扫描分几步：</p>
-      <ul class="marks">
-        <li><b>① 总览</b>：一张照片看全积木区，知道大概有什么。</li>
-        <li><b>② ③ 近景</b>：降到约 34 cm，左右各拍一张。两张有重叠，每块积木至少在一张里完整出现；两张都看到的积木，结论一致才采用。</li>
-        <li><b>④ 搭建区</b>：确认搭建区是空的，或者找出上次已经搭好的部分。</li>
-        <li><b>⑤ 特写</b>：每次抓取前，在要拿的那块积木正上方约 33 cm 再拍一张。</li>
-      </ul>
-      <p>某块积木看不清时，会对它单独补拍一次。</p>
-    </div>
-  </div>
+  <h3 id="views"><span class="sn">2.3</span>扫描时的相机视角</h3>
+  <p class="ref">对应 2.1 第 4 步和 2.2 第 2 步。</p>
+  <figure class="fig-wide">
+    <div class="fig-svg bare"><!--#include "assets/fig/zh_scan.svg"--></div>
+    <figcaption><b>图 2-2　相机拍照的位置和高度。</b>左：俯视，各框是每张照片覆盖的范围，② 和 ③ 的重叠部分用斜线表示。右：侧视，三种拍照高度。</figcaption>
+  </figure>
+  <p>从总览高度（约 48 cm）测量时，立体深度会把 PLA 顶面读低几毫米，窄的顶面也会读宽，薄块和厚块容易认错。所以扫描分几步完成：</p>
+  <dl class="legend">
+    <dt><span class="dot" style="background:#1b1d21"></span>① 总览</dt><dd>一张照片看全积木区，知道大概有什么。</dd>
+    <dt><span class="dot" style="background:#2a5ea6"></span>② ③ 近景</dt><dd>降到约 34 cm，左右各拍一张。两张有重叠，每块积木至少在一张里完整出现；两张都看到的积木，结论一致才采用。</dd>
+    <dt><span class="dot" style="background:#5e6269"></span>④ 搭建区</dt><dd>确认搭建区是空的，或者找出上次已经搭好的部分。</dd>
+    <dt><span class="dot" style="background:#8a5b3b"></span>⑤ 特写</dt><dd>每次抓取前，在要拿的那块积木正上方约 33 cm 再拍一张。</dd>
+  </dl>
+  <p>某块积木看不清时，会对它单独补拍一次。</p>
 
-  <div class="note">
-    <h4>为什么看不到机械臂反复试探</h4>
-    <p>选积木、选抓法、规划轨迹的尝试全部在计算中完成。一个方案只要有一段走不通，就在计算阶段被放弃，换下一个方案，机械臂不会动。所以实际运行时，机械臂只执行已经确认可行的完整动作，看起来是直接去拿、直接放下。</p>
-  </div>
+  <h3 id="precompute"><span class="sn">2.4</span>先规划，后运动</h3>
+  <p class="ref">对应 2.2 第 1 至 3 步。</p>
+  <p>选积木、选取法、规划轨迹都在计算中完成。系统依次尝试候选方案，只要某一段运动不可行，就在计算阶段放弃这个方案、换下一个，这期间机械臂保持不动。机械臂只执行已经完整规划并检查过碰撞的动作，所以运行时看到的是直接去拿、直接放下。</p>
 </section>
 
 <section id="software">
   <h2><span class="n">3</span>软件架构</h2>
   <figure class="fig-wide">
-    <div class="fig-svg"><!--#include "assets/fig/zh_layers.svg"--></div>
-    <figcaption><b>程序分层。</b>白色是我们的程序，灰色是实验室提供的驱动。</figcaption>
+    <div class="fig-svg bare"><!--#include "assets/fig/zh_layers.svg"--></div>
+    <figcaption><b>图 3-1　程序分层。</b>白色是我们的程序，浅棕色是实验室提供的驱动。执行器下方的圆角标签是各模块共用的部分。</figcaption>
   </figure>
-  <p>用户在浏览器里操作，Web 服务器把每个操作变成一个后台任务，比如检查结构、跑一次仿真、标定或真机搭建，同一时间只运行一个。执行器负责扫描、选积木、规划、执行和检查的全部决策。</p>
+  <p>程序分为五层（图 3-1）。用户在浏览器里操作，Web 服务器把每个操作变成一个后台任务，比如检查结构、跑一次仿真、标定或真机搭建，同一时间只运行一个。执行器负责扫描、选积木、规划、执行和检查的全部决策。</p>
   <p>执行器通过一组很小的接口控制机器人：读关节角、执行轨迹、开合夹爪、拍一帧图像、读力传感器。仿真后端用 MuJoCo 实现这组接口，真机后端把请求转发给 ROS 2 桥接进程，由它和实验室的驱动通信。因此同一份执行器代码既能跑仿真也能跑真机，主程序本身也不需要安装 ROS。</p>
 
-  <h3>规划世界</h3>
-  <figure class="fig-wide"><div class="fig-svg"><!--#include "assets/fig/zh_world.svg"--></div></figure>
-  <p>各模块之间主要通过“规划世界”配合。它记录机器人对当前场景的认识：机械臂的几何形状、测量出的桌面、每块积木的估计位姿，以及相机看到但认不出来的物体（按障碍物处理）。感知和放置检查每次得到新的观测就更新它，逆运动学、碰撞检测、路径规划和搭建顺序检查都基于它计算。仿真和真机使用同一套规划世界，区别只在观测来自仿真相机还是真实相机。</p>
+  <h3><span class="sn">3.1</span>规划世界</h3>
+  <figure class="fig-wide"><div class="fig-svg bare"><!--#include "assets/fig/zh_world.svg"--></div><figcaption><b>图 3-2　规划世界。</b>左边的模块更新它，右边的模块基于它计算。</figcaption></figure>
+  <p>各模块之间主要通过“规划世界”配合（图 3-2）。它记录机器人对当前场景的认识：机械臂的几何形状、测量出的桌面、每块积木的估计位姿，以及相机看到但认不出来的物体（按障碍物处理）。感知和放置检查每次得到新的观测就更新它，逆运动学、碰撞检测、路径规划和搭建顺序检查都基于它计算。仿真和真机使用同一套规划世界，区别只在观测来自仿真相机还是真实相机。</p>
 </section>
 
 <section id="modules">
