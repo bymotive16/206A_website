@@ -51,39 +51,74 @@ def box(x, y, w, h, d, faces, k=0.55, ang=30):
     return s, dx, dy
 
 
-# ---------- UR7e: side view of the arm in a working pose ----------
+# ---------- UR7e: side view in a working pose, UR styling (grey tubes, dark joint housings, blue caps) ----------
+GRAD = ('<defs><linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/>'
+        '<stop offset="0.55" stop-color="#dde2e8"/><stop offset="1" stop-color="#c3cad3"/></linearGradient>'
+        '<linearGradient id="tubev" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/>'
+        '<stop offset="0.55" stop-color="#dde2e8"/><stop offset="1" stop-color="#c3cad3"/></linearGradient>'
+        '<linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a515c"/>'
+        '<stop offset="1" stop-color="#262a31"/></linearGradient>'
+        '<linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9d2ec"/>'
+        '<stop offset="1" stop-color="#6f9cc9"/></linearGradient></defs>')
+
+
+def joint(x, y, r):
+    return (f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#dark)"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r * 0.68:.1f}" fill="url(#cap)"/>'
+            f'<circle cx="{x}" cy="{y}" r="{r * 0.68:.1f}" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/>')
+
+
+def tube(x1, y1, x2, y2, w):
+    ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
+    L = math.hypot(x2 - x1, y2 - y1)
+    return (f'<g transform="translate({x1} {y1}) rotate({ang:.2f})">'
+            f'<rect x="0" y="{-w / 2}" width="{L:.1f}" height="{w}" rx="{w * 0.18:.1f}" fill="url(#tube)"/>'
+            f'<rect x="0" y="{-w / 2}" width="{L:.1f}" height="{w}" rx="{w * 0.18:.1f}" fill="none" stroke="#b7bfc9" stroke-width="0.8"/></g>')
+
+
 def ur7e():
-    b = ['<ellipse cx="70" cy="196" rx="52" ry="7" fill="#d9dee5"/>',
-         f'<rect x="42" y="150" width="56" height="44" rx="6" fill="{LINK}" stroke="#cfd5dc"/>',
-         f'<ellipse cx="70" cy="150" rx="28" ry="6" fill="#f3f5f7" stroke="#cfd5dc"/>']
-    j = lambda x, y, r: (f'<circle cx="{x}" cy="{y}" r="{r}" fill="{JOINT}"/>'  # noqa: E731
-                         f'<circle cx="{x}" cy="{y}" r="{r * 0.62:.1f}" fill="{CAP}"/>')
-    link = lambda x1, y1, x2, y2, wd: (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{LINK}" '  # noqa: E731
-                                       f'stroke-width="{wd}" stroke-linecap="round"/>'
-                                       f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#cfd5dc" stroke-width="{wd}" '
-                                       f'stroke-linecap="round" stroke-opacity="0.35" fill="none"/>')
-    b += [link(70, 140, 70, 118, 26), link(70, 104, 150, 54, 22), link(150, 54, 218, 92, 18),
-          j(70, 110, 17), j(150, 54, 15), j(218, 92, 13),
-          f'<rect x="210" y="102" width="16" height="22" rx="3" fill="{JOINT}"/>',
-          f'<rect x="206" y="124" width="24" height="20" rx="3" fill="#3a3f47"/>',
-          f'<rect x="209" y="144" width="5" height="16" rx="1" fill="#9aa1ab"/><rect x="222" y="144" width="5" height="16" rx="1" fill="#9aa1ab"/>',
-          f'<rect x="228" y="118" width="38" height="8" rx="2" fill="{BRONZE}" opacity="0.85"/>',
-          f'<rect x="258" y="116" width="16" height="16" rx="3" fill="#3a3f47"/>',
-          f'<line x1="18" y1="203" x2="292" y2="203" stroke="{RULE}" stroke-dasharray="3 4"/>']
+    sx, sy = 78, 112      # shoulder
+    ex, ey = 168, 58      # elbow
+    wx, wy = 236, 104     # wrist 1
+    b = [GRAD,
+         '<ellipse cx="78" cy="197" rx="46" ry="6" fill="#d9dee5"/>',
+         # base: mounting plate, base housing with blue band
+         '<rect x="50" y="184" width="56" height="10" rx="3" fill="#aab2bc"/>',
+         '<rect x="58" y="150" width="40" height="36" rx="5" fill="url(#tubev)" stroke="#b7bfc9" stroke-width="0.8"/>',
+         '<rect x="56" y="140" width="44" height="14" rx="5" fill="url(#dark)"/>',
+         '<rect x="56" y="140" width="44" height="5" rx="2.5" fill="url(#cap)"/>',
+         tube(sx, 140, sx, sy + 4, 30).replace("rotate(-90.00)", "rotate(-90.00)"),
+         tube(sx, sy, ex, ey, 24),
+         tube(ex, ey, wx, wy, 19),
+         joint(sx, sy, 19), joint(ex, ey, 16),
+         # wrist 2 (axis vertical: seen as a short housing) and wrist 3, flange, gripper, camera bracket
+         joint(wx, wy, 13),
+         f'<rect x="{wx - 11}" y="{wy + 10}" width="22" height="22" rx="4" fill="url(#dark)"/>',
+         f'<rect x="{wx - 11}" y="{wy + 28}" width="22" height="5" rx="2" fill="url(#cap)"/>',
+         f'<rect x="{wx - 10}" y="{wy + 33}" width="20" height="8" rx="2" fill="#c6ccd4"/>',
+         f'<rect x="{wx - 12}" y="{wy + 41}" width="24" height="24" rx="4" fill="#2b2f36"/>',
+         f'<rect x="{wx - 9}" y="{wy + 65}" width="5" height="16" rx="1.5" fill="#aab1ba"/>',
+         f'<rect x="{wx + 4}" y="{wy + 65}" width="5" height="16" rx="1.5" fill="#aab1ba"/>',
+         f'<rect x="{wx + 10}" y="{wy + 36}" width="30" height="5" rx="2" fill="#8d96a1"/>',
+         f'<rect x="{wx + 34}" y="{wy + 32}" width="14" height="14" rx="3" fill="#2b2f36"/>',
+         '<line x1="20" y1="203" x2="292" y2="203" stroke="#cfd5dc" stroke-dasharray="3 4"/>']
     return svg(300, 212, "".join(b), "UR7e")
 
 
 # ---------- Robotiq Hand-E: front view, fingers open ----------
 def hande():
-    b = [f'<rect x="108" y="18" width="84" height="16" rx="5" fill="#c8ced6"/>',
-         f'<rect x="96" y="34" width="108" height="98" rx="10" fill="#2b2f36"/>',
-         f'<rect x="96" y="120" width="108" height="12" fill="#3a3f47"/>',
-         f'<rect x="106" y="132" width="88" height="10" rx="2" fill="#5b616b"/>',
-         f'<rect x="108" y="142" width="14" height="44" rx="2" fill="#aab1ba"/>',
-         f'<rect x="178" y="142" width="14" height="44" rx="2" fill="#aab1ba"/>',
-         dim(122, 196, 178, 196, "50 mm", 150, 216),
-         dim(232, 18, 232, 186, "146 mm", 240, 106, "start"),
-         f'<line x1="196" y1="186" x2="236" y2="186" stroke="{RULE}"/><line x1="196" y1="18" x2="236" y2="18" stroke="{RULE}"/>']
+    b = [GRAD,
+         '<rect x="112" y="14" width="76" height="14" rx="4" fill="#c6ccd4"/>',
+         '<rect x="104" y="28" width="92" height="10" rx="3" fill="#8d96a1"/>',
+         '<path d="M98,38 H202 V112 Q202,124 190,124 H110 Q98,124 98,112 Z" fill="url(#dark)"/>',
+         '<rect x="112" y="52" width="76" height="3" rx="1.5" fill="#5b636e"/>',
+         '<circle cx="186" cy="46" r="3" fill="url(#cap)"/>',
+         '<rect x="102" y="124" width="96" height="14" rx="3" fill="#3a3f47"/>',
+         '<rect x="108" y="138" width="16" height="48" rx="2.5" fill="url(#tubev)" stroke="#9aa3ad" stroke-width="0.8"/>',
+         '<rect x="176" y="138" width="16" height="48" rx="2.5" fill="url(#tubev)" stroke="#9aa3ad" stroke-width="0.8"/>',
+         dim(124, 196, 176, 196, "50 mm", 150, 216),
+         dim(232, 14, 232, 186, "146 mm", 240, 104, "start"),
+         f'<line x1="196" y1="186" x2="236" y2="186" stroke="{RULE}"/><line x1="192" y1="14" x2="236" y2="14" stroke="{RULE}"/>']
     return svg(300, 226, "".join(b), "Robotiq Hand-E")
 
 

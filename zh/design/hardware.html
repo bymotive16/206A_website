@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=f36d1e3a">
+<link rel="stylesheet" href="../../assets/css/site.css?v=b2fa6f63">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,7 @@
 <nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/user-guide.html">使用与演示</a><a href="../../zh/design/architecture.html" aria-current="page">系统设计</a><a href="../../zh/implementation/calibration.html">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="系统设计"><span class="tabs-sec">系统设计</span><a href="../../zh/design/architecture.html">系统架构</a><a href="../../zh/design/hardware.html" aria-current="page">硬件</a><a href="../../zh/design/decisions.html">设计取舍</a></nav><header class="sec-head"><h1>硬件</h1><p class="lede">系统使用实验室提供的 UR7e 机械臂、Robotiq Hand-E 夹爪和腕部 RealSense D435i 相机，以及我们 3D 打印的两种积木。桌面上没有夹具或定位块，积木区和搭建区的位置都由相机测量。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>执行</dt><dd><span>UR7e</span><span>Robotiq Hand-E</span></dd></div><div class="tg tg1"><dt>感知</dt><dd><span>RealSense D435i</span><span>ArUco 标记</span></dd></div><div class="tg tg2"><dt>物料</dt><dd><span>PLA 积木</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#cell">实验平台</a></li><li><a href="#parts">主要部件</a></li><li><a href="#blocks">积木</a></li></ol></aside><article class="prose"><section id="cell">
+<nav class="tabs" aria-label="系统设计"><span class="tabs-sec">系统设计</span><a href="../../zh/design/architecture.html">系统架构</a><a href="../../zh/design/hardware.html" aria-current="page">硬件</a><a href="../../zh/design/decisions.html">设计取舍</a></nav><header class="sec-head"><h1>硬件</h1><p class="lede">系统使用实验室提供的 UR7e 机械臂、Robotiq Hand-E 夹爪和腕部 RealSense D435i 相机，以及我们 3D 打印的两种积木。桌面上没有夹具或定位块，积木区和搭建区的位置都由相机测量。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>执行</dt><dd><span>UR7e</span><span>Robotiq Hand-E</span></dd></div><div class="tg tg1"><dt>感知</dt><dd><span>RealSense D435i</span><span>ArUco 标记</span></dd></div><div class="tg tg2"><dt>物料</dt><dd><span>PLA 积木</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#cell">实验平台</a></li><li><a href="#parts">主要部件</a></li><li><a href="#mount">相机支架</a></li></ol></aside><article class="prose"><section id="cell">
   <h2><span class="n">1</span>实验平台</h2>
   <figure class="photo-slot">
     <div class="slot">实景图待补：机械臂、腕部相机、积木区与搭建区</div>
@@ -35,57 +35,57 @@
 
 <section id="parts">
   <h2><span class="n">2</span>主要部件</h2>
-  <div class="parts">
-    <div class="part">
-      <div class="part-h"><h3>UR7e</h3><p>Universal Robots</p></div>
-      <div class="part-b">
-        <ul class="part-spec"><li>6 自由度</li><li>工作半径 850&nbsp;mm</li><li>腕部力/力矩传感器</li></ul>
-        <p>运动学参数与 UR5e 相同，我们据此推导闭式逆运动学。轨迹经 ROS 2 轨迹控制器执行，真机默认以 60% 速度运行。力传感器用于指尖长度标定和意外接触检测。</p>
-      </div>
-    </div>
-    <div class="part">
-      <div class="part-h"><h3>Hand-E</h3><p>Robotiq</p></div>
-      <div class="part-b">
-        <ul class="part-spec"><li>行程 50&nbsp;mm</li><li>法兰至指尖 146&nbsp;mm</li><li>仅开、合两种状态</li></ul>
-        <p>实验室接口只提供开、合切换，因此每次抓取都是"全开后闭合到接触"，规划时按手指全开检查与相邻积木的碰撞。手指垫老化发黏，影响松手方式，见<a href="decisions.html#d4-2">设计取舍 4.2</a>。</p>
-      </div>
-    </div>
-    <div class="part">
-      <div class="part-h"><h3>RealSense D435i</h3><p>Intel</p></div>
-      <div class="part-b">
-        <ul class="part-spec"><li>彩色与深度 640 × 480</li><li>30 帧/s</li><li>深度对齐到彩色</li></ul>
-        <p>安装在手腕上，随机械臂移动到不同高度拍摄。每次拍摄取 5 帧深度的中值，以降低立体深度的噪声。相机位姿由手眼标定得到。</p>
-      </div>
-    </div>
-    <div class="part">
-      <div class="part-h"><h3>相机支架</h3><p>实验室提供</p></div>
-      <div class="part-b">
-        <ul class="part-spec"><li>自法兰轴线伸出约 15&nbsp;cm</li><li>镜头比指尖高约 12&nbsp;cm</li></ul>
-        <p>3D 打印支架夹在腕部与夹爪之间，向侧面伸出，末端固定相机。我们测量了它的尺寸并加入碰撞模型。手腕大幅倾斜时支架会靠近腕部关节、前臂和桌面，因此真机只使用手腕竖直向下的抓取方式，见<a href="decisions.html#d4-3">设计取舍 4.3</a>。</p>
-      </div>
-    </div>
+  <div class="hw-cards">
+    <article class="hw">
+      <div class="hw-art"><svg viewBox="0 0 300 212" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UR7e" font-family="'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif"><defs><marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2a5ea6" stroke-width="1.6"/></marker></defs><defs><linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.55" stop-color="#dde2e8"/><stop offset="1" stop-color="#c3cad3"/></linearGradient><linearGradient id="tubev" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.55" stop-color="#dde2e8"/><stop offset="1" stop-color="#c3cad3"/></linearGradient><linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a515c"/><stop offset="1" stop-color="#262a31"/></linearGradient><linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9d2ec"/><stop offset="1" stop-color="#6f9cc9"/></linearGradient></defs><ellipse cx="78" cy="197" rx="46" ry="6" fill="#d9dee5"/><rect x="50" y="184" width="56" height="10" rx="3" fill="#aab2bc"/><rect x="58" y="150" width="40" height="36" rx="5" fill="url(#tubev)" stroke="#b7bfc9" stroke-width="0.8"/><rect x="56" y="140" width="44" height="14" rx="5" fill="url(#dark)"/><rect x="56" y="140" width="44" height="5" rx="2.5" fill="url(#cap)"/><g transform="translate(78 140) rotate(-90.00)"><rect x="0" y="-15.0" width="24.0" height="30" rx="5.4" fill="url(#tube)"/><rect x="0" y="-15.0" width="24.0" height="30" rx="5.4" fill="none" stroke="#b7bfc9" stroke-width="0.8"/></g><g transform="translate(78 112) rotate(-30.96)"><rect x="0" y="-12.0" width="105.0" height="24" rx="4.3" fill="url(#tube)"/><rect x="0" y="-12.0" width="105.0" height="24" rx="4.3" fill="none" stroke="#b7bfc9" stroke-width="0.8"/></g><g transform="translate(168 58) rotate(34.08)"><rect x="0" y="-9.5" width="82.1" height="19" rx="3.4" fill="url(#tube)"/><rect x="0" y="-9.5" width="82.1" height="19" rx="3.4" fill="none" stroke="#b7bfc9" stroke-width="0.8"/></g><circle cx="78" cy="112" r="19" fill="url(#dark)"/><circle cx="78" cy="112" r="12.9" fill="url(#cap)"/><circle cx="78" cy="112" r="12.9" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/><circle cx="168" cy="58" r="16" fill="url(#dark)"/><circle cx="168" cy="58" r="10.9" fill="url(#cap)"/><circle cx="168" cy="58" r="10.9" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/><circle cx="236" cy="104" r="13" fill="url(#dark)"/><circle cx="236" cy="104" r="8.8" fill="url(#cap)"/><circle cx="236" cy="104" r="8.8" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/><rect x="225" y="114" width="22" height="22" rx="4" fill="url(#dark)"/><rect x="225" y="132" width="22" height="5" rx="2" fill="url(#cap)"/><rect x="226" y="137" width="20" height="8" rx="2" fill="#c6ccd4"/><rect x="224" y="145" width="24" height="24" rx="4" fill="#2b2f36"/><rect x="227" y="169" width="5" height="16" rx="1.5" fill="#aab1ba"/><rect x="240" y="169" width="5" height="16" rx="1.5" fill="#aab1ba"/><rect x="246" y="140" width="30" height="5" rx="2" fill="#8d96a1"/><rect x="270" y="136" width="14" height="14" rx="3" fill="#2b2f36"/><line x1="20" y1="203" x2="292" y2="203" stroke="#cfd5dc" stroke-dasharray="3 4"/></svg></div>
+      <h3>Universal Robots UR7e</h3>
+      <p class="hw-spec">6 自由度 · 工作半径 850&nbsp;mm · 腕部力/力矩传感器</p>
+      <p>运动学参数与 UR5e 相同，我们据此推导闭式逆运动学。轨迹经 ROS 2 轨迹控制器执行，真机默认以 60% 速度运行。力传感器用于指尖长度标定和意外接触检测。</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><svg viewBox="0 0 300 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Robotiq Hand-E" font-family="'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif"><defs><marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2a5ea6" stroke-width="1.6"/></marker></defs><defs><linearGradient id="tube" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.55" stop-color="#dde2e8"/><stop offset="1" stop-color="#c3cad3"/></linearGradient><linearGradient id="tubev" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.55" stop-color="#dde2e8"/><stop offset="1" stop-color="#c3cad3"/></linearGradient><linearGradient id="dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a515c"/><stop offset="1" stop-color="#262a31"/></linearGradient><linearGradient id="cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9d2ec"/><stop offset="1" stop-color="#6f9cc9"/></linearGradient></defs><rect x="112" y="14" width="76" height="14" rx="4" fill="#c6ccd4"/><rect x="104" y="28" width="92" height="10" rx="3" fill="#8d96a1"/><path d="M98,38 H202 V112 Q202,124 190,124 H110 Q98,124 98,112 Z" fill="url(#dark)"/><rect x="112" y="52" width="76" height="3" rx="1.5" fill="#5b636e"/><circle cx="186" cy="46" r="3" fill="url(#cap)"/><rect x="102" y="124" width="96" height="14" rx="3" fill="#3a3f47"/><rect x="108" y="138" width="16" height="48" rx="2.5" fill="url(#tubev)" stroke="#9aa3ad" stroke-width="0.8"/><rect x="176" y="138" width="16" height="48" rx="2.5" fill="url(#tubev)" stroke="#9aa3ad" stroke-width="0.8"/><line x1="124.0" y1="196.0" x2="176.0" y2="196.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="150.0" y="216.0" text-anchor="middle" font-size="15" font-weight="650" fill="#2a5ea6">50 mm</text><line x1="232.0" y1="14.0" x2="232.0" y2="186.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="240.0" y="104.0" text-anchor="start" font-size="15" font-weight="650" fill="#2a5ea6">146 mm</text><line x1="196" y1="186" x2="236" y2="186" stroke="#c9d0d8"/><line x1="192" y1="14" x2="236" y2="14" stroke="#c9d0d8"/></svg></div>
+      <h3>Robotiq Hand-E</h3>
+      <p class="hw-spec">行程 50&nbsp;mm · 法兰至指尖 146&nbsp;mm · 仅开、合两种状态</p>
+      <p>每次抓取都是"全开后闭合到接触"，规划时按手指全开检查与相邻积木的碰撞。手指垫老化发黏，影响松手方式，见<a href="decisions.html#d4-2">设计取舍 4.2</a>。</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><svg viewBox="0 0 300 214" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RealSense D435i" font-family="'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif"><defs><marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2a5ea6" stroke-width="1.6"/></marker></defs><rect x="146" y="58" width="8" height="14" rx="1" fill="#8a9099"/><rect x="132" y="66" width="36" height="10" rx="2" fill="#5b616b"/><rect x="30" y="76" width="240" height="62" rx="18" fill="#2b2f36"/><rect x="40" y="84" width="220" height="46" rx="12" fill="#1c1f24"/><circle cx="72" cy="107" r="12" fill="#0e2a4a" stroke="#3c434d" stroke-width="2"/><circle cx="67.8" cy="102.8" r="2.6" fill="#9fb6cf" opacity="0.6"/><circle cx="118" cy="107" r="6" fill="#5a1d22" stroke="#3c434d" stroke-width="2"/><circle cx="115.9" cy="104.9" r="1.5" fill="#9fb6cf" opacity="0.6"/><circle cx="168" cy="107" r="12" fill="#0e2a4a" stroke="#3c434d" stroke-width="2"/><circle cx="163.8" cy="102.8" r="2.6" fill="#9fb6cf" opacity="0.6"/><circle cx="226" cy="107" r="10" fill="#16324f" stroke="#3c434d" stroke-width="2"/><circle cx="222.5" cy="103.5" r="2.2" fill="#9fb6cf" opacity="0.6"/><text x="72.0" y="162.0" text-anchor="middle" font-size="13" font-weight="500" fill="#5b616b">IR</text><text x="118.0" y="162.0" text-anchor="middle" font-size="13" font-weight="500" fill="#5b616b">projector</text><text x="168.0" y="162.0" text-anchor="middle" font-size="13" font-weight="500" fill="#5b616b">IR</text><text x="226.0" y="162.0" text-anchor="middle" font-size="13" font-weight="500" fill="#5b616b">RGB</text><line x1="30.0" y1="184.0" x2="270.0" y2="184.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="150.0" y="204.0" text-anchor="middle" font-size="15" font-weight="650" fill="#2a5ea6">90 mm</text></svg></div>
+      <h3>Intel RealSense D435i</h3>
+      <p class="hw-spec">彩色与深度 640 × 480 · 30 帧/s · 深度对齐到彩色</p>
+      <p>安装在手腕上，随机械臂移动到不同高度拍摄。每次拍摄取 5 帧深度的中值，以降低立体深度的噪声。相机位姿由手眼标定得到。</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="thin block" font-family="'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif"><defs><marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2a5ea6" stroke-width="1.6"/></marker></defs><ellipse cx="161.6" cy="156" rx="93.5" ry="6" fill="#dde2e8"/><polygon points="78.0,123.0 213.0,123.0 245.2,104.4 110.2,104.4" fill="#b7865f"/><polygon points="213.0,150.0 245.2,131.4 245.2,104.4 213.0,123.0" fill="#7d5538"/><rect x="78.0" y="123.0" width="135.0" height="27.0" fill="#9a6a47"/><line x1="78.0" y1="170.0" x2="213.0" y2="170.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="145.5" y="188.0" text-anchor="middle" font-size="15" font-weight="650" fill="#2a5ea6">50 mm</text><line x1="64.0" y1="150.0" x2="64.0" y2="123.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="58.0" y="140.5" text-anchor="end" font-size="15" font-weight="650" fill="#2a5ea6">10 mm</text><line x1="223.0" y1="154.0" x2="255.2" y2="135.4" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="261.2" y="133.4" text-anchor="start" font-size="15" font-weight="650" fill="#2a5ea6">25 mm</text></svg></div>
+      <h3>薄积木</h3>
+      <p class="hw-spec">50 × 25 × 10&nbsp;mm · 高度：立放 50 / 侧放 25 / 平放 10&nbsp;mm</p>
+      <p>3D 打印的 PLA 长方体。三种静止姿态高度不同，感知模块据此按高度分层识别姿态。立放时顶面只有 25 × 10&nbsp;mm，是深度识别中最困难的情形。</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="thick block" font-family="'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif"><defs><marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2a5ea6" stroke-width="1.6"/></marker></defs><ellipse cx="161.6" cy="156" rx="93.5" ry="6" fill="#dde2e8"/><polygon points="78.0,96.0 213.0,96.0 245.2,77.4 110.2,77.4" fill="#a3a8b0"/><polygon points="213.0,150.0 245.2,131.4 245.2,77.4 213.0,96.0" fill="#6c727b"/><rect x="78.0" y="96.0" width="135.0" height="54.0" fill="#858b94"/><line x1="78.0" y1="170.0" x2="213.0" y2="170.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="145.5" y="188.0" text-anchor="middle" font-size="15" font-weight="650" fill="#2a5ea6">50 mm</text><line x1="64.0" y1="150.0" x2="64.0" y2="96.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="58.0" y="127.0" text-anchor="end" font-size="15" font-weight="650" fill="#2a5ea6">20 mm</text><line x1="223.0" y1="154.0" x2="255.2" y2="135.4" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="261.2" y="133.4" text-anchor="start" font-size="15" font-weight="650" fill="#2a5ea6">25 mm</text></svg></div>
+      <h3>厚积木</h3>
+      <p class="hw-spec">50 × 25 × 20&nbsp;mm · 高度：立放 50 / 侧放 25 / 平放 20&nbsp;mm</p>
+      <p>与薄积木长宽相同，只有厚度不同。平放（20&nbsp;mm）与侧放（25&nbsp;mm）只差 5&nbsp;mm，需要结合俯视轮廓的宽度区分。</p>
+    </article>
+    <article class="hw">
+      <div class="hw-art"><svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ArUco markers" font-family="'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif"><defs><marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2a5ea6" stroke-width="1.6"/></marker></defs><rect x="28" y="30" width="150" height="150" rx="6" fill="#fff" stroke="#d5dbe2"/><rect x="43" y="45" width="120" height="120" fill="#0f1217"/><rect x="63.00" y="65.00" width="20.30" height="20.30" fill="#fff"/><rect x="83.00" y="65.00" width="20.30" height="20.30" fill="#fff"/><rect x="83.00" y="85.00" width="20.30" height="20.30" fill="#fff"/><rect x="63.00" y="105.00" width="20.30" height="20.30" fill="#fff"/><rect x="83.00" y="105.00" width="20.30" height="20.30" fill="#fff"/><rect x="103.00" y="105.00" width="20.30" height="20.30" fill="#fff"/><rect x="123.00" y="105.00" width="20.30" height="20.30" fill="#fff"/><rect x="103.00" y="125.00" width="20.30" height="20.30" fill="#fff"/><line x1="43.0" y1="196.0" x2="163.0" y2="196.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="103.0" y="190.0" text-anchor="middle" font-size="15" font-weight="650" fill="#2a5ea6">150 mm</text><rect x="206" y="94" width="70" height="70" rx="4" fill="#fff" stroke="#d5dbe2"/><rect x="216" y="104" width="50" height="50" fill="#0f1217"/><rect x="224.33" y="112.33" width="8.63" height="8.63" fill="#fff"/><rect x="232.67" y="112.33" width="8.63" height="8.63" fill="#fff"/><rect x="249.33" y="112.33" width="8.63" height="8.63" fill="#fff"/><rect x="224.33" y="120.67" width="8.63" height="8.63" fill="#fff"/><rect x="232.67" y="120.67" width="8.63" height="8.63" fill="#fff"/><rect x="249.33" y="120.67" width="8.63" height="8.63" fill="#fff"/><rect x="224.33" y="129.00" width="8.63" height="8.63" fill="#fff"/><rect x="241.00" y="137.33" width="8.63" height="8.63" fill="#fff"/><line x1="216.0" y1="180.0" x2="266.0" y2="180.0" stroke="#2a5ea6" stroke-width="1.3" marker-start="url(#dm)" marker-end="url(#dm)"/><text x="241.0" y="194.0" text-anchor="middle" font-size="15" font-weight="650" fill="#2a5ea6">≈50 mm</text></svg></div>
+      <h3>ArUco 标记</h3>
+      <p class="hw-spec">初始标定 150&nbsp;mm · 实时校核约 50&nbsp;mm（ID 23）</p>
+      <p>150&nbsp;mm 标记用于初始的手眼标定。约 50&nbsp;mm 的标记固定在搭建区一角：搭建开始前据此修正搭建区的位置与朝向，搭建过程中每次放置检查都会复查它，发现偏移即停止并提示操作员。</p>
+    </article>
   </div>
-  <figure class="photo-slot">
-    <div class="slot slot-short">实景图待补：手腕特写，夹爪与相机支架</div>
-    <figcaption><b>图 2-1</b>腕部的夹爪与相机支架。</figcaption>
-  </figure>
 </section>
 
-<section id="blocks">
-  <h2><span class="n">3</span>积木</h2>
-  <p>积木为 3D 打印的 PLA 长方体，分薄、厚两种，长和宽相同，只有厚度不同。每种积木在桌面上有三种静止姿态，高度各不相同，感知模块据此按高度分层识别姿态。</p>
-  <div class="table-wrap">
-    <table class="poses">
-      <thead><tr><th></th><th>尺寸</th><th>立放高度</th><th>侧放高度</th><th>平放高度</th></tr></thead>
-      <tbody>
-        <tr><td>薄积木</td><td>50 × 25 × 10&nbsp;mm</td><td>50&nbsp;mm</td><td>25&nbsp;mm</td><td>10&nbsp;mm</td></tr>
-        <tr><td>厚积木</td><td>50 × 25 × 20&nbsp;mm</td><td>50&nbsp;mm</td><td>25&nbsp;mm</td><td>20&nbsp;mm</td></tr>
-      </tbody>
-    </table>
-  </div>
+<section id="mount">
+  <h2><span class="n">3</span>相机支架</h2>
+  <figure class="photo-slot">
+    <div class="slot slot-short">实景图待补：手腕特写，夹爪与相机支架</div>
+    <figcaption><b>图 3-1</b>腕部的夹爪与相机支架。</figcaption>
+  </figure>
   <ul class="pts">
-    <li><b>立放。</b>以 25 × 厚度的面着地。薄积木立放时顶面只有 25 × 10&nbsp;mm，是深度识别中最困难的情形。</li>
-    <li><b>侧放与平放。</b>厚积木平放（20&nbsp;mm）与侧放（25&nbsp;mm）只差 5&nbsp;mm，需要结合俯视轮廓的宽度区分。</li>
+    <li><b>结构。</b>实验室提供的 3D 打印支架夹在腕部与夹爪之间，向侧面伸出，末端固定相机，自法兰轴线伸出约 15&nbsp;cm。</li>
+    <li><b>碰撞模型。</b>我们测量了支架尺寸并加入碰撞模型，要求它与机械臂各连杆、桌面和积木保持安全距离。</li>
+    <li><b>拍摄高度。</b>镜头比指尖高约 12&nbsp;cm，因此相机离桌面 33&nbsp;cm 拍特写时，指尖仍在桌面上方约 21&nbsp;cm，见<a href="architecture.html#views">系统架构 2.3</a>。</li>
+    <li><b>手腕姿态的限制。</b>手腕大幅倾斜时支架会靠近腕部关节、前臂和桌面，因此真机只使用手腕竖直向下的抓取方式，见<a href="decisions.html#d4-3">设计取舍 4.3</a>。</li>
   </ul>
 </section>
 </article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../zh/design/architecture.html"><span>上一页</span><b>系统架构</b></a><a class="next" href="../../zh/design/decisions.html"><span>下一页</span><b>设计取舍</b></a></nav>
