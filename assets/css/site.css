@@ -368,3 +368,11 @@ ul.marks li { margin: 0 0 0.6em; }
 .to .cost { color: #4a5059; border-left: 3px solid #d8c4b0; padding-left: 0.85rem; }
 .to .cost b, .to > p b { font-family: var(--sans); }
 @media (max-width: 760px) { .opts, .opts.three { grid-template-columns: minmax(0, 1fr); } }
+
+/* graded responses: three levels of evidence, marked by a short bar */
+.prose ul.tiers { list-style: none; padding: 0; margin: 0.4rem 0 1.1rem; }
+.prose ul.tiers li { position: relative; padding: 0.15rem 0 0.15rem 1.5rem; margin: 0 0 0.55rem; }
+.prose ul.tiers li::before { content: ""; position: absolute; left: 0.2rem; top: 0.55rem; bottom: 0.55rem; width: 4px; border-radius: 2px; background: #b9c1ca; }
+.prose ul.tiers li:nth-child(2)::before { background: var(--bronze); }
+.prose ul.tiers li:nth-child(3)::before { background: var(--tape); }
+.prose ul.tiers li b { font-family: var(--sans); }
