@@ -1,97 +1,94 @@
 <!--{"title": "Perception", "section": "implementation", "page": "perception",
-"lede": "Before every build the wrist camera has to answer three questions about each loose block on the table: where it is, whether it is a thin or a thick print, and how it is lying. We answer them from depth alone, with geometry and no learned model.",
-"tags": ["Wrist RealSense RGB-D", "OpenCV", "NumPy", "No training data"],
-"toc": [["task", "What the camera must tell the planner"], ["frames", "From pixels to the robot's frame"], ["table", "Finding the table"], ["layers", "One height layer per resting pose"], ["rects", "Fitting rectangles of known size"], ["views", "Overview, closer views, close-up"], ["limits", "Where it still goes wrong"]]}-->
+"lede": "The perception module recovers the type, resting pose, position and orientation of every block from a single RGB-D frame. The method is purely geometric: fit the table, build a height map, split it into height layers, and fit a rectangle of known size to each outline.",
+"tags": [["Input", ["RGB-D frame", "Camera pose"]], ["Tools", ["NumPy", "OpenCV"]], ["Output", ["Block type and pose"]]],
+"toc": [["table", "Point cloud and table"], ["hmap", "Height map"], ["layers", "Height layers"], ["rect", "Rectangle fitting"], ["colour", "Colour edges"], ["views", "Multi-view confirmation"]]}-->
 
-<section id="task">
-  <h2><span class="n">1</span>What the camera must tell the planner</h2>
-  <p>The planner works with a list of blocks. For each one it needs a pose on the table, the material (<span class="k k-thin"></span>thin, 10 mm, bronze PLA or <span class="k k-thick"></span>thick, 20 mm, grey PLA) and the resting pose, because that decides which grasps are possible. All blocks are 50 × 25 mm; only the thickness differs.</p>
-  <table>
-    <thead><tr><th>Resting pose</th><th>Rests on</th><th class="num">Thin height</th><th class="num">Thick height</th><th>Footprint seen from above</th></tr></thead>
-    <tbody>
-      <tr><td>Standing</td><td>its smallest face</td><td class="num">50 mm</td><td class="num">50 mm</td><td>25 × thickness</td></tr>
-      <tr><td>On edge</td><td>its long narrow face</td><td class="num">25 mm</td><td class="num">25 mm</td><td>50 × thickness</td></tr>
-      <tr><td>Flat</td><td>its largest face</td><td class="num">10 mm</td><td class="num">20 mm</td><td>50 × 25</td></tr>
-    </tbody>
-  </table>
-  <p>Because the three poses have different heights, the height of a block's top face already says most of what we need. The footprint settles the rest. Colour is used only as a tie-breaker, so the method does not depend on which filament we printed with.</p>
-</section>
-
-<section id="frames">
-  <h2><span class="n">2</span>From pixels to the robot's frame</h2>
-  <p>The RealSense gives a depth image aligned with the colour image. Each valid pixel \((u, v)\) with depth \(z\) becomes a 3D point in the camera frame with the pinhole model, using the intrinsics \(f_x, f_y, c_x, c_y\):</p>
-  <div class="eq">\[ \mathbf{p}^{C} = \begin{bmatrix} (u - c_x)\, z / f_x \\ (v - c_y)\, z / f_y \\ z \end{bmatrix}, \qquad \mathbf{p}^{B} = T_{BF}(\mathbf{q})\; X\; \mathbf{p}^{C} \]
-    <p class="eq-note">\(T_{BF}(\mathbf{q})\): flange pose from forward kinematics at the joint angles when the image was taken. \(X\): camera pose on the flange, found by <a href="calibration.html">hand-eye calibration</a>.</p></div>
-  <p>Every later step works in the robot's base frame \(B\), so a block's pose can go straight to the motion planner. The depth is averaged over five frames on the real robot (median per pixel) before this step.</p>
+<section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
+  <h2>Pipeline</h2>
+  <ol class="pipe">
+    <li><a href="#table"><img src="../assets/img/perception/depth.png" alt="Depth image"><span class="pn">1</span><b>Point cloud and table</b><small>Depth to points, fit the table plane</small></a></li>
+    <li><a href="#hmap"><img src="../assets/img/perception/height.png" alt="Height map"><span class="pn">2</span><b>Height map</b><small>1&nbsp;mm grid of heights above the table</small></a></li>
+    <li><a href="#layers"><img src="../assets/img/perception/layers.png" alt="Height layers"><span class="pn">3</span><b>Height layers</b><small>One layer per resting pose</small></a></li>
+    <li><a href="#rect"><img src="../assets/img/perception/detect.png" alt="Detections"><span class="pn">4</span><b>Rectangle fitting</b><small>Known size; solve for position and heading</small></a></li>
+  </ol>
+  <p class="pipe-note">Sections 5 and 6 cover how colour completes the outlines and how several views are combined. Images are from simulated depth; lab images to be added.</p>
 </section>
 
 <section id="table">
-  <h2><span class="n">3</span>Finding the table</h2>
-  <p>Heights have to be measured from the table, not from the camera, and the table is neither perfectly level nor at exactly the height we expect. We fit it in two passes. First, the most common height in a histogram with 2 mm bins gives a starting level \(z_0\); blocks cover only a small part of the image, so the mode is almost always the table. Then a least-squares plane is fitted to the points near that level and refitted four times, each time keeping only the points within 6 mm of the current plane:</p>
-  <div class="eq">\[ \min_{a,b,c} \sum_{i \in \mathcal{I}} \left( z_i - a x_i - b y_i - c \right)^2 \]
-  \[ \mathbf{n} = \frac{(-a,\,-b,\,1)}{\lVert(-a,\,-b,\,1)\rVert}, \qquad h(\mathbf{p}) = \mathbf{n}^{\top}\mathbf{p} + d \]
-    <p class="eq-note">\(\mathcal{I}\): points within the band around the current plane. \(h(\mathbf{p})\) is the signed height of any point above the table.</p></div>
-  <p>Trimming matters more than the fit itself: block tops and the stereo noise at their edges would otherwise pull the plane upwards by a few millimetres, which is a third of a thin block.</p>
+  <h2><span class="n">1</span>Point cloud and table</h2>
+  <div class="io"><span class="io-in">Input</span>Depth image, intrinsics \(K\), camera pose \(T_{bc}\) at capture<span class="io-arr">→</span><span class="io-out">Output</span>Point cloud in the robot base frame, table plane \((\mathbf n, d)\)</div>
+  <ul class="pts">
+    <li><b>Back-projection.</b> Every valid depth pixel is lifted to a 3-D point with the pinhole model and transformed into the robot base frame using the pose from hand-eye calibration (Eq. 1-1).</li>
+    <li><b>Table height first.</b> The table fills most of the image, so the tallest bin of the height histogram gives its height. This initial value excludes blocks and distant objects.</li>
+    <li><b>Then a precise plane.</b> Points within ±12&nbsp;mm of that height are fitted by least squares; the fit is repeated with only the points within 6&nbsp;mm of the current plane, four times in total (Eq. 1-2).</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 1-1</span>Back-projection and change of frame</p>
+    <div class="eq-body">\[ \mathbf p_c = z \begin{bmatrix} (u - c_x)/f_x \\ (v - c_y)/f_y \\ 1 \end{bmatrix}, \qquad \mathbf p_b = R_{bc}\,\mathbf p_c + \mathbf t_{bc} \]</div>
+    <dl class="eq-legend"><div><dt>\((u, v)\)</dt><dd>pixel coordinates</dd></div><div><dt>\(z\)</dt><dd>depth at that pixel</dd></div><div><dt>\(f_x, f_y, c_x, c_y\)</dt><dd>camera intrinsics</dd></div><div><dt>\(R_{bc}, \mathbf t_{bc}\)</dt><dd>camera-to-base rotation and translation</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 1-2</span>Trimmed least-squares table fit</p>
+    <div class="eq-body">\[ \min_{a,b,c} \sum_{i \in S_k} \left(a x_i + b y_i + c - z_i\right)^2, \qquad S_{k+1} = \left\{\, i \;:\; \left|\mathbf n^\top \mathbf p_i - d\right| < 6\ \text{mm} \,\right\} \]</div>
+    <dl class="eq-legend"><div><dt>\(S_k\)</dt><dd>points used in iteration \(k\)</dd></div><div><dt>\(\mathbf n, d\)</dt><dd>plane normal and offset, normalised from \(a, b, c\)</dd></div></dl>
+  </div>
+  <details class="code">
+    <summary><span>Code excerpt</span><code>fit_table()</code><em>domino/perception.py</em></summary>
+<pre><code>lo, hi = np.percentile(z, [1, 99])
+hist, edges = np.histogram(z, bins=max(int((hi - lo) / 0.002), 8), range=(lo, hi + 1e-6))
+k = int(np.argmax(hist))
+z0 = (edges[k] + edges[k + 1]) / 2          # dominant height: the table
+sel = np.abs(P[:, 2] - z0) &lt; 0.012
+for it in range(4):
+    Q = P[sel]
+    A = np.column_stack([Q[:, 0], Q[:, 1], np.ones(len(Q))])
+    coef, *_ = np.linalg.lstsq(A, Q[:, 2], rcond=None)
+    n = np.array([-coef[0], -coef[1], 1.0])
+    s = np.linalg.norm(n)
+    plane = Plane(n / s, -coef[2] / s)
+    sel = np.abs(plane.height(P)) &lt; band  # keep points within 6 mm</code></pre>
+  </details>
+</section>
+
+<section id="hmap">
+  <h2><span class="n">2</span>Height map</h2>
+  <div class="io"><span class="io-in">Input</span>Point cloud, table plane<span class="io-arr">→</span><span class="io-out">Output</span>Height map \(H(i, j)\) at 1&nbsp;mm resolution</div>
+  <div class="stg">
+    <ul class="pts">
+      <li><b>Height above the table.</b> The height of a point is its signed distance to the table plane, \(h = \mathbf n^\top \mathbf p - d\). Only points from just below the table to 3&nbsp;cm above the tallest block are kept.</li>
+      <li><b>Projection onto a grid.</b> Points are projected along the table normal onto a 1&nbsp;mm grid, and each cell keeps the largest height that falls into it (Eq. 2-1), so the top face of a block is never pulled down by its sides.</li>
+      <li><b>Noise removal.</b> Empty cells are filled with the maximum of their 3&nbsp;×&nbsp;3 neighbourhood, followed by a 5&nbsp;mm median filter that removes the speckle most harmful to the 10&nbsp;mm flat layer.</li>
+      <li><b>Local floor correction.</b> Mat seams or a slightly bowed table shift the local floor, so the floor height is estimated from bare cells in a 71&nbsp;mm window and subtracted.</li>
+    </ul>
+    <figure class="stage-fig">
+      <img src="../assets/img/perception/height.png" alt="Height map">
+      <figcaption><b>Figure 2-1.</b> Height map of the supply area; brighter is higher.</figcaption>
+    </figure>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 2-1</span>Height map</p>
+    <div class="eq-body">\[ H(i, j) = \max_{\mathbf p \,\in\, \mathcal C_{ij}} \left(\mathbf n^\top \mathbf p - d\right), \qquad \tilde H = \operatorname{median}_{5\times5}(H) - F_{\text{local}} \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathcal C_{ij}\)</dt><dd>points projected into cell \((i, j)\)</dd></div><div><dt>\(F_{\text{local}}\)</dt><dd>local floor height estimated from nearby bare cells</dd></div></dl>
+  </div>
+  <ul class="chips"><li>Grid 1&nbsp;mm</li><li>Median filter 5&nbsp;mm</li><li>Local floor window 71&nbsp;mm</li></ul>
 </section>
 
 <section id="layers">
-  <h2><span class="n">4</span>One height layer per resting pose</h2>
-  <p>Each point is moved down to the table along the plane normal and written into a top-down grid with 1 mm cells, keeping the highest value per cell. A 5 × 5 median filter removes depth speckle while keeping block edges sharp. Then the grid is split into height bands, one per resting pose, and each band is searched for connected regions.</p>
-  <figure class="fig-wide">
-    <div class="plate panels">
-      <div><img src="../assets/img/perception/rgb.png" alt="Simulated wrist colour image of eight loose blocks"><span>Colour</span></div>
-      <div><img src="../assets/img/perception/depth.png" alt="The matching depth image"><span>Depth</span></div>
-      <div><img src="../assets/img/perception/height.png" alt="Height above the fitted table plane, darker is taller"><span>Height above table</span></div>
-      <div><img src="../assets/img/perception/layers.png" alt="Blocks coloured by height band"><span>Height bands</span></div>
-      <div><img src="../assets/img/perception/detect.png" alt="Detected rectangles drawn on the colour image"><span>Detections</span></div>
-    </div>
-    <figcaption><b>One overview frame through the pipeline.</b> Raw depth carries simulated stereo noise. In the height bands, blue is standing, bronze is on edge or thick flat, grey is thin flat. Simulated frame from our MuJoCo twin with the RealSense depth model; all eight blocks are found with the right material and pose. [Draft: add the same panels from a real lab frame.]</figcaption>
-  </figure>
-  <p>The bands are not equally easy to separate. A thick block on its edge (25 mm) and a thick block lying flat (20 mm) differ by only 5 mm, less than the 7 mm height tolerance, so they share one band and the footprint decides: 50 × 20 mm on edge, 50 × 25 mm flat. Thin and thick blocks on their edge have the same height and differ only in footprint width, 10 mm against 20 mm.</p>
-  <p>A region is kept only if it covers at least 35 % of the expected top face. Smaller ones are usually the side of a block seen at an angle or a speck of noise.</p>
+  <h2><span class="n">3</span>Height layers</h2>
+  <div class="todo"><p class="todo-h">To be written</p><ul><li>Pose heights \(H_o\) (upright 50, on edge 25, flat 10 or 20&nbsp;mm) and tolerance \(\min(7\ \text{mm}, 0.48 H_o)\)</li><li>Thick blocks on edge and flat share one layer; the region's median height and outline decide</li><li>Connected regions and fill ratio (≥ 0.35); Figure 3-1 layers</li></ul></div>
 </section>
 
-<section id="rects">
-  <h2><span class="n">5</span>Fitting rectangles of known size</h2>
-  <p>For each region we fit an oriented rectangle. The direction of the long edge is the principal axis of the cell centres:</p>
-  <div class="eq">\[ \Sigma = \frac{1}{N} \sum_{i=1}^{N} (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^{\top} \]
-  \[ \Sigma\, \mathbf{e}_1 = \lambda_{\max} \mathbf{e}_1, \qquad \psi = \operatorname{atan2}(e_{1,y},\, e_{1,x}) \]
-    <p class="eq-note">\(\mathbf{x}_i\): centres of the cells in one region, in metres. \(\psi\): heading of the block's long edge.</p></div>
-  <p>The extent along each axis is taken between the 1.5th and 98.5th percentile of the projected cells rather than between the extreme cells, and the centre is moved to the middle of that range. A few stray cells on one side then shift the block by a fraction of a millimetre instead of several.</p>
-<pre><code>def _pca_rect(pts):
-    c = pts.mean(0)
-    X = pts - c
-    w, V = np.linalg.eigh(X.T @ X / len(X))
-    ax = V[:, 1]                                   # principal axis
-    a = X @ ax
-    b = X @ np.array([-ax[1], ax[0]])
-    lo_a, hi_a = np.percentile(a, [1.5, 98.5])
-    lo_b, hi_b = np.percentile(b, [1.5, 98.5])
-    # re-centre on the box (robust against a few missing cells on one side)
-    c = c + ax * (lo_a + hi_a) / 2 \
-          + np.array([-ax[1], ax[0]]) * (lo_b + hi_b) / 2
-    yaw = float(np.arctan2(ax[1], ax[0]))
-    return c, yaw, float(hi_a - lo_a), float(hi_b - lo_b)</code></pre>
-  <p class="code-src">domino/perception.py</p>
-  <p>The measured size is then checked against the known block size. Stereo depth bleeds over edges, so a top face can look up to 4 mm larger on each side; anything beyond that, or noticeably smaller, is rejected and reported instead of guessed. When the depth outline of a top is rounded or cut off, the detector also fits straight colour edges to the known face size, but it only accepts them where the depth agrees on the height.</p>
+<section id="rect">
+  <h2><span class="n">4</span>Rectangle fitting</h2>
+  <div class="todo"><p class="todo-h">To be written</p><ul><li>PCA initial guess: principal axis gives the heading, 1.5 / 98.5 percentiles give the extent</li><li>Gauss–Newton fit of a rectangle of known size with an edge rim \(f\) and Huber weights (equation and <code>_fit_rect()</code> excerpt)</li><li>Size check: rim at most 4&nbsp;mm; Figure 4-1 detections</li></ul></div>
+</section>
+
+<section id="colour">
+  <h2><span class="n">5</span>Colour edges</h2>
+  <div class="todo"><p class="todo-h">To be written</p><ul><li>Relative colour differences in Lab space complete outlines where depth is missing</li><li>Colour is never tied to a block type; lab replay: 61 → 78 of 92 blocks</li></ul></div>
 </section>
 
 <section id="views">
-  <h2><span class="n">6</span>Overview, closer views, close-up</h2>
-  <p>One picture is not enough to grasp a block safely. From the overview height, about 48 cm, stereo reads PLA tops several millimetres low and narrow tops lose width. So the robot looks three times, each closer than the last:</p>
-  <ol>
-    <li><strong>Overview.</strong> The whole supply area in one frame. Enough to know roughly what is there.</li>
-    <li><strong>Two closer views</strong> from about 34 cm that together show every top face whole. Detections that agree are merged; ones that disagree are looked at again.</li>
-    <li><strong>Close-up</strong> from 33 cm, centred on the block that is about to be picked, where calibration errors matter least. Its pose is accepted if it lies within 12 mm and 15° of the earlier estimate, or if a second close-up from a different position agrees within 6 mm and 11°. Otherwise the block is skipped until the next overview.</li>
-  </ol>
-  <p>Neighbouring blocks seen in the close-up are updated at the same time, so the planner's picture of the supply area keeps improving as the build goes on.</p>
-</section>
-
-<section id="limits">
-  <h2><span class="n">7</span>Where it still goes wrong</h2>
-  <div class="caveat">
-    <h4>Narrow tops read low</h4>
-    <p>The top of a standing block is only 25 × 10 mm. On the real camera it often reads 5 to 10 mm too low, because stereo matching smears it into its own side faces. With a fixed tolerance around 50 mm, a band from about 32 to 43 mm belonged to no layer, and blocks measured there simply disappeared without a warning. The standing layer now reaches down to halfway to the next layer, and its height is measured from the top quarter of the region's cells only.</p>
-  </div>
-  <p>Blocks that touch each other merge into one region and are rejected as the wrong size, so the supply area has to be laid out with gaps. The detector says so in the interface instead of guessing.</p>
+  <h2><span class="n">6</span>Multi-view confirmation</h2>
+  <div class="todo"><p class="todo-h">To be written</p><ul><li>Overview, two close views and a pre-grasp close-up; a detection is accepted only when they agree</li><li>Corresponds to the camera views in System Architecture 2.3</li></ul></div>
 </section>

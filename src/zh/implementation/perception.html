@@ -23,13 +23,13 @@
     <li><b>再精确拟合平面。</b>在初值附近 ±12 mm 内取点做最小二乘平面拟合，然后只保留离平面 6 mm 以内的点重新拟合，共迭代 4 次（式 1-2）。</li>
   </ul>
   <div class="eq">
-    <p class="eq-h">式 1-1　反投影与坐标变换</p>
-    \[ \mathbf p_c = z \begin{bmatrix} (u - c_x)/f_x \\ (v - c_y)/f_y \\ 1 \end{bmatrix}, \qquad \mathbf p_b = R_{bc}\,\mathbf p_c + \mathbf t_{bc} \]
+    <p class="eq-h"><span>式 1-1</span>反投影与坐标变换</p>
+    <div class="eq-body">\[ \mathbf p_c = z \begin{bmatrix} (u - c_x)/f_x \\ (v - c_y)/f_y \\ 1 \end{bmatrix}, \qquad \mathbf p_b = R_{bc}\,\mathbf p_c + \mathbf t_{bc} \]</div>
     <dl class="eq-legend"><div><dt>\((u, v)\)</dt><dd>像素坐标</dd></div><div><dt>\(z\)</dt><dd>该像素的深度</dd></div><div><dt>\(f_x, f_y, c_x, c_y\)</dt><dd>相机内参</dd></div><div><dt>\(R_{bc}, \mathbf t_{bc}\)</dt><dd>相机到基座的旋转与平移</dd></div></dl>
   </div>
   <div class="eq">
-    <p class="eq-h">式 1-2　截尾最小二乘拟合桌面</p>
-    \[ \min_{a,b,c} \sum_{i \in S_k} \left(a x_i + b y_i + c - z_i\right)^2, \qquad S_{k+1} = \{\, i : |\mathbf n^\top \mathbf p_i - d| < 6\ \text{mm} \,\} \]
+    <p class="eq-h"><span>式 1-2</span>截尾最小二乘拟合桌面</p>
+    <div class="eq-body">\[ \min_{a,b,c} \sum_{i \in S_k} \left(a x_i + b y_i + c - z_i\right)^2, \qquad S_{k+1} = \{\, i : |\mathbf n^\top \mathbf p_i - d| < 6\ \text{mm} \,\} \]</div>
     <dl class="eq-legend"><div><dt>\(S_k\)</dt><dd>第 \(k\) 次迭代使用的点</dd></div><div><dt>\(\mathbf n, d\)</dt><dd>由 \(a, b, c\) 归一化得到的平面法向与偏移</dd></div></dl>
   </div>
   <details class="code">
@@ -66,8 +66,8 @@ for it in range(4):
     </figure>
   </div>
   <div class="eq">
-    <p class="eq-h">式 2-1　高度图</p>
-    \[ H(i, j) = \max_{\,\mathbf p \,\in\, \mathcal C_{ij}} \left(\mathbf n^\top \mathbf p - d\right), \qquad \tilde H = \operatorname{median}_{5\times5}(H) - F_{\text{local}} \]
+    <p class="eq-h"><span>式 2-1</span>高度图</p>
+    <div class="eq-body">\[ H(i, j) = \max_{\,\mathbf p \,\in\, \mathcal C_{ij}} \left(\mathbf n^\top \mathbf p - d\right), \qquad \tilde H = \operatorname{median}_{5\times5}(H) - F_{\text{local}} \]</div>
     <dl class="eq-legend"><div><dt>\(\mathcal C_{ij}\)</dt><dd>投影落在格子 \((i, j)\) 中的点</dd></div><div><dt>\(F_{\text{local}}\)</dt><dd>由附近空地格子估计的局部地面高度</dd></div></dl>
   </div>
   <ul class="chips"><li>网格 1&nbsp;mm</li><li>中值滤波 5&nbsp;mm</li><li>局部地面窗口 71&nbsp;mm</li></ul>
