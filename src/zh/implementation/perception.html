@@ -1,0 +1,94 @@
+<!--{"title": "感知", "section": "implementation", "page": "perception",
+"lede": "感知模块从一帧 RGB-D 图像中找出每块积木的类型、姿态、位置和朝向。整个过程是几何方法：先拟合桌面，再生成高度图，按高度分层，最后用已知尺寸的矩形拟合轮廓。",
+"tags": [["输入", ["RGB-D 图像", "相机位姿"]], ["工具", ["NumPy", "OpenCV"]], ["输出", ["积木类型与位姿"]]],
+"toc": [["table", "点云与桌面"], ["hmap", "高度图"], ["layers", "按高度分层"], ["rect", "矩形拟合"], ["colour", "颜色补全边界"], ["views", "多视角确认"]]}-->
+
+<section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
+  <h2>流程总览</h2>
+  <ol class="pipe">
+    <li><a href="#table"><img src="../../assets/img/perception/depth.png" alt="深度图"><span class="pn">1</span><b>点云与桌面</b><small>深度 → 点云，拟合桌面平面</small></a></li>
+    <li><a href="#hmap"><img src="../../assets/img/perception/height.png" alt="高度图"><span class="pn">2</span><b>高度图</b><small>1 mm 网格，记录离桌面高度</small></a></li>
+    <li><a href="#layers"><img src="../../assets/img/perception/layers.png" alt="高度分层"><span class="pn">3</span><b>按高度分层</b><small>每种姿态一层</small></a></li>
+    <li><a href="#rect"><img src="../../assets/img/perception/detect.png" alt="检测结果"><span class="pn">4</span><b>矩形拟合</b><small>已知尺寸，求位置与朝向</small></a></li>
+  </ol>
+  <p class="pipe-note">第 5、6 节分别说明颜色如何补全边界，以及多个视角的结论如何合并。图中为仿真深度数据，实验室图像待补。</p>
+</section>
+
+<section id="table">
+  <h2><span class="n">1</span>点云与桌面</h2>
+  <div class="io"><span class="io-in">输入</span>一帧深度图，相机内参 \(K\)，拍摄时的相机位姿 \(T_{bc}\)<span class="io-arr">→</span><span class="io-out">输出</span>基座坐标系下的点云，桌面平面 \((\mathbf n, d)\)</div>
+  <ul class="pts">
+    <li><b>反投影。</b>每个有效深度像素按针孔模型还原为相机坐标系中的点，再用手眼标定得到的位姿变换到机械臂基座坐标系（式 1-1）。</li>
+    <li><b>先找桌面高度。</b>桌面占据画面的大部分，因此点的高度直方图中最高的一格就是桌面所在高度，用它作为初值，可以排除积木和远处物体。</li>
+    <li><b>再精确拟合平面。</b>在初值附近 ±12 mm 内取点做最小二乘平面拟合，然后只保留离平面 6 mm 以内的点重新拟合，共迭代 4 次（式 1-2）。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h">式 1-1　反投影与坐标变换</p>
+    \[ \mathbf p_c = z \begin{bmatrix} (u - c_x)/f_x \\ (v - c_y)/f_y \\ 1 \end{bmatrix}, \qquad \mathbf p_b = R_{bc}\,\mathbf p_c + \mathbf t_{bc} \]
+    <dl class="eq-legend"><div><dt>\((u, v)\)</dt><dd>像素坐标</dd></div><div><dt>\(z\)</dt><dd>该像素的深度</dd></div><div><dt>\(f_x, f_y, c_x, c_y\)</dt><dd>相机内参</dd></div><div><dt>\(R_{bc}, \mathbf t_{bc}\)</dt><dd>相机到基座的旋转与平移</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h">式 1-2　截尾最小二乘拟合桌面</p>
+    \[ \min_{a,b,c} \sum_{i \in S_k} \left(a x_i + b y_i + c - z_i\right)^2, \qquad S_{k+1} = \{\, i : |\mathbf n^\top \mathbf p_i - d| < 6\ \text{mm} \,\} \]
+    <dl class="eq-legend"><div><dt>\(S_k\)</dt><dd>第 \(k\) 次迭代使用的点</dd></div><div><dt>\(\mathbf n, d\)</dt><dd>由 \(a, b, c\) 归一化得到的平面法向与偏移</dd></div></dl>
+  </div>
+  <details class="code">
+    <summary><span>代码摘录</span><code>fit_table()</code><em>domino/perception.py</em></summary>
+<pre><code>lo, hi = np.percentile(z, [1, 99])
+hist, edges = np.histogram(z, bins=max(int((hi - lo) / 0.002), 8), range=(lo, hi + 1e-6))
+k = int(np.argmax(hist))
+z0 = (edges[k] + edges[k + 1]) / 2          # dominant height: the table
+sel = np.abs(P[:, 2] - z0) &lt; 0.012
+for it in range(4):
+    Q = P[sel]
+    A = np.column_stack([Q[:, 0], Q[:, 1], np.ones(len(Q))])
+    coef, *_ = np.linalg.lstsq(A, Q[:, 2], rcond=None)
+    n = np.array([-coef[0], -coef[1], 1.0])
+    s = np.linalg.norm(n)
+    plane = Plane(n / s, -coef[2] / s)
+    sel = np.abs(plane.height(P)) &lt; band  # keep points within 6 mm</code></pre>
+  </details>
+</section>
+
+<section id="hmap">
+  <h2><span class="n">2</span>高度图</h2>
+  <div class="io"><span class="io-in">输入</span>点云，桌面平面<span class="io-arr">→</span><span class="io-out">输出</span>1 mm 分辨率的高度图 \(H(i, j)\)</div>
+  <div class="stg">
+    <ul class="pts">
+      <li><b>点到桌面的高度。</b>每个点的高度是它到桌面平面的有符号距离 \(h = \mathbf n^\top \mathbf p - d\)。只保留桌面附近到最高积木以上 3 cm 的点。</li>
+      <li><b>投到网格。</b>点沿桌面法向投到 1 mm 的网格上，每格记录落在其中的最大高度（式 2-1）。这样积木的顶面总是可见的，不会被侧面拉低。</li>
+      <li><b>去除噪点。</b>没有深度的空格用 3 × 3 邻域最大值填补，再做 5 mm 中值滤波，去掉对 10 mm 平放层威胁最大的散点。</li>
+      <li><b>局部地面修正。</b>桌垫接缝或桌面轻微弯曲会让局部地面高度变化，因此用 71 mm 窗口内的空地格子估计局部地面，并从高度图中减去。</li>
+    </ul>
+    <figure class="stage-fig">
+      <img src="../../assets/img/perception/height.png" alt="高度图">
+      <figcaption><b>图 2-1</b>积木区的高度图，颜色越亮越高。</figcaption>
+    </figure>
+  </div>
+  <div class="eq">
+    <p class="eq-h">式 2-1　高度图</p>
+    \[ H(i, j) = \max_{\,\mathbf p \,\in\, \mathcal C_{ij}} \left(\mathbf n^\top \mathbf p - d\right), \qquad \tilde H = \operatorname{median}_{5\times5}(H) - F_{\text{local}} \]
+    <dl class="eq-legend"><div><dt>\(\mathcal C_{ij}\)</dt><dd>投影落在格子 \((i, j)\) 中的点</dd></div><div><dt>\(F_{\text{local}}\)</dt><dd>由附近空地格子估计的局部地面高度</dd></div></dl>
+  </div>
+  <ul class="chips"><li>网格 1&nbsp;mm</li><li>中值滤波 5&nbsp;mm</li><li>局部地面窗口 71&nbsp;mm</li></ul>
+</section>
+
+<section id="layers">
+  <h2><span class="n">3</span>按高度分层</h2>
+  <div class="todo"><p class="todo-h">待写</p><ul><li>三种姿态的高度 \(H_o\)（立放 50、侧放 25、平放 10 或 20 mm）与容差 \(\min(7\ \text{mm}, 0.48 H_o)\)</li><li>厚积木侧放与平放共用一层，由区域高度中位数和轮廓决定</li><li>连通区域与填充率（≥ 0.35）；图 3-1 分层结果</li></ul></div>
+</section>
+
+<section id="rect">
+  <h2><span class="n">4</span>矩形拟合</h2>
+  <div class="todo"><p class="todo-h">待写</p><ul><li>PCA 初值：主方向给出朝向，1.5 / 98.5 百分位给出边界</li><li>已知尺寸矩形的 Gauss–Newton 拟合，带边缘外扩量 \(f\) 与 Huber 权重（公式与 <code>_fit_rect()</code> 摘录）</li><li>尺寸检查：外扩不超过 4 mm；图 4-1 检测结果</li></ul></div>
+</section>
+
+<section id="colour">
+  <h2><span class="n">5</span>颜色补全边界</h2>
+  <div class="todo"><p class="todo-h">待写</p><ul><li>Lab 颜色空间中的相对颜色差，补全深度缺失的边缘</li><li>颜色不与积木类型绑定；61 → 78 / 92 的实验室回放结果</li></ul></div>
+</section>
+
+<section id="views">
+  <h2><span class="n">6</span>多视角确认</h2>
+  <div class="todo"><p class="todo-h">待写</p><ul><li>总览、两张近景、抓取前特写，结论一致才采用</li><li>与系统架构 2.3 的相机视角对应</li></ul></div>
+</section>
