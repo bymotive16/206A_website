@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domino Builder · Autonomous construction of user-designed block structures</title>
+<meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="draft">Draft for discussion. Placeholder media and text are marked in the page. <a href="zh/design/architecture.html">中文稿：系统架构</a></div>
+<header class="bar"><div class="bar-in">
+<a class="mark" href="index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
+<button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
+<nav class="nav" aria-label="Sections"><a href="index.html" aria-current="page">Introduction</a><a href="guide/user-guide.html">Guide & Demos</a><a href="design/architecture.html">Design</a><a href="implementation/calibration.html">Implementation</a><a href="results/results.html">Results & Discussion</a><a href="team.html">Team</a></nav>
+</div></header>
+<main id="main">
+<section class="hero">
+  <div>
+    <h1>Autonomous construction of user-designed block structures</h1>
+    <p class="lede">Design a structure in the browser. A UR7e with a wrist depth camera finds loose blocks on the table, works out an order it can actually build in, and stacks them, checking every block after it lets go and fixing the ones that land wrong.</p>
+    <p class="byline"><b>Peihao Li, Xin Wen, Shane Guo, Zichao Liang, Hao Jiang</b><br>EECS 206A, Fall 2026, Team 24</p>
+    <div class="actions">
+      <a class="btn btn-solid" href="guide/demos.html">Watch the robot build</a>
+      <a class="btn" href="design/architecture.html">How the system works</a>
+    </div>
+  </div>
+  <figure class="hero-fig">
+    <div class="stage" id="hero3d" aria-label="Replay of a simulated build: the UR7e picks blocks from the supply area and stacks them on the build plate"></div>
+    <figcaption><span id="hero-step" aria-live="polite">Temple: 10 blocks in three tiers</span><span class="hint">Simulated run, 3× speed</span></figcaption>
+  </figure>
+</section>
+
+<section class="band"><div class="band-in">
+  <div class="slot">Final edited video of the real robot goes here (edited_final_video.mp4, about 60 s).</div>
+</div></section>
+
+<section class="band"><div class="band-in">
+  <h2>From a design to a standing structure</h2>
+  <p class="intro">Every build goes through the same six stages. The first two run before the robot moves at all; the last four repeat for each block.</p>
+  <ol class="stages">
+    <li><h3>Design</h3><p>Blocks snap to a 2.5 mm grid in a 3D editor. For each one you choose thin or thick stock and how it rests: standing, on its edge or flat.</p><a href="guide/user-guide.html">User guide</a></li>
+    <li><h3>Check</h3><p>Design rules, then a build order the gripper can follow, then a physics test of every intermediate stage with each block 2.5 mm off.</p><a href="implementation/planning.html">Planning</a></li>
+    <li><h3>Scan</h3><p>The wrist camera turns depth images into a height map and finds each loose block, its kind and how it lies.</p><a href="implementation/perception.html">Perception</a></li>
+    <li><h3>Plan</h3><p>Which block to use, how to grasp it and a collision-free motion for the whole pick and place, all decided before the arm moves.</p><a href="implementation/planning.html">Planning</a></li>
+    <li><h3>Place</h3><p>The arm lowers the block until the wrist force sensor feels the support, then opens the gripper.</p><a href="implementation/execution.html">Execution</a></li>
+    <li><h3>Verify</h3><p>The camera looks at the block it just released. Before moving a block again, at least two views must agree that it is off; then it is re-placed, stood up or swapped for a spare.</p><a href="implementation/execution.html">Recovery</a></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="band-in split">
+  <div>
+    <h2>What we wrote and what we used</h2>
+    <p>The arm is driven through the ROS 2 interfaces the lab provides: joint states, the trajectory controller, the gripper toggle and the RealSense driver. Everything that decides <em>what</em> the robot does is our own code, and it does not depend on ROS. A small bridge process passes messages between the two.</p>
+    <p>We do not use MoveIt. Inverse kinematics, collision checking and motion planning are written for this task, so that the planner, the simulator and the build-order search share one model of the scene.</p>
+    <p><a href="design/architecture.html">System architecture</a></p>
+  </div>
+  <table class="owned">
+    <thead><tr><th>Part</th><th>How it works</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Inverse kinematics</td><td>Closed-form solution for the UR7e</td><td class="ours">Ours</td></tr>
+      <tr><td>Collision checking</td><td>Exact distances between convex shapes in our belief of the scene, computed with MuJoCo</td><td class="ours">Ours</td></tr>
+      <tr><td>Motion planning</td><td>Straight line when free, otherwise RRT-Connect with shortcutting; time scaling under joint limits</td><td class="ours">Ours</td></tr>
+      <tr><td>Block detection</td><td>Height map from one RGB-D frame, one layer per resting pose</td><td class="ours">Ours</td></tr>
+      <tr><td>Camera calibration</td><td>OpenCV hand-eye solvers for a first guess, then our own robust refinement</td><td class="ours">Ours + OpenCV</td></tr>
+      <tr><td>Placement check</td><td>Render candidate poses and compare them with depth, edges and colour</td><td class="ours">Ours</td></tr>
+      <tr><td>Design editor</td><td>three.js scene in the browser, FastAPI server</td><td class="ours">Ours</td></tr>
+      <tr><td>Physics simulation</td><td>MuJoCo</td><td class="lib">Library</td></tr>
+      <tr><td>Robot and camera drivers</td><td>UR ROS 2 driver, gripper service, RealSense node</td><td class="lib">Lab setup</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<script type="importmap">{"imports": {"three": "./assets/js/vendor/three.module.min.js"}}</script>
+<script type="module">
+  import { mountReplay } from "./assets/js/build-replay.js";
+  mountReplay(document.getElementById("hero3d"), document.getElementById("hero-step"), "./assets/data/temple.json", { speed: 3 });
+</script>
+
+</main>
+<footer class="foot"><div class="foot-in">
+<span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
+<a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
+</div></footer>
+</body>
+</html>

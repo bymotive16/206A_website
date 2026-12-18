@@ -1,0 +1,97 @@
+<!--{"title": "Perception", "section": "implementation", "page": "perception",
+"lede": "Before every build the wrist camera has to answer three questions about each loose block on the table: where it is, whether it is a thin or a thick print, and how it is lying. We answer them from depth alone, with geometry and no learned model.",
+"tags": ["Wrist RealSense RGB-D", "OpenCV", "NumPy", "No training data"],
+"toc": [["task", "What the camera must tell the planner"], ["frames", "From pixels to the robot's frame"], ["table", "Finding the table"], ["layers", "One height layer per resting pose"], ["rects", "Fitting rectangles of known size"], ["views", "Overview, closer views, close-up"], ["limits", "Where it still goes wrong"]]}-->
+
+<section id="task">
+  <h2><span class="n">1</span>What the camera must tell the planner</h2>
+  <p>The planner works with a list of blocks. For each one it needs a pose on the table, the material (<span class="k k-thin"></span>thin, 10 mm, bronze PLA or <span class="k k-thick"></span>thick, 20 mm, grey PLA) and the resting pose, because that decides which grasps are possible. All blocks are 50 × 25 mm; only the thickness differs.</p>
+  <table>
+    <thead><tr><th>Resting pose</th><th>Rests on</th><th class="num">Thin height</th><th class="num">Thick height</th><th>Footprint seen from above</th></tr></thead>
+    <tbody>
+      <tr><td>Standing</td><td>its smallest face</td><td class="num">50 mm</td><td class="num">50 mm</td><td>25 × thickness</td></tr>
+      <tr><td>On edge</td><td>its long narrow face</td><td class="num">25 mm</td><td class="num">25 mm</td><td>50 × thickness</td></tr>
+      <tr><td>Flat</td><td>its largest face</td><td class="num">10 mm</td><td class="num">20 mm</td><td>50 × 25</td></tr>
+    </tbody>
+  </table>
+  <p>Because the three poses have different heights, the height of a block's top face already says most of what we need. The footprint settles the rest. Colour is used only as a tie-breaker, so the method does not depend on which filament we printed with.</p>
+</section>
+
+<section id="frames">
+  <h2><span class="n">2</span>From pixels to the robot's frame</h2>
+  <p>The RealSense gives a depth image aligned with the colour image. Each valid pixel \((u, v)\) with depth \(z\) becomes a 3D point in the camera frame with the pinhole model, using the intrinsics \(f_x, f_y, c_x, c_y\):</p>
+  <div class="eq">\[ \mathbf{p}^{C} = \begin{bmatrix} (u - c_x)\, z / f_x \\ (v - c_y)\, z / f_y \\ z \end{bmatrix}, \qquad \mathbf{p}^{B} = T_{BF}(\mathbf{q})\; X\; \mathbf{p}^{C} \]
+    <p class="eq-note">\(T_{BF}(\mathbf{q})\): flange pose from forward kinematics at the joint angles when the image was taken. \(X\): camera pose on the flange, found by <a href="calibration.html">hand-eye calibration</a>.</p></div>
+  <p>Every later step works in the robot's base frame \(B\), so a block's pose can go straight to the motion planner. The depth is averaged over five frames on the real robot (median per pixel) before this step.</p>
+</section>
+
+<section id="table">
+  <h2><span class="n">3</span>Finding the table</h2>
+  <p>Heights have to be measured from the table, not from the camera, and the table is neither perfectly level nor at exactly the height we expect. We fit it in two passes. First, the most common height in a histogram with 2 mm bins gives a starting level \(z_0\); blocks cover only a small part of the image, so the mode is almost always the table. Then a least-squares plane is fitted to the points near that level and refitted four times, each time keeping only the points within 6 mm of the current plane:</p>
+  <div class="eq">\[ \min_{a,b,c} \sum_{i \in \mathcal{I}} \left( z_i - a x_i - b y_i - c \right)^2 \]
+  \[ \mathbf{n} = \frac{(-a,\,-b,\,1)}{\lVert(-a,\,-b,\,1)\rVert}, \qquad h(\mathbf{p}) = \mathbf{n}^{\top}\mathbf{p} + d \]
+    <p class="eq-note">\(\mathcal{I}\): points within the band around the current plane. \(h(\mathbf{p})\) is the signed height of any point above the table.</p></div>
+  <p>Trimming matters more than the fit itself: block tops and the stereo noise at their edges would otherwise pull the plane upwards by a few millimetres, which is a third of a thin block.</p>
+</section>
+
+<section id="layers">
+  <h2><span class="n">4</span>One height layer per resting pose</h2>
+  <p>Each point is moved down to the table along the plane normal and written into a top-down grid with 1 mm cells, keeping the highest value per cell. A 5 × 5 median filter removes depth speckle while keeping block edges sharp. Then the grid is split into height bands, one per resting pose, and each band is searched for connected regions.</p>
+  <figure class="fig-wide">
+    <div class="plate panels">
+      <div><img src="../assets/img/perception/rgb.png" alt="Simulated wrist colour image of eight loose blocks"><span>Colour</span></div>
+      <div><img src="../assets/img/perception/depth.png" alt="The matching depth image"><span>Depth</span></div>
+      <div><img src="../assets/img/perception/height.png" alt="Height above the fitted table plane, darker is taller"><span>Height above table</span></div>
+      <div><img src="../assets/img/perception/layers.png" alt="Blocks coloured by height band"><span>Height bands</span></div>
+      <div><img src="../assets/img/perception/detect.png" alt="Detected rectangles drawn on the colour image"><span>Detections</span></div>
+    </div>
+    <figcaption><b>One overview frame through the pipeline.</b> Raw depth carries simulated stereo noise. In the height bands, blue is standing, bronze is on edge or thick flat, grey is thin flat. Simulated frame from our MuJoCo twin with the RealSense depth model; all eight blocks are found with the right material and pose. [Draft: add the same panels from a real lab frame.]</figcaption>
+  </figure>
+  <p>The bands are not equally easy to separate. A thick block on its edge (25 mm) and a thick block lying flat (20 mm) differ by only 5 mm, less than the 7 mm height tolerance, so they share one band and the footprint decides: 50 × 20 mm on edge, 50 × 25 mm flat. Thin and thick blocks on their edge have the same height and differ only in footprint width, 10 mm against 20 mm.</p>
+  <p>A region is kept only if it covers at least 35 % of the expected top face. Smaller ones are usually the side of a block seen at an angle or a speck of noise.</p>
+</section>
+
+<section id="rects">
+  <h2><span class="n">5</span>Fitting rectangles of known size</h2>
+  <p>For each region we fit an oriented rectangle. The direction of the long edge is the principal axis of the cell centres:</p>
+  <div class="eq">\[ \Sigma = \frac{1}{N} \sum_{i=1}^{N} (\mathbf{x}_i - \bar{\mathbf{x}})(\mathbf{x}_i - \bar{\mathbf{x}})^{\top} \]
+  \[ \Sigma\, \mathbf{e}_1 = \lambda_{\max} \mathbf{e}_1, \qquad \psi = \operatorname{atan2}(e_{1,y},\, e_{1,x}) \]
+    <p class="eq-note">\(\mathbf{x}_i\): centres of the cells in one region, in metres. \(\psi\): heading of the block's long edge.</p></div>
+  <p>The extent along each axis is taken between the 1.5th and 98.5th percentile of the projected cells rather than between the extreme cells, and the centre is moved to the middle of that range. A few stray cells on one side then shift the block by a fraction of a millimetre instead of several.</p>
+<pre><code>def _pca_rect(pts):
+    c = pts.mean(0)
+    X = pts - c
+    w, V = np.linalg.eigh(X.T @ X / len(X))
+    ax = V[:, 1]                                   # principal axis
+    a = X @ ax
+    b = X @ np.array([-ax[1], ax[0]])
+    lo_a, hi_a = np.percentile(a, [1.5, 98.5])
+    lo_b, hi_b = np.percentile(b, [1.5, 98.5])
+    # re-centre on the box (robust against a few missing cells on one side)
+    c = c + ax * (lo_a + hi_a) / 2 \
+          + np.array([-ax[1], ax[0]]) * (lo_b + hi_b) / 2
+    yaw = float(np.arctan2(ax[1], ax[0]))
+    return c, yaw, float(hi_a - lo_a), float(hi_b - lo_b)</code></pre>
+  <p class="code-src">domino/perception.py</p>
+  <p>The measured size is then checked against the known block size. Stereo depth bleeds over edges, so a top face can look up to 4 mm larger on each side; anything beyond that, or noticeably smaller, is rejected and reported instead of guessed. When the depth outline of a top is rounded or cut off, the detector also fits straight colour edges to the known face size, but it only accepts them where the depth agrees on the height.</p>
+</section>
+
+<section id="views">
+  <h2><span class="n">6</span>Overview, closer views, close-up</h2>
+  <p>One picture is not enough to grasp a block safely. From the overview height, about 48 cm, stereo reads PLA tops several millimetres low and narrow tops lose width. So the robot looks three times, each closer than the last:</p>
+  <ol>
+    <li><strong>Overview.</strong> The whole supply area in one frame. Enough to know roughly what is there.</li>
+    <li><strong>Two closer views</strong> from about 34 cm that together show every top face whole. Detections that agree are merged; ones that disagree are looked at again.</li>
+    <li><strong>Close-up</strong> from 33 cm, centred on the block that is about to be picked, where calibration errors matter least. Its pose is accepted if it lies within 12 mm and 15° of the earlier estimate, or if a second close-up from a different position agrees within 6 mm and 11°. Otherwise the block is skipped until the next overview.</li>
+  </ol>
+  <p>Neighbouring blocks seen in the close-up are updated at the same time, so the planner's picture of the supply area keeps improving as the build goes on.</p>
+</section>
+
+<section id="limits">
+  <h2><span class="n">7</span>Where it still goes wrong</h2>
+  <div class="caveat">
+    <h4>Narrow tops read low</h4>
+    <p>The top of a standing block is only 25 × 10 mm. On the real camera it often reads 5 to 10 mm too low, because stereo matching smears it into its own side faces. With a fixed tolerance around 50 mm, a band from about 32 to 43 mm belonged to no layer, and blocks measured there simply disappeared without a warning. The standing layer now reaches down to halfway to the next layer, and its height is measured from the top quarter of the region's cells only.</p>
+  </div>
+  <p>Blocks that touch each other merge into one region and are rejected as the wrong size, so the supply area has to be laid out with gaps. The detector says so in the interface instead of guessing.</p>
+</section>
