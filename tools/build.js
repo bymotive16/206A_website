@@ -31,6 +31,9 @@ const SECTIONS = [
     { id: "future-work", name: "Future Work", href: "results/future-work.html" } ] },
   { id: "team", name: "Team", pages: [{ id: "team", name: "Team", href: "team.html" }] },
 ];
+// cache busting: browsers keep site.css for a while; a content hash in the URL forces a fresh copy
+const crypto = require("crypto");
+const ver = f => crypto.createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const ORDER = SECTIONS.flatMap(s => s.pages.map(p => ({ ...p, section: s })));
 // Chinese draft: same pages under zh/, labels below
 const ZH = { "Introduction": "项目介绍", "Guide & Demos": "使用与演示", "User Guide": "使用指南", "Demonstrations": "演示",
@@ -90,7 +93,7 @@ function build(file) {
 <title>${meta.home ? SITE + " · Autonomous construction of user-designed block structures" : meta.title + " · " + SITE}</title>
 ${process.env.DRAFT ? `<meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">\n` : ""}<meta name="color-scheme" content="light">
 <link rel="stylesheet" href="${up}assets/katex/katex.min.css">
-<link rel="stylesheet" href="${up}assets/css/site.css">
+<link rel="stylesheet" href="${up}assets/css/site.css?v=${ver("assets/css/site.css")}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
