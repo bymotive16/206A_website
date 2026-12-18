@@ -7,7 +7,7 @@ Two figures, in Chinese (draft) or English:
 import sys
 
 INK, MUTED, RULE, TAPE, BRONZE, PLATE = "#1b1d21", "#5a606b", "#c9d0d8", "#2a5ea6", "#8a5b3b", "#f4f6f8"
-FONT = "'Schibsted Grotesk','Microsoft YaHei','PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif"
+FONT = "'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif"
 
 T = {
     "en": {
@@ -76,7 +76,7 @@ def box(x, y, w, h, title, sub=None, fill="#fff", stroke=INK, sw=1.5, tcol=INK, 
     cy = y + h / 2 + (-6 if sub else 6)
     s += f'<text x="{x + w / 2}" y="{cy}" text-anchor="middle" font-size="17" font-weight="600" fill="{tcol}">{title}</text>'
     if sub:
-        s += f'<text x="{x + w / 2}" y="{cy + 22}" text-anchor="middle" font-size="14" fill="{MUTED}">{sub}</text>'
+        s += f'<text x="{x + w / 2}" y="{cy + 22}" text-anchor="middle" font-size="13" fill="{MUTED}">{sub}</text>'
     return s
 
 

@@ -12,7 +12,7 @@ import sys
 INK, MUTED, LINE = "#1b1d21", "#5a606b", "#c4cbd3"
 TAPE, BRONZE, THIN, THICK = "#2a5ea6", "#8a5b3b", "#b7865f", "#9a9ea5"
 COOL, WARM, WHITE = "#eef2f7", "#f6efe8", "#ffffff"
-FONT = "'Schibsted Grotesk','Microsoft YaHei','PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif"
+FONT = "'Inter','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC','Noto Sans CJK SC',sans-serif"
 
 T = {"en": {
     "band_ui": "UI", "band_srv": "Server", "band_core": "Logic", "band_be": "Backends", "band_ros": "ROS 2",

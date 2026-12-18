@@ -2,22 +2,18 @@
    Palette taken from the project itself: the two PLA prints (bronze thin blocks, graphite thick
    blocks), the blue painter's tape on the lab table, and the build-plate grid. */
 
-@font-face { font-family: "Literata"; src: url("../fonts/literata-latin-opsz-normal.woff2") format("woff2");
+@font-face { font-family: "Source Serif 4"; src: url("../fonts/source-serif-4-latin-opsz-normal.woff2") format("woff2");
   font-weight: 200 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "Literata"; src: url("../fonts/literata-latin-opsz-italic.woff2") format("woff2");
+@font-face { font-family: "Source Serif 4"; src: url("../fonts/source-serif-4-latin-opsz-italic.woff2") format("woff2");
   font-weight: 200 900; font-style: italic; font-display: swap; }
-@font-face { font-family: "Schibsted Grotesk"; src: url("../fonts/schibsted-grotesk-latin-500-normal.woff2") format("woff2");
-  font-weight: 500; font-display: swap; }
-@font-face { font-family: "Schibsted Grotesk"; src: url("../fonts/schibsted-grotesk-latin-600-normal.woff2") format("woff2");
-  font-weight: 600; font-display: swap; }
-@font-face { font-family: "Schibsted Grotesk"; src: url("../fonts/schibsted-grotesk-latin-700-normal.woff2") format("woff2");
-  font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
   font-weight: 400; font-display: swap; }
 
 :root {
   --paper: #ffffff;
-  --ink: #1b1d21;
+  --ink: #16181d;
   --muted: #5a606b;
   --rule: #e2e6eb;
   --plate: #f4f6f8;
@@ -27,8 +23,8 @@
   --bronze: #8a5b3b;
   --graphite: #5e6269;
 
-  --sans: "Schibsted Grotesk", "Helvetica Neue", Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
-  --serif: "Literata", Georgia, "Times New Roman", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", serif;
+  --sans: "Inter", "Helvetica Neue", Arial, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 
   --text: 100%;      /* reading column, ~70 characters of the serif */
@@ -40,7 +36,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
 body {
   margin: 0; background: var(--paper); color: var(--ink);
-  font-family: var(--serif); font-size: 1.1875rem; line-height: 1.7;
+  font-family: var(--serif); font-size: 1.15rem; line-height: 1.66;
   font-optical-sizing: auto; text-rendering: optimizeLegibility;
 }
 img, video, svg { max-width: 100%; height: auto; display: block; }
@@ -48,7 +44,7 @@ a { color: var(--tape); text-decoration-thickness: 1px; text-underline-offset: 0
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--tape); outline-offset: 3px; border-radius: 2px; }
 
-h1, h2, h3, h4 { font-family: var(--sans); color: var(--ink); line-height: 1.15; margin: 0; }
+h1, h2, h3, h4 { font-family: var(--serif); color: var(--ink); line-height: 1.15; margin: 0; }
 h1 { font-size: clamp(2.25rem, 4.6vw, 3.5rem); font-weight: 700; letter-spacing: -0.025em; text-wrap: balance; hyphens: none; }
 h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.015em; }
 h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.005em; }
@@ -241,7 +237,7 @@ pre code { background: none; padding: 0; font-size: inherit; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 /* Chinese draft pages */
-html[lang="zh-CN"] body { font-family: "Schibsted Grotesk", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+html[lang="zh-CN"] body { font-family: "Inter", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
   font-size: 1.125rem; line-height: 1.9; }
 html[lang="zh-CN"] .lede { font-size: 1.25rem; line-height: 1.85; }
 html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3 { letter-spacing: 0; }
@@ -390,3 +386,55 @@ ul.marks li { margin: 0 0 0.6em; }
 .tg dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .tg dd span { border: 1.25px solid var(--c); background: var(--tint); color: var(--c); border-radius: 7px; padding: 0.2rem 0.7rem; font-size: 0.95rem; font-weight: 500; line-height: 1.5; }
 @media (max-width: 760px) { .tg { padding: 0 1rem 0 0; border-left: 0; } }
+
+
+/* ===== typography pass: serif headings and text, Inter for interface labels ===== */
+h1 { font-weight: 650; letter-spacing: -0.02em; }
+h2 { font-weight: 650; letter-spacing: -0.012em; }
+h3 { font-weight: 600; letter-spacing: -0.006em; }
+.timeline h4, .spec-h h4, .card h4, .opt h4, .note h4 { font-family: var(--serif); letter-spacing: -0.005em; }
+
+/* figure captions: label in the interface face and the accent colour, text in serif italic */
+figcaption { font-family: var(--serif); font-style: italic; font-size: 1rem; line-height: 1.6; color: #2f343c; margin-top: 0.9rem; }
+figcaption b { font-family: var(--sans); font-style: normal; font-weight: 600; color: var(--tape); margin-right: 0.35em; }
+html[lang="zh-CN"] figcaption { font-style: normal; font-family: "Kaiti SC", "STKaiti", "KaiTi", "Noto Serif SC", serif; font-size: 1.02rem; color: #262a31; }
+
+/* design decisions: the adopted design must read as the answer at a glance */
+.opts { gap: 1rem; }
+.opt { background: #fff; border: 1px dashed #c4cbd3; border-radius: 10px; padding: 1rem 1.1rem 1.05rem; }
+.opt .lbl { font-family: var(--sans); font-size: 0.82rem; font-weight: 600; color: #7a808a; margin: 0 0 0.35rem; }
+.opt h4 { font-size: 1.12rem; font-weight: 600; color: #4a5059; margin: 0 0 0.35rem; }
+.opt p:last-child { font-size: 1rem; color: #5b616b; }
+.opt.pick { background: #edf3fb; border: 2px solid var(--tape); box-shadow: 0 6px 18px rgba(42, 94, 166, 0.12); padding-right: 3.4rem; }
+.opt.pick .lbl { display: inline-block; background: var(--tape); color: #fff; border-radius: 999px; padding: 0.12rem 0.65rem; font-size: 0.8rem; }
+.opt.pick h4 { color: var(--ink); font-weight: 700; }
+.opt.pick p:last-child { color: #2b3038; }
+.opt.pick::after { content: ""; position: absolute; right: 1rem; top: 1rem; width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--tape) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 1.2rem no-repeat; }
+.to .cost { font-size: 1.05rem; }
+.to > p b, .to .cost b { font-weight: 650; }
+
+/* tool chips: a little larger, a stronger tint of the group colour */
+.tg dd span { border-width: 1.5px; padding: 0.3rem 0.85rem; font-size: 1rem; border-radius: 8px; }
+.tg { --tint: #e2ebf7; }
+.tg1 { --tint: #eceef1; }
+.tg2 { --tint: #f3e6dc; }
+.tg3 { --tint: #e9eaec; }
+
+/* ===== contrast pass: clearly dark primary text, clearly lighter secondary text, bigger steps in size ===== */
+:root { --muted: #6b717c; --rule: #e4e8ed; }
+h1 { font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1.05; }
+h2 { font-size: 2.25rem; }
+.prose h3 { font-size: 1.5rem; font-weight: 650; }
+.lede { color: #4a505a; font-size: 1.3rem; line-height: 1.6; }
+.prose p, .prose li { color: #1f2329; }
+.toc p { color: var(--ink); font-weight: 700; }
+.toc a { color: #5b616b; }
+.toc a:hover { color: var(--ink); }
+.ref, .code-src, .eq-note { color: #7a808a; }
+.tabs-sec { color: #8a909a; }
+.nav a { color: #6b717c; }
+.nav a[aria-current] { color: var(--ink); font-weight: 600; }
+
+/* Chinese draft: Latin serif mixed with CJK sans looks patchy in headings, so keep zh headings in one sans face */
+html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3, html[lang="zh-CN"] h4 { font-family: var(--sans); }

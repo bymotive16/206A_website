@@ -1,6 +1,6 @@
 <!--{"title": "Design Decisions", "section": "design", "page": "decisions",
 "lede": "This page summarises the main design decisions in the system. Each entry states the problem, the candidate approaches, the design we adopted, and its rationale and cost.",
-"toc": [["system", "System structure"], ["perception", "Perception"], ["calibration", "Calibration"], ["placing", "Grasping and placement"], ["checking", "Verification and repair"]]}-->
+"toc": [["system", "System structure"], ["calibration", "Calibration"], ["perception", "Perception"], ["placing", "Grasping and placement"], ["checking", "Verification and repair"]]}-->
 
 <section id="system">
   <h2><span class="n">1</span>System structure</h2>
@@ -36,11 +36,25 @@
   </div>
 </section>
 
-<section id="perception">
-  <h2><span class="n">2</span>Perception</h2>
+<section id="calibration">
+  <h2><span class="n">2</span>Calibration</h2>
 
   <div class="to" id="d2-1">
-    <h3><span class="sn">2.1</span>Block type and pose estimation</h3>
+    <h3><span class="sn">2.1</span>Calibration accuracy and duration</h3>
+    <div class="opts">
+      <div class="opt"><p class="lbl">Option</p><h4>About 31 views with strict thresholds</h4><p>Many views and strong constraints, reprojection error within 1.5&nbsp;px; about 4 minutes in total.</p></div>
+      <div class="opt pick"><p class="lbl">Our design</p><h4>About 15 views with a robust fit</h4><p>Half the views; corners with large residuals are down-weighted, and a result is rejected only on clear failure.</p></div>
+    </div>
+    <p><b>Rationale.</b> Fewer views cost a small amount of accuracy, with negligible effect on building. In simulation, with the calibration tag bent or twisted by 2&nbsp;mm, all 40 calibrations succeeded and fingertip error stayed within 1.5&nbsp;mm, well below the 5&nbsp;mm placement-check tolerance; on lab images the median corner error was 1.0–2.1&nbsp;px. Real images also carry a 2–3&nbsp;px systematic error, which makes strict thresholds reject usable calibrations: over 8 recorded lab calibrations, only 2 passed under the strict thresholds, while the robust fit passed all 8. A small and acceptable loss of accuracy buys a substantially shorter calibration and a higher success rate.</p>
+    <p class="cost"><b>Cost.</b> With fewer views, a tag disturbed during calibration must be detected separately: the camera returns to the starting view at the end, and a tag shift above 2&nbsp;px fails the calibration.</p>
+  </div>
+</section>
+
+<section id="perception">
+  <h2><span class="n">3</span>Perception</h2>
+
+  <div class="to" id="d3-1">
+    <h3><span class="sn">3.1</span>Block type and pose estimation</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">Option</p><h4>Learned detection and pose estimation</h4><p>Requires collecting and labelling data; may need retraining when blocks or lighting change.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Geometric fitting with known dimensions</h4><p>Build a height map from depth, split it into height layers, and fit a rectangle to each connected region.</p></div>
@@ -49,8 +63,8 @@
     <p class="cost"><b>Cost.</b> Results depend on depth quality, and a new block shape requires adding its dimensions.</p>
   </div>
 
-  <div class="to" id="d2-2">
-    <h3><span class="sn">2.2</span>Choice of sensing modalities</h3>
+  <div class="to" id="d3-2">
+    <h3><span class="sn">3.2</span>Choice of sensing modalities</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">Option</p><h4>Depth only</h4><p>Outlines and heights both come from the depth image.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Depth first, colour edges for boundaries</h4><p>Depth provides heights and approximate outlines; colour-image edges complete and confirm the outlines.</p></div>
@@ -60,28 +74,14 @@
     <p class="cost"><b>Cost.</b> An additional colour-processing stage, and depth and colour evidence must be fused, which makes the rules more complex than depth alone.</p>
   </div>
 
-  <div class="to" id="d2-3">
-    <h3><span class="sn">2.3</span>Improving detection accuracy</h3>
+  <div class="to" id="d3-3">
+    <h3><span class="sn">3.3</span>Improving detection accuracy</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">Option</p><h4>Single overview from above</h4><p>One image covers the whole supply area; the fastest option.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Overview, close views and a pre-grasp close-up</h4><p>One overview from above, two close views, and a close-up centred on the target block before every grasp.</p></div>
     </div>
     <p><b>Rationale.</b> Depth noise grows with distance, and from above each block covers few pixels, while thin and thick blocks differ by only 10&nbsp;mm in thickness and are easily confused. The close views verify the overview, and a detection is accepted only when both agree. In the close-up the target block sits at the image centre, where calibration error has the least effect, and its position is measured immediately before the grasp.</p>
     <p class="cost"><b>Cost.</b> Additional capture and motion time, and the corresponding image-processing overhead.</p>
-  </div>
-</section>
-
-<section id="calibration">
-  <h2><span class="n">3</span>Calibration</h2>
-
-  <div class="to" id="d3-1">
-    <h3><span class="sn">3.1</span>Calibration accuracy and duration</h3>
-    <div class="opts">
-      <div class="opt"><p class="lbl">Option</p><h4>About 31 views with strict thresholds</h4><p>Many views and strong constraints, reprojection error within 1.5&nbsp;px; about 4 minutes in total.</p></div>
-      <div class="opt pick"><p class="lbl">Our design</p><h4>About 15 views with a robust fit</h4><p>Half the views; corners with large residuals are down-weighted, and a result is rejected only on clear failure.</p></div>
-    </div>
-    <p><b>Rationale.</b> Fewer views cost a small amount of accuracy, with negligible effect on building. In simulation, with the calibration tag bent or twisted by 2&nbsp;mm, all 40 calibrations succeeded and fingertip error stayed within 1.5&nbsp;mm, well below the 5&nbsp;mm placement-check tolerance; on lab images the median corner error was 1.0–2.1&nbsp;px. Real images also carry a 2–3&nbsp;px systematic error, which makes strict thresholds reject usable calibrations: over 8 recorded lab calibrations, only 2 passed under the strict thresholds, while the robust fit passed all 8. A small and acceptable loss of accuracy buys a substantially shorter calibration and a higher success rate.</p>
-    <p class="cost"><b>Cost.</b> With fewer views, a tag disturbed during calibration must be detected separately: the camera returns to the starting view at the end, and a tag shift above 2&nbsp;px fails the calibration.</p>
   </div>
 </section>
 
