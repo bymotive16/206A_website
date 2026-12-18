@@ -11,17 +11,17 @@ FONT = "'Schibsted Grotesk','Microsoft YaHei','PingFang SC','Noto Sans SC','Noto
 
 T = {
     "zh": {
-        "before": "动手之前：每次搭建做一次",
+        "before": "准备阶段：每次搭建做一次",
         "loop": "每一块积木重复一次",
         "design": ("设计结构", "网页 3D 编辑器"),
         "check": ("可行性检查", "规则 · 搭建顺序 · 物理"),
         "calib": ("相机标定", "手眼 · 桌面 · 指尖长度"),
-        "scan": ("扫描积木区", "总览 + 两张近景"),
-        "order": ("按实际库存排顺序", "缺什么提前告诉人"),
-        "route": ("选路线", "5 种取块方式"),
-        "pick": ("选一块并特写确认", "两个视角要一致"),
-        "plan": ("规划整个取放循环", "IK · 碰撞 · RRT-Connect"),
-        "exec": ("执行", "接触到支撑面再松手"),
+        "scan": ("扫描积木区", "总览 + 近景"),
+        "order": ("核对库存", "缺少时提示补充"),
+        "route": ("选积木和取法", "5 种取法"),
+        "pick": ("抓取前特写", "确认这块的位姿"),
+        "plan": ("规划整个循环", "IK · 碰撞 · RRT-Connect"),
+        "exec": ("执行", "感到接触再松开"),
         "verify": ("放置检查", "深度 + 渲染比对"),
         "ok": "在位",
         "bad": "偏了 / 倒了",
@@ -47,7 +47,14 @@ T = {
         "ours": "我们写的",
         "theirs": "实验室 / 现成库",
         "http": "HTTP / JSON，相机画面 MJPEG",
-        "noros": "这一层以上完全不依赖 ROS",
+        "noros": "这条线以上的程序不需要 ROS",
+        "supply_area": "积木区", "build_area": "搭建区", "robot": "机械臂",
+        "v_over": "总览", "v_close": "近景", "v_build": "搭建区", "v_pick": "特写",
+        "w_title": "规划世界",
+        "w_items": ["机械臂、夹爪、相机支架", "测量得到的桌面", "每块积木的估计位姿", "认不出的占用空间"],
+        "w_write": "更新它的模块", "w_read": "使用它的模块",
+        "w_writers": ["感知（扫描、特写）", "放置检查", "执行（拿起 / 放下）"],
+        "w_readers": ["逆运动学", "碰撞检测", "路径规划", "搭建顺序检查"],
     },
 }
 
@@ -165,6 +172,68 @@ def layers(t):
     return svg(W, 870, "".join(b), "layers")
 
 
+def scanviews(t):
+    """Top view of the table: where the wrist camera looks during a build (positions from config/code)."""
+    W, H = 900, 520
+    sx = lambda y: 450 + y * 1000           # world y -> screen x
+    sy = lambda x: 1000 * (0.74 - x) + 20    # world x -> screen y (robot below)
+    b = []
+    def rect(x0, x1, y0, y1, **kw):
+        a = f'<rect x="{sx(y0):.0f}" y="{sy(x1):.0f}" width="{(y1 - y0) * 1000:.0f}" height="{(x1 - x0) * 1000:.0f}"'
+        return a + "".join(f' {k.replace("_", "-")}="{v}"' for k, v in kw.items()) + "/>"
+    b.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="{PLATE}" rx="4"/>')
+    # supply (x 0.31..0.69, y -0.35..-0.03) and build (x 0.40..0.60, y 0.07..0.31)
+    b.append(rect(0.31, 0.69, -0.35, -0.03, fill="#fff", stroke=MUTED, stroke_width=1.5))
+    b.append(rect(0.40, 0.60, 0.07, 0.31, fill="#fff", stroke=TAPE, stroke_width=1.5))
+    b.append(f'<text x="{sx(-0.19)}" y="{sy(0.69) - 10}" text-anchor="middle" font-size="21" fill="{MUTED}">{t["supply_area"]}</text>')
+    b.append(f'<text x="{sx(0.19)}" y="{sy(0.60) - 10}" text-anchor="middle" font-size="21" fill="{TAPE}">{t["build_area"]}</text>')
+    import random
+    rnd = random.Random(3)
+    for k in range(14):
+        cx, cy = 0.35 + (k % 4) * 0.095 + rnd.uniform(-0.01, 0.01), -0.31 + (k // 4) * 0.085 + rnd.uniform(-0.01, 0.01)
+        if cy > -0.06: continue
+        ang = rnd.uniform(0, 180)
+        w, h = (25, 10) if k % 3 else (25, 20)
+        col = "#b7865f" if k % 3 else "#9a9ea5"
+        b.append(f'<rect x="{sx(cy) - w / 2:.0f}" y="{sy(cx) - h / 2:.0f}" width="{w}" height="{h}" fill="{col}" stroke="{INK}" '
+                 f'stroke-width="1" transform="rotate({ang:.0f} {sx(cy):.0f} {sy(cx):.0f})"/>')
+    # camera footprints
+    def foot(x0, x1, y0, y1, col, dash, label, lx, ly):
+        return (rect(x0, x1, y0, y1, fill="none", stroke=col, stroke_width=2, stroke_dasharray=dash) +
+                f'<text x="{lx}" y="{ly}" font-size="21" font-weight="600" fill="{col}">{label}</text>')
+    b.append(foot(0.28, 0.72, -0.38, 0.00, INK, "2 0", "① " + t["v_over"], sx(-0.38) + 8, sy(0.28) - 10))
+    b.append(foot(0.30, 0.70, -0.36, -0.15, TAPE, "6 4", "② " + t["v_close"], sx(-0.36) + 8, sy(0.70) + 22))
+    b.append(foot(0.30, 0.70, -0.23, -0.02, TAPE, "6 4", "③", sx(-0.06) - 10, sy(0.70) + 22))
+    b.append(foot(0.37, 0.63, 0.04, 0.34, "#5e6269", "6 4", "④ " + t["v_build"], sx(0.04) + 6, sy(0.37) - 8))
+    # close-up before a pick
+    b.append(foot(0.46, 0.54, -0.31, -0.23, BRONZE, "2 0", "", 0, 0))
+    b.append(f'<text x="{sx(-0.23) + 6:.0f}" y="{sy(0.50) + 5:.0f}" font-size="21" font-weight="600" fill="{BRONZE}">⑤ {t["v_pick"]}</text>')
+    # robot
+    b.append(f'<circle cx="{sx(0)}" cy="{H - 4}" r="52" fill="#fff" stroke="{INK}" stroke-width="1.5"/>')
+    b.append(f'<text x="{sx(0)}" y="{H - 14}" text-anchor="middle" font-size="20" fill="{INK}">{t["robot"]}</text>')
+    return svg(W, H, "".join(b), "camera views")
+
+
+def world(t):
+    W, H = 900, 300
+    b = []
+    b.append(f'<rect x="320" y="40" width="260" height="220" rx="3" fill="{PLATE}" stroke="{TAPE}" stroke-width="2"/>')
+    b.append(f'<text x="450" y="76" text-anchor="middle" font-size="18" font-weight="600" fill="{TAPE}">{t["w_title"]}</text>')
+    for i, line in enumerate(t["w_items"]):
+        b.append(f'<text x="344" y="{118 + i * 32}" font-size="15" fill="{INK}">· {line}</text>')
+    b.append(f'<text x="160" y="32" text-anchor="middle" font-size="14" fill="{MUTED}">{t["w_write"]}</text>')
+    b.append(f'<text x="740" y="32" text-anchor="middle" font-size="14" fill="{MUTED}">{t["w_read"]}</text>')
+    for i, w in enumerate(t["w_writers"]):
+        y = 60 + i * 80
+        b.append(box(40, y, 240, 56, w))
+        b.append(arrow(280, y + 28, 316, 150 + (i - 1) * 30))
+    for i, r in enumerate(t["w_readers"]):
+        y = 44 + i * 62
+        b.append(box(620, y, 240, 48, r))
+        b.append(arrow(584, 150 + (i - 1.5) * 26, 616, y + 24))
+    return svg(W, H, "".join(b), "planning world")
+
+
 if __name__ == "__main__":
     lang, which = sys.argv[1], sys.argv[2]
-    sys.stdout.write({"flow": flow, "layers": layers}[which](T[lang]))
+    sys.stdout.write({"flow": flow, "layers": layers, "scan": scanviews, "world": world}[which](T[lang]))
