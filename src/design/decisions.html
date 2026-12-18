@@ -13,7 +13,7 @@
     <li><a href="#d3-2"><span class="g-n">3.2</span><span class="g-q">Choice of sensing modalities</span><span class="g-a">Depth first, colour edges for boundaries</span></a></li>
     <li><a href="#d3-3"><span class="g-n">3.3</span><span class="g-q">Improving detection accuracy</span><span class="g-a">Overview, close views and a pre-grasp close-up</span></a></li>
     <li><a href="#d4-1"><span class="g-n">4.1</span><span class="g-q">Ensuring placement accuracy</span><span class="g-a">Verify every placement and correct deviations</span></a></li>
-    <li><a href="#d4-2"><span class="g-n">4.2</span><span class="g-q">Determining the release height</span><span class="g-a">Slow descent, release on contact</span></a></li>
+    <li><a href="#d4-2"><span class="g-n">4.2</span><span class="g-q">Determining the release height</span><span class="g-a">Slow approach, release just above the support</span></a></li>
     <li><a href="#d4-3"><span class="g-n">4.3</span><span class="g-q">Grasp routes on the real robot</span><span class="g-a">Direct pick and knock-over only</span></a></li>
     <li><a href="#d5-1"><span class="g-n">5.1</span><span class="g-q">Role of render-and-compare</span><span class="g-a">Confirmation only</span></a></li>
     <li><a href="#d5-2"><span class="g-n">5.2</span><span class="g-q">Handling inconclusive checks</span><span class="g-a">Graded response, operator when in doubt</span></a></li>
@@ -175,17 +175,19 @@
   <div class="to" id="d4-2">
     <h3><span class="sn">4.2</span>Determining the release height</h3>
     <div class="opts">
-      <div class="opt"><p class="lbl">Option</p><h4>Release at the camera-measured support height</h4><p>Use the visual measurement directly to set the release pose.</p></div>
-      <div class="opt pick"><p class="lbl">Our design</p><h4>Slow descent, release on contact</h4><p>Without force feedback, a camera reading may raise the release pose but never lower it.</p></div>
+      <div class="opt"><p class="lbl">Option</p><h4>Force-guided release on contact</h4><p>Descend slowly and open the gripper once the force reading exceeds a threshold.</p></div>
+      <div class="opt pick"><p class="lbl">Our design</p><h4>Slow final approach, release just above the support</h4><p>The last segment is slowed down and the gripper opens about 1&nbsp;mm above the predicted support; a camera reading may raise the release pose but never lower it.</p></div>
     </div>
     <div class="why">
       <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
-        <li><b>Camera errors push down.</b> A support read too low lowers the release pose; without force feedback the block can be pressed into the block below or driven into the table.</li>
-        <li><b>Contact decides.</b> The arm descends at 8&nbsp;mm/s and declares contact when the force reading exceeds 6&nbsp;N, so the release height is set by actual contact.</li>
+        <li><b>Light blocks are hard to feel.</b> A block weighs only 15–22&nbsp;g. On higher layers the contact force is difficult to separate from sensor noise, and pressing further to detect it can push the structure below.</li>
+        <li><b>Sticky fingers drag blocks.</b> The aged finger pads can pull a block sideways as they open. Releasing slowly and very close to the support keeps this drift small.</li>
+        <li><b>Camera errors only raise the release.</b> If a support read too low lowered the release pose, the block would be pressed into the block below or the table.</li>
+        <li><b>Role of the force sensor.</b> It calibrates the fingertip length by touching the table and stops the motion on unexpected contact above 15&nbsp;N during the approach. Force-guided release remains available as an option.</li>
       </ul></div>
       <aside class="why-side">
-        <div class="kfig"><span class="num">6&nbsp;N</span><span class="cap">contact threshold during an 8&nbsp;mm/s descent</span></div>
-        <div class="cst"><p class="why-h">Cost</p><p>A slower descent. Because the release pose can only be raised, a block occasionally drops a short distance onto its support.</p></div>
+        <div class="kfig"><span class="num">≈ 1&nbsp;mm</span><span class="cap">gap left between the block and its support at release; 3&nbsp;mm for slender posts on upper layers</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>The release depends on the accuracy of calibration and height measurement; larger errors make a block drop a short distance.</p></div>
       </aside>
     </div>
   </div>

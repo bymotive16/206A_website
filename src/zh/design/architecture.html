@@ -39,7 +39,7 @@
     <li><span class="blk thin">1</span><h4>选积木和取法</h4><p class="out">用哪一块，怎么拿</p><p>先看库存里哪种姿态的积木最合适，再在其中挑具体的一块。</p></li>
     <li><span class="blk thin">2</span><h4>抓取前特写</h4><p class="out">这块积木更准确的位姿</p><p>相机移到积木正上方约 33 cm 拍一张，确认位置后直接下去夹，<a href="#views">见 2.3</a>。</p></li>
     <li><span class="blk thin">3</span><h4>规划整个循环</h4><p class="out">抓取到放下的完整轨迹</p><p>每一段运动都在执行前规划好并检查碰撞，<a href="#precompute">见 2.4</a>。</p></li>
-    <li><span class="blk thin">4</span><h4>执行</h4><p class="out">积木放到目标位置</p><p>放下时慢速下降，腕部力传感器感觉到接触再松开夹爪。</p></li>
+    <li><span class="blk thin">4</span><h4>执行</h4><p class="out">积木放到目标位置</p><p>接近支撑面时减速，在其上方约 1 mm 处松开夹爪；接近过程中若测到意外接触则立即停止，<a href="decisions.html#d4-2">见设计取舍 4.2</a>。</p></li>
     <li><span class="blk thin">5</span><h4>放置检查</h4><p class="out">在位、偏移、倒下或缺失</p><p>偏差超过 5 mm 或 7° 时修正；至少两个视角结论一致才会移动已放的积木。</p></li>
   </ol>
 
@@ -96,7 +96,7 @@
     <div class="spec"><div class="spec-h"><span class="blk ink">7</span><h4>路径规划</h4><ul class="tools"><li>自行实现</li></ul></div>
       <div class="spec-b"><p class="flowline"><span>起点和终点</span><span class="arr" aria-label="得到">→</span><span>带时间的关节轨迹</span></p><p>两点之间直线可行就走直线，否则用 RRT-Connect 找路径并做捷径平滑；靠近桌面和积木时走笛卡尔直线。最后按关节速度和加速度限制生成时间。 <a class="more" href="../implementation/planning.html">详见：规划</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">8</span><h4>执行</h4><ul class="tools"><li>实验室：UR 驱动、夹爪服务</li><li>ROS 2 桥接：自行实现</li></ul></div>
-      <div class="spec-b"><p class="flowline"><span>关节轨迹</span><span class="arr" aria-label="得到">→</span><span>机械臂运动，积木放下</span></p><p>轨迹经 ROS 2 桥接发给 UR 的轨迹控制器。放下时以 8 mm/s 下降，腕部力超过 6 N 判定为接触，然后松开夹爪。 <a class="more" href="../implementation/execution.html">详见：执行与恢复</a></p></div></div>
+      <div class="spec-b"><p class="flowline"><span>关节轨迹</span><span class="arr" aria-label="得到">→</span><span>机械臂运动，积木放下</span></p><p>轨迹经 ROS 2 桥接发给 UR 的轨迹控制器。放下时最后一段减速，在预测的支撑面上方约 1 mm 处松开夹爪；接近过程中腕部力超过 15 N 视为意外接触，立即停止。 <a class="more" href="../implementation/execution.html">详见：执行与恢复</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">9</span><h4>放置检查</h4><ul class="tools"><li>自行实现</li></ul></div>
       <div class="spec-b"><p class="flowline"><span>放下后 1 到 3 个视角的图像</span><span class="arr" aria-label="得到">→</span><span>在位、偏移、倒下或缺失，以及实际位姿</span></p><p>先比较测得的高度图和设计高度图；判断不了时，把各种可能的位置渲染出来，和深度、边缘、颜色逐一比对，取最吻合的一种。 <a class="more" href="../implementation/execution.html">详见：执行与恢复</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">10</span><h4>仿真</h4><ul class="tools"><li>MuJoCo</li><li>场景与相机模型：自行搭建</li></ul></div>

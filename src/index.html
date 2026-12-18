@@ -31,7 +31,7 @@
     <li><h3>Check</h3><p>Design rules, then a build order the gripper can follow, then a physics test of every intermediate stage with each block 2.5 mm off.</p><a href="implementation/planning.html">Planning</a></li>
     <li><h3>Scan</h3><p>The wrist camera turns depth images into a height map and finds each loose block, its kind and how it lies.</p><a href="implementation/perception.html">Perception</a></li>
     <li><h3>Plan</h3><p>Which block to use, how to grasp it and a collision-free motion for the whole pick and place, all decided before the arm moves.</p><a href="implementation/planning.html">Planning</a></li>
-    <li><h3>Place</h3><p>The arm lowers the block until the wrist force sensor feels the support, then opens the gripper.</p><a href="implementation/execution.html">Execution</a></li>
+    <li><h3>Place</h3><p>The arm slows down near the predicted support and releases the block about 1&nbsp;mm above it. The wrist force sensor stops the motion on unexpected contact.</p><a href="implementation/execution.html">Execution</a></li>
     <li><h3>Verify</h3><p>The camera looks at the block it just released. Before moving a block again, at least two views must agree that it is off; then it is re-placed, stood up or swapped for a spare.</p><a href="implementation/execution.html">Recovery</a></li>
   </ol>
 </div></section>

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=39c760c9">
+<link rel="stylesheet" href="../../assets/css/site.css?v=ddd53ea7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@
     <li><a href="#d3-2"><span class="g-n">3.2</span><span class="g-q">传感信息的选择</span><span class="g-a">以深度为主，彩色图像确定边界</span></a></li>
     <li><a href="#d3-3"><span class="g-n">3.3</span><span class="g-q">识别精度的提升</span><span class="g-a">总览、近景与抓取前特写</span></a></li>
     <li><a href="#d4-1"><span class="g-n">4.1</span><span class="g-q">放置位置的保证</span><span class="g-a">放置后视觉检查，超差即修正</span></a></li>
-    <li><a href="#d4-2"><span class="g-n">4.2</span><span class="g-q">松手高度的确定</span><span class="g-a">慢速下降，依据接触松手</span></a></li>
+    <li><a href="#d4-2"><span class="g-n">4.2</span><span class="g-q">松手高度的确定</span><span class="g-a">减速贴近，在支撑面上方轻放</span></a></li>
     <li><a href="#d4-3"><span class="g-n">4.3</span><span class="g-q">真机抓取方式的选择</span><span class="g-a">仅用直接抓取与推倒后抓取</span></a></li>
     <li><a href="#d5-1"><span class="g-n">5.1</span><span class="g-q">渲染比对在检查中的作用</span><span class="g-a">仅用于确认放置成功</span></a></li>
     <li><a href="#d5-2"><span class="g-n">5.2</span><span class="g-q">不确定检查结果的处理</span><span class="g-a">按证据分级，存疑时由操作员判断</span></a></li>
@@ -191,17 +191,19 @@
   <div class="to" id="d4-2">
     <h3><span class="sn">4.2</span>松手高度的确定</h3>
     <div class="opts">
-      <div class="opt"><p class="lbl">方案</p><h4>依据视觉测得的支撑面高度</h4><p>直接采用相机测量结果确定松手位置。</p></div>
-      <div class="opt pick"><p class="lbl">我们的设计</p><h4>慢速下降，依据接触松手</h4><p>无力反馈时，相机读数只允许抬高松手位置，不允许降低。</p></div>
+      <div class="opt"><p class="lbl">方案</p><h4>力控放置，感到接触再松手</h4><p>慢速下降，力传感器读数超过阈值即判定接触，然后松开夹爪。</p></div>
+      <div class="opt pick"><p class="lbl">我们的设计</p><h4>减速贴近，在支撑面上方轻放</h4><p>最后一段减速，在预测的支撑面上方约 1 mm 处松开；相机读数只允许抬高松手位置。</p></div>
     </div>
     <div class="why">
       <div class="why-main"><p class="why-h">依据</p><ul class="pts">
-        <li><b>视觉误差会向下压。</b>相机测得的支撑面偏低时，松手位置随之下移；无力反馈时，积木可能被压入下层积木，甚至与桌面碰撞。</li>
-        <li><b>由接触决定。</b>机械臂以 8 mm/s 慢速下降，力传感器读数超过 6 N 即判定接触，松手高度由实际接触决定。</li>
+        <li><b>轻积木难以感知接触。</b>积木仅 15 至 22 g，搭到较高层时，接触力很难与传感器噪声区分；为感知接触而继续下压，反而可能推动下方的结构。</li>
+        <li><b>夹爪松开时会带动积木。</b>夹爪手指垫老化发黏，松开时可能使积木漂移。在支撑面上方很近处、减速后松开，可以减小这种漂移。</li>
+        <li><b>视觉误差只向上修正。</b>相机测得的支撑面偏低时，若随之降低松手位置，积木会被压入下层积木甚至桌面，因此相机读数只用于抬高松手位置。</li>
+        <li><b>力传感器的作用。</b>用于指尖长度标定（轻触桌面）和接近过程中的意外接触检测，读数超过 15 N 即停止运动；力控放置作为可选模式保留。</li>
       </ul></div>
       <aside class="why-side">
-        <div class="kfig"><span class="num">6 N</span><span class="cap">以 8 mm/s 下降时的接触判定阈值</span></div>
-        <div class="cst"><p class="why-h">代价</p><p>下降速度较慢；松手位置只能抬高，积木偶尔会从略高处落下一小段距离。</p></div>
+        <div class="kfig"><span class="num">≈ 1 mm</span><span class="cap">松手时积木底面与支撑面的预留间隙；上层细立柱为 3 mm</span></div>
+        <div class="cst"><p class="why-h">代价</p><p>松手位置依赖标定与高度测量的精度，误差较大时积木会从略高处落下。</p></div>
       </aside>
     </div>
   </div>

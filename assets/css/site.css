@@ -540,3 +540,24 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3, html[lang="
 .prose .why-h { font-size: 1.08rem; font-weight: 700; color: var(--ink); margin: 0 0 0.75rem; letter-spacing: 0; }
 .prose .cst .why-h { color: var(--bronze); font-size: 1.05rem; }
 .prose .glance .g-q { font-size: 1rem; color: #4a505a; }
+
+/* ===== hardware page ===== */
+.cell-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; margin: 1.2rem 0 1rem; }
+.fig-plain { margin: 0; }
+.fig-svg.bare { border: 0; background: none; padding: 0; }
+.facts { margin: 1.2rem 0 0; display: grid; gap: 0.75rem; }
+.facts div { background: #f6f7f9; border-radius: 14px; padding: 0.85rem 1.1rem; }
+.facts dt { font-family: var(--sans); font-weight: 700; font-size: 1rem; color: var(--ink); margin: 0 0 0.2rem; }
+.facts dd { margin: 0; font-size: 1.02rem; line-height: 1.6; color: #3a3f47; }
+.hw-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin: 1.4rem 0 1rem; }
+.hw { background: #fff; border: 1px solid #e6e9ee; border-radius: 18px; padding: 0.9rem 0.9rem 1.2rem; box-shadow: 0 2px 10px rgba(22, 24, 29, 0.04); }
+.hw-art { background: #eef3f9; border-radius: 13px; padding: 0.6rem; margin: 0 0 1rem; aspect-ratio: 3 / 2; display: grid; place-items: center; }
+.hw-art svg { width: 100%; height: 100%; }
+.prose .hw h3 { margin: 0 0.3rem 0.35rem; font-size: 1.28rem; }
+.prose .hw .hw-spec { margin: 0 0.3rem 0.65rem; font-family: var(--sans); font-size: 0.92rem; font-weight: 600; color: var(--tape); line-height: 1.5; }
+.prose .hw p { margin: 0 0.3rem; font-size: 1rem; line-height: 1.62; color: #2f343c; }
+#mount .pts { margin-top: 1.4rem; }
+@media (max-width: 1100px) { .hw-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .hw-cards, .cell-grid { grid-template-columns: minmax(0, 1fr); } }
+#blocks .fig-svg.bare { max-width: 40rem; margin: 0 auto; }
+#blocks figcaption { max-width: 40rem; margin-left: auto; margin-right: auto; }
