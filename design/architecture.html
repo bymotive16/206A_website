@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=ddd53ea7">
+<link rel="stylesheet" href="../assets/css/site.css?v=f36d1e3a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -97,7 +97,7 @@
   <p>In the order they are used during a build. Each entry gives the input and output first, then the method and the tools it relies on.</p>
   <div class="specs">
     <div class="spec"><div class="spec-h"><span class="blk ink">1</span><h4>Calibration</h4><ul class="tools"><li>OpenCV: tag detection, initial estimate</li><li>Optimisation: our implementation</li></ul></div>
-      <div class="spec-b"><p class="flowline"><span>Tag images from about 15 views, with joint angles</span><span class="arr">→</span><span>camera pose on the flange, depth correction, table plane, finger length</span></p><p>A few small wrist rotations and OpenCV's hand-eye solvers give a first estimate. Levenberg–Marquardt then refines the camera mount, the tag pose and the tag size together, down-weighting corners that disagree. The finger length is measured by touching the table with the wrist force sensor. <a class="more" href="../implementation/calibration.html">Calibration</a></p></div></div>
+      <div class="spec-b"><p class="flowline"><span>Tag images from about 15 views, with joint angles</span><span class="arr">→</span><span>camera pose on the flange, depth correction, table plane, finger length</span></p><p>A few small wrist rotations and OpenCV's hand-eye solvers give a first estimate. Levenberg–Marquardt then refines the camera mount, the tag pose and the tag size together, down-weighting corners that disagree. The finger length is measured by touching the table with the wrist force sensor. A second marker of about 50&nbsp;mm at a corner of the build area provides a live check: it corrects the build area's position and heading before the build, and every placement check looks at it again. <a class="more" href="../implementation/calibration.html">Calibration</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">2</span><h4>Structure check</h4><ul class="tools"><li>MuJoCo: physics, geometric distance</li><li>Search: our implementation</li></ul></div>
       <div class="spec-b"><p class="flowline"><span>The designed blocks</span><span class="arr">→</span><span>a build order and the grasps allowed at each step, or the reason it cannot be built</span></p><p>Five design rules come first. A depth-first search with memoisation then looks for an order in which supports go down first, nothing blocks a slot from above, and the gripper can close, open fully and retreat without touching placed blocks. Finally each block is added in a physics simulation, which must stay stable with every block 2.5 mm off. <a class="more" href="../implementation/planning.html">Planning</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">3</span><h4>Perception</h4><ul class="tools"><li>OpenCV, NumPy</li><li>Pipeline: our design</li></ul></div>

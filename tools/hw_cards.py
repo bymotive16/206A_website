@@ -130,7 +130,7 @@ def markers():
     b = [f'<rect x="28" y="30" width="150" height="150" rx="6" fill="#fff" stroke="#d5dbe2"/>', grid(big, 43, 45, 120),
          dim(43, 196, 163, 196, "150 mm", 103, 190),
          f'<rect x="206" y="94" width="70" height="70" rx="4" fill="#fff" stroke="#d5dbe2"/>', grid(m23, 216, 104, 50),
-         dim(216, 180, 266, 180, "47 mm", 241, 196 - 2)]
+         dim(216, 180, 266, 180, "≈50 mm", 241, 196 - 2)]
     return svg(300, 210, "".join(b), "ArUco markers")
 
 

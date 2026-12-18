@@ -1,87 +1,75 @@
 <!--{"title": "硬件", "section": "design", "page": "hardware",
 "lede": "系统使用实验室提供的 UR7e 机械臂、Robotiq Hand-E 夹爪和腕部 RealSense D435i 相机，以及我们 3D 打印的两种积木。桌面上没有夹具或定位块，积木区和搭建区的位置都由相机测量。",
 "tags": [["执行", ["UR7e", "Robotiq Hand-E"]], ["感知", ["RealSense D435i", "ArUco 标记"]], ["物料", ["PLA 积木"]]],
-"toc": [["cell", "工作台"], ["parts", "主要部件"], ["mount", "相机支架"], ["blocks", "积木"]]}-->
+"toc": [["cell", "实验平台"], ["parts", "主要部件"], ["blocks", "积木"]]}-->
 
 <section id="cell">
-  <h2><span class="n">1</span>工作台</h2>
-  <div class="cell-grid">
-    <figure class="fig-plain">
-      <div class="fig-svg bare"><!--#include "assets/fig/zh_cell.svg"--></div>
-      <figcaption><b>图 1-1</b>工作台俯视示意。积木区与搭建区位于机械臂前方约 0.5&nbsp;m 处，分列两侧。</figcaption>
-    </figure>
-    <div class="cell-notes">
-      <p>工作台上固定的只有机械臂及其腕部相机。其余物品由操作员摆放，每次搭建前由相机测量其位置。</p>
-      <dl class="facts">
-        <div><dt>积木区</dt><dd>约 20 至 30&nbsp;cm 见方，积木随意散放，数量多于设计所需。</dd></div>
-        <div><dt>搭建区</dt><dd>240 × 200&nbsp;mm，与编辑器中的底板一致。一角放置 47&nbsp;mm 的 ArUco 标记，用于确定搭建区的位置与朝向。</dd></div>
-        <div><dt>标定标记</dt><dd>课程提供的 150&nbsp;mm 标记，仅在相机标定时放在桌面上。</dd></div>
-      </dl>
-    </div>
-  </div>
+  <h2><span class="n">1</span>实验平台</h2>
+  <figure class="photo-slot">
+    <div class="slot">实景图待补：机械臂、腕部相机、积木区与搭建区</div>
+    <figcaption><b>图 1-1</b>实验平台。</figcaption>
+  </figure>
+  <p>平台上固定的只有机械臂及其腕部相机，其余物品由操作员摆放，每次搭建前由相机测量其位置。</p>
+  <dl class="facts facts-row">
+    <div><dt>积木区</dt><dd>约 20 至 30 cm 见方，积木随意散放，数量多于设计所需。</dd></div>
+    <div><dt>搭建区</dt><dd>240 × 200&nbsp;mm，与编辑器中的底板一致。</dd></div>
+    <div><dt>初始标定标记</dt><dd>课程提供的 150&nbsp;mm 标记，用于初始的相机标定；尺寸可在网页界面中设置。</dd></div>
+    <div><dt>实时校核标记</dt><dd>约 50&nbsp;mm，固定在搭建区一角，用于校核搭建区的位置与朝向。</dd></div>
+  </dl>
 </section>
 
 <section id="parts">
   <h2><span class="n">2</span>主要部件</h2>
-  <div class="hw-cards">
-    <article class="hw">
-      <div class="hw-art"><!--#include "assets/fig/hw_ur7e.svg"--></div>
-      <h3>Universal Robots UR7e</h3>
-      <p class="hw-spec">6 自由度 · 工作半径 850&nbsp;mm · 腕部力/力矩传感器</p>
-      <p>运动学参数与 UR5e 相同，我们据此推导闭式逆运动学。轨迹经 ROS 2 轨迹控制器执行，真机默认以 60% 速度运行。腕部力传感器用于指尖长度标定和意外接触检测。</p>
-    </article>
-    <article class="hw">
-      <div class="hw-art"><!--#include "assets/fig/hw_hande.svg"--></div>
-      <h3>Robotiq Hand-E</h3>
-      <p class="hw-spec">行程 50&nbsp;mm · 法兰至指尖 146&nbsp;mm · 手指 8.2 × 24&nbsp;mm</p>
-      <p>实验室接口只提供开、合切换，因此每次抓取都是"全开后闭合到接触"，规划时按手指全开检查与相邻积木的碰撞。手指垫老化发黏，影响松手方式，见<a href="decisions.html#d4-2">设计取舍 4.2</a>。</p>
-    </article>
-    <article class="hw">
-      <div class="hw-art"><!--#include "assets/fig/hw_d435i.svg"--></div>
-      <h3>Intel RealSense D435i</h3>
-      <p class="hw-spec">彩色与深度 640 × 480 · 30 帧/s · 深度对齐到彩色</p>
-      <p>安装在手腕上，随机械臂移动到不同高度拍摄。每次拍摄取 5 帧深度的中值，以降低立体深度的噪声。相机位姿由手眼标定得到。</p>
-    </article>
-    <article class="hw">
-      <div class="hw-art"><!--#include "assets/fig/hw_thin.svg"--></div>
-      <h3>薄积木</h3>
-      <p class="hw-spec">50 × 25 × 10&nbsp;mm · 铜棕色 PLA · 15.5&nbsp;g</p>
-      <p>设计中最多使用 10 块。立放时顶面只有 25 × 10&nbsp;mm，是深度识别中最困难的情形。</p>
-    </article>
-    <article class="hw">
-      <div class="hw-art"><!--#include "assets/fig/hw_thick.svg"--></div>
-      <h3>厚积木</h3>
-      <p class="hw-spec">50 × 25 × 20&nbsp;mm · 深灰色 PLA · 约 22&nbsp;g</p>
-      <p>设计中最多使用 5 块，常作为横梁或平台。两种积木颜色不同，便于人工区分；识别算法不依据颜色判断类型。</p>
-    </article>
-    <article class="hw">
-      <div class="hw-art"><!--#include "assets/fig/hw_markers.svg"--></div>
-      <h3>ArUco 标记</h3>
-      <p class="hw-spec">标定标记 150&nbsp;mm · 搭建区角点标记 47 mm（ID 23）</p>
-      <p>标定标记用于手眼标定。角点标记在搭建开始前确定搭建区位置，搭建过程中每次放置检查也会复查它，以发现搭建区的偏移。</p>
-    </article>
+  <div class="parts">
+    <div class="part">
+      <div class="part-h"><h3>UR7e</h3><p>Universal Robots</p></div>
+      <div class="part-b">
+        <ul class="part-spec"><li>6 自由度</li><li>工作半径 850&nbsp;mm</li><li>腕部力/力矩传感器</li></ul>
+        <p>运动学参数与 UR5e 相同，我们据此推导闭式逆运动学。轨迹经 ROS 2 轨迹控制器执行，真机默认以 60% 速度运行。力传感器用于指尖长度标定和意外接触检测。</p>
+      </div>
+    </div>
+    <div class="part">
+      <div class="part-h"><h3>Hand-E</h3><p>Robotiq</p></div>
+      <div class="part-b">
+        <ul class="part-spec"><li>行程 50&nbsp;mm</li><li>法兰至指尖 146&nbsp;mm</li><li>仅开、合两种状态</li></ul>
+        <p>实验室接口只提供开、合切换，因此每次抓取都是"全开后闭合到接触"，规划时按手指全开检查与相邻积木的碰撞。手指垫老化发黏，影响松手方式，见<a href="decisions.html#d4-2">设计取舍 4.2</a>。</p>
+      </div>
+    </div>
+    <div class="part">
+      <div class="part-h"><h3>RealSense D435i</h3><p>Intel</p></div>
+      <div class="part-b">
+        <ul class="part-spec"><li>彩色与深度 640 × 480</li><li>30 帧/s</li><li>深度对齐到彩色</li></ul>
+        <p>安装在手腕上，随机械臂移动到不同高度拍摄。每次拍摄取 5 帧深度的中值，以降低立体深度的噪声。相机位姿由手眼标定得到。</p>
+      </div>
+    </div>
+    <div class="part">
+      <div class="part-h"><h3>相机支架</h3><p>实验室提供</p></div>
+      <div class="part-b">
+        <ul class="part-spec"><li>自法兰轴线伸出约 15&nbsp;cm</li><li>镜头比指尖高约 12&nbsp;cm</li></ul>
+        <p>3D 打印支架夹在腕部与夹爪之间，向侧面伸出，末端固定相机。我们测量了它的尺寸并加入碰撞模型。手腕大幅倾斜时支架会靠近腕部关节、前臂和桌面，因此真机只使用手腕竖直向下的抓取方式，见<a href="decisions.html#d4-3">设计取舍 4.3</a>。</p>
+      </div>
+    </div>
   </div>
-</section>
-
-<section id="mount">
-  <h2><span class="n">3</span>相机支架</h2>
-  <p>相机安装在实验室提供的 3D 打印支架上。支架是一块约 7&nbsp;mm 厚的板，夹在腕部 3 号关节与夹爪之间的连接环上，向侧面伸出；末端的盒子包住相机，并向工具方向下垂约 30&nbsp;mm。相机外缘距法兰轴线约 150 mm（图 3-1）。</p>
-  <figure class="fig-wide">
-    <div class="fig-svg"><!--#include "assets/fig/zh_wrist.svg"--></div>
-    <figcaption><b>图 3-1</b>手腕侧视示意（按比例）。虚线框为碰撞模型中的支架包络。</figcaption>
+  <figure class="photo-slot">
+    <div class="slot slot-short">实景图待补：手腕特写，夹爪与相机支架</div>
+    <figcaption><b>图 2-1</b>腕部的夹爪与相机支架。</figcaption>
   </figure>
-  <ul class="pts">
-    <li><b>碰撞模型。</b>我们测量了支架尺寸，在碰撞模型中以外缘 170&nbsp;mm 的包络表示，并要求它与机械臂各连杆保持 25 mm、与桌面和积木保持 15&nbsp;mm 的距离。</li>
-    <li><b>拍摄高度。</b>镜头比指尖高约 12&nbsp;cm，因此相机离桌面 33&nbsp;cm 拍特写时，指尖仍在桌面上方约 21&nbsp;cm，见<a href="architecture.html#views">系统架构 2.3</a>。</li>
-    <li><b>手腕姿态的限制。</b>手腕大幅倾斜时支架会靠近腕部 1 号关节、前臂和桌面，因此真机只使用手腕竖直向下的抓取方式，见<a href="decisions.html#d4-3">设计取舍 4.3</a>。</li>
-  </ul>
 </section>
 
 <section id="blocks">
-  <h2><span class="n">4</span>积木</h2>
-  <p>每种积木在桌面上有三种静止姿态：立放（以 25 × 厚度的面着地）、侧放（以 50 × 厚度的面着地）和平放（以 50 × 25 的面着地）。三种姿态的高度不同，感知模块据此按高度分层识别姿态（图 4-1）。</p>
-  <figure class="fig-wide">
-    <div class="fig-svg bare"><!--#include "assets/fig/zh_poses.svg"--></div>
-    <figcaption><b>图 4-1</b>两种积木的三种静止姿态及其高度。厚积木平放（20&nbsp;mm）与侧放（25&nbsp;mm）高度只差 5&nbsp;mm，需要结合俯视轮廓的宽度区分。</figcaption>
-  </figure>
+  <h2><span class="n">3</span>积木</h2>
+  <p>积木为 3D 打印的 PLA 长方体，分薄、厚两种，长和宽相同，只有厚度不同。每种积木在桌面上有三种静止姿态，高度各不相同，感知模块据此按高度分层识别姿态。</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th></th><th>尺寸</th><th>立放高度</th><th>侧放高度</th><th>平放高度</th></tr></thead>
+      <tbody>
+        <tr><td>薄积木</td><td>50 × 25 × 10&nbsp;mm</td><td>50&nbsp;mm</td><td>25&nbsp;mm</td><td>10&nbsp;mm</td></tr>
+        <tr><td>厚积木</td><td>50 × 25 × 20&nbsp;mm</td><td>50&nbsp;mm</td><td>25&nbsp;mm</td><td>20&nbsp;mm</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="pts">
+    <li><b>立放。</b>以 25 × 厚度的面着地。薄积木立放时顶面只有 25 × 10&nbsp;mm，是深度识别中最困难的情形。</li>
+    <li><b>侧放与平放。</b>厚积木平放（20&nbsp;mm）与侧放（25&nbsp;mm）只差 5&nbsp;mm，需要结合俯视轮廓的宽度区分。</li>
+  </ul>
 </section>

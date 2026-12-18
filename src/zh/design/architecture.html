@@ -82,7 +82,7 @@
   <p>按一次搭建中用到的先后顺序排列。每一项先写输入和输出，再写做法和用到的工具。</p>
   <div class="specs">
     <div class="spec"><div class="spec-h"><span class="blk ink">1</span><h4>标定</h4><ul class="tools"><li>OpenCV：标定码识别、初值</li><li>优化：自行实现</li></ul></div>
-      <div class="spec-b"><p class="flowline"><span>约 15 个视角的标定码照片和关节角</span><span class="arr" aria-label="得到">→</span><span>相机在法兰上的位姿、深度修正系数、桌面平面、指尖长度</span></p><p>先用几次小幅转腕和 OpenCV 的手眼标定求初值，再用 Levenberg–Marquardt 同时优化相机安装位姿、标定码位姿和标定码边长，偏差大的角点自动降低权重。指尖长度由腕部力传感器碰触桌面测得。 <a class="more" href="../implementation/calibration.html">详见：标定</a></p></div></div>
+      <div class="spec-b"><p class="flowline"><span>约 15 个视角的标定码照片和关节角</span><span class="arr" aria-label="得到">→</span><span>相机在法兰上的位姿、深度修正系数、桌面平面、指尖长度</span></p><p>先用几次小幅转腕和 OpenCV 的手眼标定求初值，再用 Levenberg–Marquardt 同时优化相机安装位姿、标定码位姿和标定码边长，偏差大的角点自动降低权重。指尖长度由腕部力传感器碰触桌面测得。 搭建区一角另有一个约 50 mm 的标记用于实时校核：搭建开始前据此修正搭建区的位置与朝向，搭建过程中每次放置检查都会复查它。 <a class="more" href="../implementation/calibration.html">详见：标定</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">2</span><h4>结构检查</h4><ul class="tools"><li>MuJoCo：物理仿真、几何距离</li><li>搜索：自行实现</li></ul></div>
       <div class="spec-b"><p class="flowline"><span>设计好的积木列表</span><span class="arr" aria-label="得到">→</span><span>搭建顺序和每步可用的抓法，或不能搭的原因</span></p><p>先检查 5 条设计规则。再用带记忆的深度优先搜索找顺序：支撑先放，目标位置上方不能被挡，夹爪闭合、全开和退出时都不能碰到已放的积木。最后在物理仿真里逐块加入，每块偏 2.5 mm 也要稳定。 <a class="more" href="../implementation/planning.html">详见：规划</a></p></div></div>
     <div class="spec"><div class="spec-h"><span class="blk ink">3</span><h4>感知</h4><ul class="tools"><li>OpenCV、NumPy</li><li>识别流程：自行设计</li></ul></div>

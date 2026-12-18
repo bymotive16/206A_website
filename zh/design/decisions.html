@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=ddd53ea7">
+<link rel="stylesheet" href="../../assets/css/site.css?v=f36d1e3a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -99,13 +99,13 @@
     </div>
     <div class="why">
       <div class="why-main"><p class="why-h">依据</p><ul class="pts">
-        <li><b>精度损失很小。</b>在仿真中对标定板施加 2 mm 的弯曲或扭曲，40 次标定全部成功，指尖定位误差均在 1.5 mm 以内，远小于放置检查的 5 mm 容差；实验室图像上的角点误差中位数为 1.0 至 2.1 px。</li>
+        <li><b>精度损失很小。</b>在仿真中对标定标记施加 2 mm 的弯曲或扭曲，40 次标定全部成功，指尖定位误差均在 1.5 mm 以内，远小于放置检查的 5 mm 容差；实验室图像上的角点误差中位数为 1.0 至 2.1 px。</li>
         <li><b>阈值符合真实图像。</b>真实图像本身存在 2 至 3 px 的系统误差，严格阈值会将可用的标定判为失败。</li>
         <li><b>综合效果。</b>以可接受的少量精度，换取明显更短的标定时间和更高的成功率。</li>
       </ul></div>
       <aside class="why-side">
         <div class="kfig"><span class="num">8 / 8</span><span class="cap">次实验室标定记录通过；严格阈值下仅 2 / 8 通过</span></div>
-        <div class="cst"><p class="why-h">代价</p><p>标定板被碰动等情况需单独检测：结束时回到起始视角再次拍摄，标定板偏移超过 2 px 即判定失败。</p></div>
+        <div class="cst"><p class="why-h">代价</p><p>标定标记被碰动等情况需单独检测：结束时回到起始视角再次拍摄，标定标记偏移超过 2 px 即判定失败。</p></div>
       </aside>
     </div>
   </div>

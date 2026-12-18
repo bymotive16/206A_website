@@ -561,3 +561,24 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3, html[lang="
 @media (max-width: 760px) { .hw-cards, .cell-grid { grid-template-columns: minmax(0, 1fr); } }
 #blocks .fig-svg.bare { max-width: 40rem; margin: 0 auto; }
 #blocks figcaption { max-width: 40rem; margin-left: auto; margin-right: auto; }
+
+/* hardware page, photo-first version */
+.photo-slot { margin: 1.2rem 0 1.6rem; }
+.photo-slot .slot { aspect-ratio: 16 / 8; font-family: var(--sans); font-size: 1rem; }
+.photo-slot .slot-short { aspect-ratio: 16 / 6; }
+.facts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+.parts { display: grid; gap: 1rem; margin: 1.2rem 0 1.4rem; }
+.part { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1.6rem; background: #f6f7f9; border-radius: 18px; padding: 1.3rem 1.5rem; }
+.prose .part-h h3 { margin: 0; font-size: 1.35rem; }
+.prose .part-h p { margin: 0.2rem 0 0; font-family: var(--sans); font-size: 0.92rem; color: #6b717c; }
+.prose .part-spec { list-style: none; padding: 0; margin: 0 0 0.6rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.part-spec li { background: #fff; border: 1px solid #c9d8ec; color: var(--tape); border-radius: 999px; padding: 0.12rem 0.8rem;
+  font-family: var(--sans); font-size: 0.92rem; font-weight: 600; }
+.prose .part-b p { margin: 0; font-size: 1.04rem; line-height: 1.62; color: #2f343c; }
+.table-wrap { background: #f6f7f9; border-radius: 18px; padding: 0.6rem 1.4rem; margin: 1.2rem 0 1.4rem; }
+table.poses { margin: 0; font-size: 1.02rem; }
+table.poses th { font-family: var(--sans); font-size: 0.92rem; font-weight: 600; color: #6b717c; padding: 0.7rem 0.6rem; border-bottom: 1px solid #e1e5ea; text-align: left; }
+table.poses td { padding: 0.75rem 0.6rem; border-bottom: 1px solid #e9ecf0; font-variant-numeric: tabular-nums; }
+table.poses tr:last-child td { border-bottom: 0; }
+table.poses td:first-child { font-family: var(--sans); font-weight: 700; color: var(--ink); }
+@media (max-width: 760px) { .part { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; } .facts-row { grid-template-columns: minmax(0, 1fr); } }
