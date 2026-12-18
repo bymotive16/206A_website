@@ -25,8 +25,8 @@ T = {"en": {
     "ours": "Ours", "theirs": "From the lab", "http": "HTTP / JSON",
     "supply_area": "supply area", "build_area": "build area", "robot": "robot base",
     "v1": "Overview", "v23": "Close view", "v4": "Build area", "v5": "Close-up",
-    "top": "Top view", "side": "Side view: camera height",
-    "h1": "Overview 42–46 cm", "h23": "Close views 33–36 cm", "h5": "Close-up 33 cm", "table": "table", "temple_h": "Temple 15.5 cm",
+    "top": "Top view", "side": "Side view: camera (lens) height",
+    "h1": "Overview 42–46 cm", "h23": "Close views 33–36 cm", "h5": "Close-up 33 cm", "tipnote": "Fingertips hang about 12 cm below the lens", "table": "table", "temple_h": "Temple 15.5 cm",
     "w_title": "Planning world", "w_sub": "what the robot believes is on the table",
     "w_items": ["Arm, gripper, camera mount", "Measured table plane", "Estimated pose of each block", "Unrecognised occupied space"],
     "w_write": "Updates it", "w_read": "Uses it",
@@ -66,8 +66,8 @@ T = {"en": {
     # scan
     "supply_area": "积木区", "build_area": "搭建区", "robot": "机械臂底座",
     "v1": "总览", "v23": "近景", "v4": "搭建区", "v5": "特写",
-    "top": "俯视", "side": "侧视：拍照高度",
-    "h1": "总览 42–46 cm", "h23": "近景 33–36 cm", "h5": "特写 33 cm", "table": "桌面", "temple_h": "Temple 15.5 cm",
+    "top": "俯视", "side": "侧视：相机镜头高度",
+    "h1": "总览 42–46 cm", "h23": "近景 33–36 cm", "h5": "特写 33 cm", "tipnote": "夹爪指尖比镜头低约 12 cm", "table": "桌面", "temple_h": "Temple 15.5 cm",
     # world
     "w_title": "规划世界", "w_sub": "机器人对场景的认识",
     "w_items": ["机械臂、夹爪、相机支架", "测量得到的桌面", "每块积木的估计位姿", "认不出的占用空间"],
@@ -334,7 +334,7 @@ def scanviews(t):
     X0 = 690
     b.append(f'<line x1="{X0 - 10}" y1="20" x2="{X0 - 10}" y2="{H - 20}" stroke="{LINE}"/>')
     b.append(text(X0 + 10, 34, t["side"], 15, 700, MUTED, "start"))
-    base, k = H - 50, 700            # px per metre
+    base, k = H - 58, 690            # px per metre
     rx = X0 + 26
     b.append(f'<line x1="{rx}" y1="{base}" x2="{rx}" y2="{base - 0.5 * k}" stroke="{MUTED}" stroke-width="1"/>')
     for cm in range(0, 51, 10):
@@ -353,11 +353,16 @@ def scanviews(t):
     cams = [(0.44, t["h1"], INK, X0 + 80), (0.345, t["h23"], TAPE, X0 + 150), (0.33, t["h5"], BRONZE, X0 + 215)]
     for (hgt, label, col, cx) in cams:
         yy = base - hgt * k
+        # the gripper hangs about 11.6 cm below the camera lens (fingertips at 146 mm, camera 30 mm from the flange)
+        gy = yy + 0.116 * k
+        b.append(f'<rect x="{cx - 26}" y="{yy - 10:.1f}" width="14" height="{0.116 * k - 14:.1f}" rx="2" fill="#e3e8ee" stroke="{MUTED}"/>')
+        b.append(f'<path d="M{cx - 25},{gy - 14:.1f} v14 M{cx - 13},{gy - 14:.1f} v14" stroke="{MUTED}" stroke-width="2.5"/>')
         b.append(f'<rect x="{cx - 12}" y="{yy - 8:.1f}" width="24" height="10" fill="{col}"/>')
         b.append(f'<path d="M{cx - 6},{yy + 2:.1f} L{cx - 32},{base} M{cx + 6},{yy + 2:.1f} L{cx + 32},{base}" stroke="{col}" stroke-opacity="0.4" stroke-dasharray="3 3" fill="none"/>')
     b.append(text(W - 26, base - 0.44 * k - 6, t["h1"], 13, 600, INK, "end"))
     b.append(text(W - 26, base - 0.345 * k - 16, t["h23"], 13, 600, TAPE, "end"))
     b.append(text(W - 26, base - 0.33 * k + 24, t["h5"], 13, 600, BRONZE, "end"))
+    b.append(text(X0 + 10, H - 14, t["tipnote"], 12, 400, MUTED, "start"))
     return svg(W, H, "".join(b), "camera views")
 
 

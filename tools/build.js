@@ -67,7 +67,7 @@ function build(file) {
 
   const nav = SECTIONS.map(s => `<a href="${href(s.pages[0].href)}"${s.id === sec.id ? ' aria-current="page"' : ""}>${L(s.name)}</a>`).join("");
   const tabs = sec.pages.length > 1
-    ? `<nav class="tabs" aria-label="${L(sec.name)}">` + sec.pages.map(p => `<a href="${href(p.href)}"${p.id === meta.page ? ' aria-current="page"' : ""}>${L(p.name)}</a>`).join("") + `</nav>`
+    ? `<nav class="tabs" aria-label="${L(sec.name)}"><span class="tabs-sec">${L(sec.name)}</span>` + sec.pages.map(p => `<a href="${href(p.href)}"${p.id === meta.page ? ' aria-current="page"' : ""}>${L(p.name)}</a>`).join("") + `</nav>`
     : "";
   const i = ORDER.findIndex(p => p.id === meta.page && p.section.id === sec.id);
   const prev = ORDER[i - 1], next = ORDER[i + 1];
@@ -79,7 +79,8 @@ function build(file) {
   if (meta.home) {
     main = body;
   } else {
-    const head = `<header class="sec-head"><p class="sec-name">${L(sec.name)}</p><h1>${meta.title}</h1>${meta.lede ? `<p class="lede">${meta.lede}</p>` : ""}${meta.tags ? `<ul class="tags" aria-label="Tools used on this page">${meta.tags.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}</header>${tabs}`;
+    // sub-page tabs come first, so the page title reads as the selected tab
+    const head = `${tabs || `<div class="tabs-gap"></div>`}<header class="sec-head"><h1>${meta.title}</h1>${meta.lede ? `<p class="lede">${meta.lede}</p>` : ""}${meta.tags ? `<ul class="tags" aria-label="Tools used on this page">${meta.tags.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}</header>`;
     const toc = meta.toc ? `<aside class="toc" aria-label="On this page"><p>${zh ? "本页内容" : "On this page"}</p><ol>${meta.toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("")}</ol></aside>` : "<div></div>";
     main = `${head}<div class="doc">${toc}<article class="prose">${body}</article></div>${pager}`;
   }
