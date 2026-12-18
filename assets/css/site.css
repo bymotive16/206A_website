@@ -88,8 +88,8 @@ code { font-family: var(--mono); font-size: 0.84em; background: var(--plate); pa
 .tabs a[aria-current] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
 .tabs-gap { height: 0.5rem; }
 .sec-head { border-top: 0; }
-.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; font-family: var(--sans); font-size: 0.975rem; }
-.tags li { border: 1px solid #c3cad2; border-radius: 2px; padding: 0.2rem 0.6rem; color: #3d424a; }
+.tags.flat { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; font-family: var(--sans); font-size: 0.975rem; }
+.tags.flat li { border: 1px solid #c3cad2; border-radius: 2px; padding: 0.2rem 0.6rem; color: #3d424a; }
 /* ---------- article layout with "on this page" ---------- */
 .doc { max-width: var(--page); margin: 0 auto; padding: 2.5rem 1.5rem 5rem;
   display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 2.5rem; }
@@ -376,3 +376,16 @@ ul.marks li { margin: 0 0 0.6em; }
 .prose ul.tiers li:nth-child(2)::before { background: var(--bronze); }
 .prose ul.tiers li:nth-child(3)::before { background: var(--tape); }
 .prose ul.tiers li b { font-family: var(--sans); }
+
+/* grouped tools under the page title, in pipeline order: design -> planning -> perception -> robot */
+.tags.grouped { display: flex; flex-wrap: wrap; gap: 0.9rem 0; margin: 1.6rem 0 0; font-family: var(--sans); }
+.tg { display: flex; flex-direction: column; gap: 0.45rem; padding: 0 1.4rem; border-left: 1px solid var(--rule); margin: 0; }
+.tg:first-child { padding-left: 0; border-left: 0; }
+.tg dt { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 0 0 0.1rem; }
+.tg dt::before { content: ""; width: 14px; height: 7px; border-radius: 1px; background: var(--tape); }
+.tg1 dt::before { background: #9a9ea5; }
+.tg2 dt::before { background: #b7865f; }
+.tg3 dt::before { background: var(--ink); }
+.tg dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tg dd span { background: #eef1f5; border-radius: 4px; padding: 0.24rem 0.62rem; font-size: 0.95rem; color: #2b2f36; }
+@media (max-width: 760px) { .tg { padding: 0 1rem 0 0; border-left: 0; } }

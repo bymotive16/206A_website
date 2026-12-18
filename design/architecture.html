@@ -7,18 +7,18 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=dfb00d9c">
+<link rel="stylesheet" href="../assets/css/site.css?v=0861a901">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="draft">Draft for discussion. Placeholder media and text are marked in the page. <a href="../zh/design/architecture.html">中文稿：系统架构</a></div>
+<div class="draft">Draft for discussion. Placeholder media and text are marked in the page. <a href="../zh/design/architecture.html">中文稿</a></div>
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/user-guide.html">Guide & Demos</a><a href="../design/architecture.html" aria-current="page">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Design"><span class="tabs-sec">Design</span><a href="../design/architecture.html" aria-current="page">System Architecture</a><a href="../design/hardware.html">Hardware</a><a href="../design/decisions.html">Design Decisions</a></nav><header class="sec-head"><h1>System Architecture</h1><p class="lede">Getting from a design to a finished structure takes calibration, perception, planning, execution and checking. This page walks through one build from start to finish, then shows how the software is organised and what each module does.</p><ul class="tags" aria-label="Tools used on this page"><li>UR7e</li><li>Robotiq Hand-E</li><li>Wrist RealSense</li><li>MuJoCo</li><li>OpenCV</li><li>ROS 2</li></ul></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#overview">Overview</a></li><li><a href="#pipeline">Build pipeline</a></li><li><a href="#software">Software architecture</a></li><li><a href="#modules">Modules</a></li></ol></aside><article class="prose"><section id="overview">
+<nav class="tabs" aria-label="Design"><span class="tabs-sec">Design</span><a href="../design/architecture.html" aria-current="page">System Architecture</a><a href="../design/hardware.html">Hardware</a><a href="../design/decisions.html">Design Decisions</a></nav><header class="sec-head"><h1>System Architecture</h1><p class="lede">Getting from a design to a finished structure takes calibration, perception, planning, execution and checking. This page walks through one build from start to finish, then shows how the software is organised and what each module does.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Design</dt><dd><span>three.js</span><span>FastAPI</span></dd></div><div class="tg tg1"><dt>Planning & simulation</dt><dd><span>MuJoCo</span><span>NumPy</span></dd></div><div class="tg tg2"><dt>Perception</dt><dd><span>Wrist RealSense</span><span>OpenCV</span></dd></div><div class="tg tg3"><dt>Real robot</dt><dd><span>UR7e</span><span>Robotiq Hand-E</span><span>ROS 2</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#overview">Overview</a></li><li><a href="#pipeline">Build pipeline</a></li><li><a href="#software">Software architecture</a></li><li><a href="#modules">Modules</a></li></ol></aside><article class="prose"><section id="overview">
   <h2><span class="n">1</span>Overview</h2>
   <figure class="fig-wide">
     <div class="trio">

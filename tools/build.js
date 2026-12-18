@@ -2,6 +2,15 @@
 // Each source file starts with a JSON header in an HTML comment:
 //   <!--{"title": "...", "section": "implementation", "page": "perception", "lede": "...", "toc": [...]}-->
 // Math: \( ... \) inline and \[ ... \] display, rendered to static HTML with KaTeX at build time.
+// Tags: a flat list of strings, or groups [[label, [tools...]], ...] shown in pipeline order.
+function tagsHtml(tags, zh) {
+  if (!tags) return "";
+  const aria = zh ? "本页涉及的工具" : "Tools used on this page";
+  if (!Array.isArray(tags[0])) return `<ul class="tags flat" aria-label="${aria}">${tags.map(t => `<li>${t}</li>`).join("")}</ul>`;
+  return `<dl class="tags grouped" aria-label="${aria}">` + tags.map(([g, items], k) =>
+    `<div class="tg tg${k}"><dt>${g}</dt><dd>${items.map(t => `<span>${t}</span>`).join("")}</dd></div>`).join("") + `</dl>`;
+}
+
 const fs = require("fs");
 const path = require("path");
 const katex = require(process.env.KATEX || "katex");
@@ -80,12 +89,15 @@ function build(file) {
     main = body;
   } else {
     // sub-page tabs come first, so the page title reads as the selected tab
-    const head = `${tabs || `<div class="tabs-gap"></div>`}<header class="sec-head"><h1>${meta.title}</h1>${meta.lede ? `<p class="lede">${meta.lede}</p>` : ""}${meta.tags ? `<ul class="tags" aria-label="Tools used on this page">${meta.tags.map(t => `<li>${t}</li>`).join("")}</ul>` : ""}</header>`;
+    const head = `${tabs || `<div class="tabs-gap"></div>`}<header class="sec-head"><h1>${meta.title}</h1>${meta.lede ? `<p class="lede">${meta.lede}</p>` : ""}${tagsHtml(meta.tags, zh)}</header>`;
     const toc = meta.toc ? `<aside class="toc" aria-label="On this page"><p>${zh ? "本页内容" : "On this page"}</p><ol>${meta.toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("")}</ol></aside>` : "<div></div>";
     main = `${head}<div class="doc">${toc}<article class="prose">${body}</article></div>${pager}`;
   }
 
-  const draft = process.env.DRAFT ? `<div class="draft">${zh ? `中文讨论稿：内容定稿后再翻译成英文。 <a href="${up}index.html">回到英文版</a>` : `Draft for discussion. Placeholder media and text are marked in the page. <a href="${up}zh/design/architecture.html">中文稿：系统架构</a>`}</div>` : "";
+  const relUrl = rel.split(path.sep).join("/");
+  const other = zh ? relUrl.slice(3) : "zh/" + relUrl;
+  const otherHref = fs.existsSync(path.join(SRC, other)) ? up + other : (zh ? up + "index.html" : up + "zh/design/architecture.html");
+  const draft = process.env.DRAFT ? `<div class="draft">${zh ? `中文讨论稿：内容定稿后再翻译成英文。 <a href="${otherHref}">英文版</a>` : `Draft for discussion. Placeholder media and text are marked in the page. <a href="${otherHref}">中文稿</a>`}</div>` : "";
   const out = `<!DOCTYPE html>
 <html lang="${zh ? "zh-CN" : "en"}">
 <head>
