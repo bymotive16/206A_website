@@ -19,19 +19,19 @@
 
 <section id="pipeline">
   <h2><span class="n">2</span>Build pipeline</h2>
-  <p>A build has two parts: a preparation stage that runs once, and a loop that runs once per block (Figure 2-1). Sections 2.1 and 2.2 go through both parts step by step; 2.3 and 2.4 expand on two of the steps.</p>
+  <p>Camera calibration is done once for a given table and set of hardware. Each structure then goes through a preparation stage, followed by a loop that runs once per block (Figure 2-1). Sections 2.1 and 2.2 go through the preparation and the loop step by step; 2.3 and 2.4 expand on two of the steps.</p>
   <figure class="fig-wide">
     <div class="fig-svg"><!--#include "assets/fig/en_flow.svg"--></div>
-    <figcaption><b>Figure 2-1. One build.</b> Top: preparation. Bottom: the loop for each block. When the placement check finds a problem, the build follows the bronze repair path.</figcaption>
+    <figcaption><b>Figure 2-1. One build.</b> Top left (dashed): calibration, done once per table and hardware. Top right: preparation, once per structure. Bottom: the loop for each block. When the placement check finds a problem, the build follows the bronze repair path.</figcaption>
   </figure>
 
-  <h3><span class="sn">2.1</span>Preparation</h3>
+  <h3><span class="sn">2.1</span>Calibration and preparation</h3>
   <ol class="timeline">
+    <li><span class="blk ink">0</span><h4>Calibrate</h4><p class="out">Camera pose, depth correction, table, finger length</p><p>About 15 views, fully automatic. Done once for a given table and set of hardware, and repeated only after changing robots or bumping the camera.</p></li>
     <li><span class="blk thick">1</span><h4>Design</h4><p class="out">Material, pose and position of every block</p><p>Blocks are placed in a 3D editor and snap to a 5 mm grid and to the edges and centres of their neighbours.</p></li>
     <li><span class="blk thick">2</span><h4>Check design</h4><p class="out">A build order, or the reason it cannot be built</p><p>Design rules first, then a search for an order the gripper can carry out, then a physics test of every intermediate stage.</p></li>
-    <li><span class="blk thick">3</span><h4>Calibrate</h4><p class="out">Camera pose, depth correction, table, finger length</p><p>About 15 views, fully automatic. Only repeated after changing robots or bumping the camera.</p></li>
-    <li><span class="blk thick">4</span><h4>Scan supply</h4><p class="out">Position, material and pose of every block</p><p>The camera confirms each block from several viewpoints, <a href="#views">see 2.3</a>.</p></li>
-    <li><span class="blk thick">5</span><h4>Check stock</h4><p class="out">The final build order</p><p>The order is confirmed against the blocks actually on the table. If a material or pose is missing, the operator is asked to add it before the build starts.</p></li>
+    <li><span class="blk thick">3</span><h4>Scan supply</h4><p class="out">Position, material and pose of every block</p><p>The camera confirms each block from several viewpoints, <a href="#views">see 2.3</a>.</p></li>
+    <li><span class="blk thick">4</span><h4>Check stock</h4><p class="out">The final build order</p><p>The order is confirmed against the blocks actually on the table. If a material or pose is missing, the operator is asked to add it before the build starts.</p></li>
   </ol>
 
   <h3><span class="sn">2.2</span>Each block</h3>
@@ -44,7 +44,7 @@
   </ol>
 
   <h3 id="views"><span class="sn">2.3</span>Camera views during a scan</h3>
-  <p class="ref">Expands step 4 of 2.1 and step 2 of 2.2.</p>
+  <p class="ref">Expands step 3 of 2.1 and step 2 of 2.2.</p>
   <figure class="fig-wide">
     <div class="fig-svg bare"><!--#include "assets/fig/en_scan.svg"--></div>
     <figcaption><b>Figure 2-2. Where and how high the camera looks.</b> Left: top view; each outline is the area one image covers, and the hatched band is where views ② and ③ overlap. Right: side view to scale, with a standing block (5 cm) and the finished Temple (15.5 cm) for reference.</figcaption>

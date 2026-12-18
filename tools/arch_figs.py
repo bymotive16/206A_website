@@ -11,7 +11,7 @@ FONT = "'Schibsted Grotesk','Microsoft YaHei','PingFang SC','Noto Sans SC','Noto
 
 T = {
     "en": {
-        "before": "Preparation: once per build", "loop": "Repeated for every block",
+        "before": "Preparation: once per structure", "setup": ("Setup", "once per table and hardware"), "loop": "Repeated for every block",
         "design": ("Design", "3D editor in the browser"), "check": ("Check design", "rules · order · physics"),
         "calib": ("Calibrate", "camera, table, fingers"), "scan": ("Scan supply", "overview + close views"),
         "order": ("Check stock", "asks for missing blocks"), "once": "one-time",
@@ -22,7 +22,8 @@ T = {
         "next": "Next block", "done": "all placed", "final": ("Final check", "whole structure"),
     },
     "zh": {
-        "before": "准备阶段：每次搭建做一次",
+        "before": "准备阶段：每个结构做一次",
+        "setup": ("标定", "同一桌面和设备只做一次"),
         "loop": "每一块积木重复一次",
         "design": ("设计结构", "网页 3D 编辑器"),
         "check": ("可行性检查", "规则 · 搭建顺序 · 物理"),
@@ -104,20 +105,23 @@ def svg(w, h, body, title):
 def flow(t):
     W = 1000
     b = []
-    # band 1: before the arm moves for blocks
-    b.append(f'<rect x="0" y="0" width="{W}" height="150" fill="{PLATE}" rx="4"/>')
-    b.append(f'<text x="20" y="32" font-size="15" font-weight="600" fill="{TAPE}">{t["before"]}</text>')
-    xs = [20, 218, 416, 614, 812]
-    keys = ["design", "check", "calib", "scan", "order"]
+    # band 0: calibration, once per table and hardware; band 1: preparation, once per structure
+    SW = 210
+    b.append(f'<rect x="0" y="0" width="{SW}" height="150" fill="#fff" stroke="{RULE}" stroke-dasharray="5 4" rx="4"/>')
+    b.append(f'<text x="16" y="28" font-size="15" font-weight="600" fill="{MUTED}">{t["setup"][0]}</text>')
+    b.append(f'<text x="16" y="47" font-size="13" fill="{MUTED}">{t["setup"][1]}</text>')
+    b.append(box(21, 62, 168, 72, *t["calib"], stroke=MUTED))
+    b.append(f'<rect x="{SW + 16}" y="0" width="{W - SW - 16}" height="150" fill="{PLATE}" rx="4"/>')
+    b.append(f'<text x="{SW + 32}" y="28" font-size="15" font-weight="600" fill="{TAPE}">{t["before"]}</text>')
+    xs = [240, 434, 628, 822]
+    keys = ["design", "check", "scan", "order"]
     for i, (x, k) in enumerate(zip(xs, keys)):
-        dash = k == "calib"
-        b.append(box(x, 52, 168, 72, *t[k], stroke=MUTED if dash else INK))
-        if k == "calib" and t["once"] == "一次性":
-            b.append(f'<text x="{x + 160}" y="70" text-anchor="end" font-size="12" fill="{MUTED}">{t["once"]}</text>')
+        b.append(box(x, 62, 164, 72, *t[k]))
         if i:
-            b.append(arrow(xs[i - 1] + 168, 88, x - 4, 88))
+            b.append(arrow(xs[i - 1] + 164, 98, x - 4, 98))
+    b.append(arrow(189, 98, 236, 98, col=MUTED, dash=True))
     # into the loop
-    b.append(path(f"M{812 + 84},124 L{812 + 84},176 L{100},176 L{100},212"))
+    b.append(path(f"M{822 + 82},134 L{822 + 82},176 L{100},176 L{100},212"))
     # band 2: per block loop
     y0 = 196
     ly = y0 + 48

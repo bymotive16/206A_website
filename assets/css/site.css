@@ -377,15 +377,16 @@ ul.marks li { margin: 0 0 0.6em; }
 .prose ul.tiers li:nth-child(3)::before { background: var(--tape); }
 .prose ul.tiers li b { font-family: var(--sans); }
 
-/* grouped tools under the page title, in pipeline order: design -> planning -> perception -> robot */
-.tags.grouped { display: flex; flex-wrap: wrap; gap: 0.9rem 0; margin: 1.6rem 0 0; font-family: var(--sans); }
-.tg { display: flex; flex-direction: column; gap: 0.45rem; padding: 0 1.4rem; border-left: 1px solid var(--rule); margin: 0; }
+/* grouped tools under the page title, in pipeline order: design -> planning -> perception -> robot.
+   Each group has one colour, shared by its marker and the outline of its chips. */
+.tags.grouped { display: flex; flex-wrap: wrap; gap: 1rem 0; margin: 1.6rem 0 0; font-family: var(--sans); }
+.tg { --c: #2a5ea6; --tint: #f1f5fb; display: flex; flex-direction: column; gap: 0.5rem; padding: 0 1.5rem; border-left: 1px solid #e3e7ec; margin: 0; }
 .tg:first-child { padding-left: 0; border-left: 0; }
-.tg dt { display: flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin: 0 0 0.1rem; }
-.tg dt::before { content: ""; width: 14px; height: 7px; border-radius: 1px; background: var(--tape); }
-.tg1 dt::before { background: #9a9ea5; }
-.tg2 dt::before { background: #b7865f; }
-.tg3 dt::before { background: var(--ink); }
-.tg dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.tg dd span { background: #eef1f5; border-radius: 4px; padding: 0.24rem 0.62rem; font-size: 0.95rem; color: #2b2f36; }
+.tg1 { --c: #5f6670; --tint: #f4f5f7; }
+.tg2 { --c: #8a5b3b; --tint: #faf4ef; }
+.tg3 { --c: #1b1d21; --tint: #f5f5f6; }
+.tg dt { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--c); margin: 0; }
+.tg dt::before { content: ""; width: 14px; height: 6px; border-radius: 3px; background: var(--c); }
+.tg dd { margin: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.tg dd span { border: 1.25px solid var(--c); background: var(--tint); color: var(--c); border-radius: 7px; padding: 0.2rem 0.7rem; font-size: 0.95rem; font-weight: 500; line-height: 1.5; }
 @media (max-width: 760px) { .tg { padding: 0 1rem 0 0; border-left: 0; } }
