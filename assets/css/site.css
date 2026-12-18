@@ -679,3 +679,43 @@ details.code pre code { background: none; padding: 0; color: inherit; font-size:
 @media (max-width: 760px) { .io { grid-template-columns: minmax(0, 1fr); } .io-arr { transform: rotate(90deg); justify-self: center; } }
 .kfig-row { display: flex; margin: 1.4rem 0; }
 .kfig-row .kfig { max-width: 26rem; }
+/* pipeline strip without images */
+.prose .pipe-group { font-family: var(--sans); font-size: 0.92rem; font-weight: 650; color: #4a505a; margin: 1.1rem 0 0.5rem; }
+.pipe.noimg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pipe.noimg a { padding: 1rem 1.1rem 1rem 3.6rem; }
+.pipe.noimg .pn { left: 1rem; top: 1rem; }
+.pipe.noimg b { margin: 0.1rem 0 0.2rem; }
+.pipe.noimg small { margin: 0; }
+
+/* ---- breathing room & contrast pass (implementation pages) ---- */
+.prose > section { margin: 0 0 3rem; }
+.prose section + section { margin-top: 6.5rem; }
+.prose > section > h2 { margin-bottom: 1.6rem; }
+/* input / output */
+.io { gap: 1rem; margin: 1.2rem 0 2.4rem; }
+.io-b { padding: 1rem 1.3rem 1.1rem; border-radius: 16px; }
+.prose .io-b .io-l { font-size: 1.02rem; font-weight: 700; color: #3d434d; margin: 0 0 0.4rem; letter-spacing: 0; }
+.prose .io-b.out .io-l { color: #1f56a8; }
+.prose .io-b p { font-size: 1.08rem; color: #1b1f25; }
+.io-arr { width: 3rem; height: 3rem; font-size: 1.45rem; font-weight: 700; background: var(--tape); border: 0; color: #fff;
+  display: grid; place-items: center; box-shadow: 0 4px 12px rgba(31, 86, 168, 0.22); }
+/* equations */
+.eq { margin: 3.2rem 0; }
+.prose .eq-h { font-size: 1.08rem; margin: 0 0 1rem; }
+.eq-body { padding: 2.1rem 2.4rem; }
+.eq-body .katex-display { padding: 0.3rem 0; }
+.eq-legend { margin: 1.4rem 0.4rem 0; gap: 0.7rem 2.4rem; }
+.prose .pts + .eq, .prose .eq + .pts, .prose .eq + .eq, .prose .eq + details, .prose .eq + .chips, .prose .eq + .table-wrap { margin-top: 3.2rem; }
+.prose details.code { margin-top: 2.6rem; }
+/* references in the style of a reading list at the foot of the page */
+.prose section.refs-sec { margin-top: 8rem; padding-top: 0; }
+.prose .refs-h { font-size: 1.9rem; color: var(--tape); margin: 0 0 1.4rem; }
+.prose .refs { counter-reset: r; }
+.prose .refs li { padding-left: 2.6rem; margin: 0 0 1.1rem; font-size: 1.02rem; line-height: 1.6; color: #1f232a; }
+.refs li::before { content: counter(r) "."; font-family: var(--sans); font-weight: 700; color: var(--tape); font-size: 1rem; top: 0.05rem; }
+.refs .rv { color: #6b717c; }
+.refs a.rl { font-family: var(--mono); font-size: 0.86em; color: var(--tape); text-decoration: none; border-bottom: 1px dotted var(--tape); word-break: break-all; }
+.prose .eq + .eq { margin-top: 4rem; }
+.prose .eq-legend dd, .eq-legend dd { font-size: 1.05rem; }
+.eq-legend dt { font-size: 1.08rem; }
+.refs a.rl { white-space: nowrap; word-break: normal; }

@@ -1,2 +1,179 @@
-<!--{"title": "规划", "section": "implementation", "page": "planning"}-->
-<div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>搭建顺序搜索与物理验证</li><li>闭式逆运动学</li><li>碰撞检测与 RRT-Connect</li></ul></div>
+<!--{"title": "规划", "section": "implementation", "page": "planning",
+"lede": "规划模块回答两类问题。机械臂动作之前：这个设计能否搭成，按什么顺序搭？每一次运动：哪组关节角能到达目标，怎样得到一条无碰撞、带时间参数的轨迹？所有判断都基于同一个 MuJoCo 场景模型。",
+"tags": [["装配", ["设计规则", "搭建顺序搜索", "物理验证"]], ["运动", ["解析逆运动学", "碰撞检测", "RRT-Connect"]], ["模型", ["MuJoCo"]]],
+"toc": [["rules", "设计规则"], ["order", "搭建顺序搜索"], ["physics", "物理验证"], ["ik", "逆运动学"], ["collision", "碰撞检测"], ["motion", "路径与时间参数化"]]}-->
+
+<section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
+  <h2>流程总览</h2>
+  <p class="pipe-group">装配规划：每个设计执行一次</p>
+  <ol class="pipe noimg">
+    <li><a href="#rules"><span class="pn">1</span><b>设计规则</b><small>对设计本身的五项检查</small></a></li>
+    <li><a href="#order"><span class="pn">2</span><b>搭建顺序搜索</b><small>在已放置集合上深度优先搜索</small></a></li>
+    <li><a href="#physics"><span class="pn">3</span><b>物理验证</b><small>逐阶段仿真，含 2.5&nbsp;mm 误差</small></a></li>
+  </ol>
+  <p class="pipe-group">运动规划：机械臂的每一次运动</p>
+  <ol class="pipe noimg">
+    <li><a href="#ik"><span class="pn">4</span><b>逆运动学</b><small>最多八组解析解</small></a></li>
+    <li><a href="#collision"><span class="pn">5</span><b>碰撞检测</b><small>规划场景中的精确距离</small></a></li>
+    <li><a href="#motion"><span class="pn">6</span><b>路径与时间参数化</b><small>RRT-Connect、直线运动、重定时</small></a></li>
+  </ol>
+</section>
+
+<section id="rules">
+  <h2><span class="n">1</span>设计规则</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>编辑器中的积木：类型、姿态与位置</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>设计通过；或逐条列出违反的规则及对应积木</p></div></div>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>规则</th><th>要求</th></tr></thead>
+      <tbody>
+        <tr><td>R1</td><td>每种积木的数量不超过配置上限。</td></tr>
+        <tr><td>R2</td><td>积木与坐标轴对齐，所有面落在 2.5&nbsp;mm 网格上，且整体位于搭建区内。</td></tr>
+        <tr><td>R3</td><td>任意两块积木互不穿插。</td></tr>
+        <tr><td>R4</td><td>每块积木放在桌面上，或放在其他积木的顶面上。</td></tr>
+        <tr><td>R5</td><td>静力稳定：每块积木连同其上方承载的全部积木，其重心位于支撑之上（式 1-1）。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="pts">
+    <li><b>自上而下累计载荷。</b>从结构顶层向下逐层累计每块积木的质量及其上方载荷的质量加权位置，因此每块积木都按其实际承载进行检查。</li>
+    <li><b>距边缘的裕量。</b>重心距支撑多边形边缘不足 1&nbsp;mm 即判为不稳定；裕量为正但较小时，标记为临界稳定。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 1-1</span>积木 \(i\) 的静力稳定条件</p>
+    <div class="eq-body">\[ \mathbf p_i = \frac{\sum_{k \in A(i)} m_k\, \mathbf x_k}{\sum_{k \in A(i)} m_k}, \qquad \operatorname{dist}\!\left(\mathbf p_i,\ \partial \mathcal H_i\right) \ge 1\ \text{mm}, \quad \mathbf p_i \in \mathcal H_i \]</div>
+    <dl class="eq-legend"><div><dt>\(A(i)\)</dt><dd>积木 \(i\) 及其承载的全部积木</dd></div><div><dt>\(m_k, \mathbf x_k\)</dt><dd>积木 \(k\) 的质量与水平中心位置</dd></div><div><dt>\(\mathcal H_i\)</dt><dd>积木 \(i\) 下方各接触矩形的凸包</dd></div></dl>
+  </div>
+</section>
+
+<section id="order">
+  <h2><span class="n">2</span>搭建顺序搜索</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>通过 R1–R5 的设计、夹爪模型</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>搭建顺序及每一步的可行抓取；或无法放置的积木</p></div></div>
+  <ul class="pts">
+    <li><b>搜索状态。</b>状态为已放置积木的集合，以位掩码表示。一块积木只有在其所有支撑积木都已放置时，才能作为下一块（式 2-1）。</li>
+    <li><b>自上方放入。</b>积木竖直下放到位，因此其目标位置上方不能已有积木。</li>
+    <li><b>必须存在可行抓取。</b>至少存在一种抓取，使闭合手指、完全张开的手指以及撤离路径都不触碰已放置的积木。之所以检查完全张开的手指，是因为实验室夹爪只能在张开与闭合两种状态间切换。</li>
+    <li><b>自由浮动夹爪。</b>这些检查使用与运动规划相同的 MuJoCo 碰撞模型，但只考虑不带机械臂的夹爪，因此无需求解逆运动学，搜索耗时为毫秒级。</li>
+    <li><b>候选顺序。</b>候选积木按高度从低到高尝试；高度相同时，优先尝试手指间隙最大的积木。无法完成的状态会被记录，不再重复展开。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 2-1</span>可作为下一块放置的积木</p>
+    <div class="eq-body">\[ C(S) = \left\{\, i \notin S \;:\; \operatorname{supp}(i) \subseteq S,\ \ \operatorname{above}(i) \cap S = \varnothing,\ \ \mathcal G(i, S) \neq \varnothing \,\right\} \]</div>
+    <dl class="eq-legend"><div><dt>\(S\)</dt><dd>已放置积木的集合</dd></div><div><dt>\(\operatorname{{supp}}(i)\)</dt><dd>积木 \(i\) 正下方的积木</dd></div><div><dt>\(\operatorname{{above}}(i)\)</dt><dd>会覆盖积木 \(i\) 目标位置的积木</dd></div><div><dt>\(\mathcal G(i, S)\)</dt><dd>给定 \(S\) 时积木 \(i\) 的无碰撞抓取</dd></div></dl>
+  </div>
+  <details class="code">
+    <summary><span>代码节选</span><code>plan_assembly() · dfs()</code><em>domino/assembly.py</em></summary>
+<pre><code>def dfs(mask: int, order: list) -&gt; list | None:
+    if len(order) == n - bin(mask0).count("1") - len(skipped):
+        return order                                   # every block placed
+    if mask in dead:
+        return None                                    # known dead end
+    cands = [i for i in range(n) if i not in skipped and not (mask &gt;&gt; i) &amp; 1
+             and all((mask &gt;&gt; s) &amp; 1 for s in supports[i])]
+    # lowest first; among those, blocks that can be placed with roomy finger clearance right now
+    cands.sort(key=lambda i: (round(lo[i][2]), -max((o[2] for o in options(i, mask)), default=0.0),
+                              touch_radius[i], -reach[i]))
+    for i in cands:
+        opts = options(i, mask)                        # collision-free grasps for block i
+        if opts:
+            r = dfs(mask | (1 &lt;&lt; i), order + [(i, opts)])
+            if r is not None:
+                return r
+    dead.add(mask)
+    return None</code></pre>
+  </details>
+</section>
+
+<section id="physics">
+  <h2><span class="n">3</span>物理验证</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>搭建顺序及每块积木的目标位姿</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>通过；或中间阶段首次倒塌时对应的积木</p></div></div>
+  <ul class="pts">
+    <li><b>检查每个中间阶段。</b>按搭建顺序逐块加入只含桌面的 MuJoCo 场景，每加入一块后仿真 0.6&nbsp;s <a class="cite" href="#refs">[5]</a>。</li>
+    <li><b>失败判据。</b>任一积木相对目标位置平移超过 3&nbsp;mm 或转动超过 4°，即判定该阶段失败。</li>
+    <li><b>对放置误差的鲁棒性。</b>将每块积木分别沿 \(x\)、\(y\) 及两条对角线方向故意偏移 2.5&nbsp;mm，相邻支撑层的偏移方向交替相反，再重复上述检查（式 3-1）。仅在此项中失败的设计被标记为“脆弱”。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 3-1</span>积木 \(i\) 的对抗性放置偏移</p>
+    <div class="eq-body">\[ \boldsymbol\delta_i = (-1)^{\ell(i)}\ \tau\, \mathbf u, \qquad \mathbf u \in \left\{ \hat{\mathbf x},\ \hat{\mathbf y},\ \tfrac{1}{\sqrt2}(\hat{\mathbf x} + \hat{\mathbf y}),\ \tfrac{1}{\sqrt2}(\hat{\mathbf x} - \hat{\mathbf y}) \right\}, \qquad \tau = 2.5\ \text{mm} \]</div>
+    <dl class="eq-legend"><div><dt>\(\ell(i)\)</dt><dd>积木 \(i\) 所在的支撑层，桌面上为 0</dd></div><div><dt>\(\mathbf u\)</dt><dd>四个方向之一，分别单独测试</dd></div></dl>
+  </div>
+  <ul class="chips"><li>稳定时间 0.6&nbsp;s</li><li>平移上限 3&nbsp;mm</li><li>转角上限 4°</li><li>偏移量 2.5&nbsp;mm</li></ul>
+</section>
+
+<section id="ik">
+  <h2><span class="n">4</span>逆运动学</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>夹爪工具中心点的目标位姿</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>全部关节解，按与当前构型的距离排序</p></div></div>
+  <ul class="pts">
+    <li><b>解析解。</b>UR7e 与 UR5e 采用相同的 Denavit–Hartenberg 参数，其逆运动学存在解析解 <a class="cite" href="#refs">[1]</a>。肩部、腕部、肘部各有两种选择，共得到最多八组解（式 4-1）。</li>
+    <li><b>逐一验证。</b>每组解代入正运动学，仅保留与目标误差小于 \(10^{-6}\) 的解。</li>
+    <li><b>选取一组解。</b>每个关节按 \(2\pi\) 的整数倍平移到最接近当前构型的位置；超出关节限位、偏离肘部朝上的参考姿态过远，或肘部折叠超过 155° 的解被舍弃。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 4-1</span>肩部、腕部与肘部关节角</p>
+    <div class="eq-body">\[ \begin{gathered} \theta_1 = \phi \pm \arccos\!\frac{d_4}{r} + \frac{\pi}{2}, \qquad \theta_5 = \pm \arccos\!\frac{p_x \sin\theta_1 - p_y \cos\theta_1 - d_4}{d_6} \\[0.8em] \theta_3 = \pm \arccos\!\frac{\|\mathbf p_{13}\|^2 - a_2^2 - a_3^2}{2\, a_2 a_3} \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(r, \phi\)</dt><dd>腕部中心 \(\mathbf p_{{05}} = T_{{06}}\,[0, 0, -d_6, 1]^\top\) 在基座平面内的半径与方位角</dd></div><div><dt>\(p_x, p_y\)</dt><dd>法兰在基座坐标系中的位置</dd></div><div><dt>\(\mathbf p_{{13}}\)</dt><dd>去除关节 1、5、6 后，关节 2 到关节 4 的向量</dd></div><div><dt>\(a_i, d_i\)</dt><dd>机械臂的 Denavit–Hartenberg 参数</dd></div></dl>
+  </div>
+  <p class="ref">\(\theta_6\)、\(\theta_2\) 与 \(\theta_4\) 随后由剩余旋转以解析形式求出，见 <code>domino/kinematics.py</code> 中的 <code>UR.ik_flange()</code>。</p>
+</section>
+
+<section id="collision">
+  <h2><span class="n">5</span>碰撞检测</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>关节角、规划场景、手中的积木</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>无碰撞；或首个不满足的间隙及涉及的部件</p></div></div>
+  <ul class="pts">
+    <li><b>规划场景。</b>即机器人对场景的认知：机械臂、夹爪、相机支架、测得的桌面平面、按估计位姿放置的每块积木，以及无法识别的占用区域。MuJoCo 只负责摆放这些几何体，不进行动力学仿真。</li>
+    <li><b>两级检测。</b>若两个形状的包围球间距已大于要求的间隙，则跳过该对；否则由 MuJoCo 计算两个凸形状之间的精确距离（式 5-1）。</li>
+    <li><b>按部件设定间隙。</b>每一对部件有各自的最小距离：相机支架的裕量较大，抓取时手指与目标积木的裕量较小（见下表）。</li>
+    <li><b>沿线段检测。</b>关节空间中的直线段以不超过 0.01&nbsp;rad 的步长检查，先查终点和中点附近，使被阻挡的线段尽早判定失败。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 5-1</span>无碰撞构型</p>
+    <div class="eq-body">\[ \begin{gathered} \operatorname{free}(\mathbf q) \iff \min_{(a, b)}\ d_{ab}(\mathbf q) \ge c_{ab} \\[0.8em] \text{若 } \ \|\mathbf o_a - \mathbf o_b\| - \rho_a - \rho_b \ge c_{ab}\text{，则跳过该对} \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(d_{{ab}}\)</dt><dd>凸形状 \(a\) 与 \(b\) 之间的精确距离</dd></div><div><dt>\(c_{{ab}}\)</dt><dd>该对部件要求的间隙</dd></div><div><dt>\(\mathbf o, \rho\)</dt><dd>形状包围球的球心与半径</dd></div></dl>
+  </div>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>部件对</th><th>间隙</th></tr></thead>
+      <tbody>
+        <tr><td>机械臂、夹爪本体 ↔ 桌面与积木</td><td>转运时 10&nbsp;mm</td></tr>
+        <tr><td>相机支架 ↔ 机械臂连杆</td><td>25&nbsp;mm</td></tr>
+        <tr><td>相机支架 ↔ 桌面与积木</td><td>15&nbsp;mm</td></tr>
+        <tr><td>不相邻的机械臂连杆之间</td><td>15&nbsp;mm</td></tr>
+        <tr><td>指尖 ↔ 正在抓取的积木</td><td>0.5&nbsp;mm</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="motion">
+  <h2><span class="n">6</span>路径与时间参数化</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>起点与终点构型，或桌面附近的工具直线路径</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>满足关节限制、带速度的无碰撞关节轨迹</p></div></div>
+  <ul class="pts">
+    <li><b>优先尝试直线。</b>若起点到终点的关节空间直线段无碰撞，则直接采用。</li>
+    <li><b>否则使用 RRT-Connect。</b>从起点和终点各生长一棵树，并以贪心方式尝试连接 <a class="cite" href="#refs">[2]</a>。70% 的采样点取自起点与终点张成、并向外扩展 0.8&nbsp;rad 的区域。距离采用加权度量，使腕部关节的运动代价低于肩部（式 6-1）。</li>
+    <li><b>捷径优化。</b>进行 150 轮迭代：在路径上随机取两点，若两点间直线段无碰撞，则以该线段替换原路径 <a class="cite" href="#refs">[3]</a>。</li>
+    <li><b>靠近场景时走工具直线。</b>在桌面和积木附近的接近与撤离，工具沿直线以 4&nbsp;mm 步长移动，用解析解跟踪；一旦出现解分支跳变，该线段即被拒绝。</li>
+    <li><b>时间参数化。</b>沿路径先正向限制加速度，再反向限制减速度，约束为关节速度、加速度上限及可选的工具速度上限（式 6-2）<a class="cite" href="#refs">[4]</a>。控制器插值后的轨迹会再进行一次碰撞检查。</li>
+    <li><b>先规划整个循环。</b>一次抓取放置的所有运动段在机械臂启动前全部规划完毕，每一步规划限时 60&nbsp;s，见<a href="../design/decisions.html#d1-3">设计决策 1.3</a>。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 6-1</span>加权关节空间距离</p>
+    <div class="eq-body">\[ \|\Delta\mathbf q\|_W = \left\| W \Delta\mathbf q \right\|, \qquad W = \operatorname{diag}(1,\ 1,\ 1,\ 0.6,\ 0.6,\ 0.35) \]</div>
+    <dl class="eq-legend"><div><dt>\(\Delta\mathbf q\)</dt><dd>两个关节向量之差</dd></div><div><dt>\(W\)</dt><dd>依次对应肩部旋转、肩部俯仰、肘部及三个腕部关节的权重</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>式 6-2</span>沿路径的速度曲线</p>
+    <div class="eq-body">\[ \begin{gathered} \text{正向：}\quad v_{i+1} \leftarrow \min\!\left(v_{i+1},\ \sqrt{v_i^2 + 2\,a_i\,\Delta s_i}\right) \\[0.8em] \text{反向：}\quad v_i \leftarrow \min\!\left(v_i,\ \sqrt{v_{i+1}^2 + 2\,a_i\,\Delta s_i}\right) \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(v_i\)</dt><dd>节点 \(i\) 处的路径速度，先由关节速度上限与路径曲率限定，两端为零</dd></div><div><dt>\(a_i\)</dt><dd>由关节加速度上限得到的加速度界</dd></div><div><dt>\(\Delta s_i\)</dt><dd>节点 \(i\) 与 \(i+1\) 之间的弧长</dd></div></dl>
+  </div>
+  <ul class="chips"><li>RRT 步长 0.25&nbsp;rad</li><li>最多 4000 次迭代</li><li>150 轮捷径优化</li><li>线段检查步长 0.01&nbsp;rad</li></ul>
+</section>
+
+<section id="refs" class="refs-sec">
+  <h2 class="refs-h">参考文献</h2>
+  <ol class="refs">
+    <li>Hawkins, K. P. (2013). <em>Analytic inverse kinematics for the Universal Robots UR-5/UR-10 arms</em>. <span class="rv">Technical report, Georgia Institute of Technology.</span> <a class="rl" href="https://hdl.handle.net/1853/50782">hdl.handle.net/1853/50782</a></li>
+    <li>Kuffner, J. J., LaValle, S. M. (2000). <em>RRT-Connect: An efficient approach to single-query path planning</em>. <span class="rv">Proc. IEEE Int. Conf. Robotics and Automation (ICRA), 995–1001.</span> <a class="rl" href="https://doi.org/10.1109/ROBOT.2000.844730">doi.org/10.1109/ROBOT.2000.844730</a></li>
+    <li>Geraerts, R., Overmars, M. H. (2007). <em>Creating high-quality paths for motion planning</em>. <span class="rv">The International Journal of Robotics Research, 26(8), 845–863.</span> <a class="rl" href="https://doi.org/10.1177/0278364907079280">doi.org/10.1177/0278364907079280</a></li>
+    <li>Bobrow, J. E., Dubowsky, S., Gibson, J. S. (1985). <em>Time-optimal control of robotic manipulators along specified paths</em>. <span class="rv">The International Journal of Robotics Research, 4(3), 3–17.</span> <a class="rl" href="https://doi.org/10.1177/027836498500400301">doi.org/10.1177/027836498500400301</a></li>
+    <li>Todorov, E., Erez, T., Tassa, Y. (2012). <em>MuJoCo: A physics engine for model-based control</em>. <span class="rv">Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS), 5026–5033.</span> <a class="rl" href="https://ieeexplore.ieee.org/document/6386109">ieeexplore.ieee.org/document/6386109</a></li>
+  </ol>
+</section>

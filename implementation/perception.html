@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=ee81cb07">
+<link rel="stylesheet" href="../assets/css/site.css?v=caac707a">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,7 @@
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/user-guide.html">Guide & Demos</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html" aria-current="page">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Implementation"><span class="tabs-sec">Implementation</span><a href="../implementation/calibration.html">Calibration</a><a href="../implementation/perception.html" aria-current="page">Perception</a><a href="../implementation/planning.html">Planning</a><a href="../implementation/simulation.html">Simulation</a><a href="../implementation/execution.html">Execution & Recovery</a></nav><header class="sec-head"><h1>Perception</h1><p class="lede">The perception module recovers the type, resting pose, position and orientation of every block from a single RGB-D frame. The method is purely geometric: fit the table, build a height map, split it into height layers, and fit a rectangle of known size to each outline.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Input</dt><dd><span>RGB-D frame</span><span>Camera pose</span></dd></div><div class="tg tg1"><dt>Tools</dt><dd><span>NumPy</span><span>OpenCV</span></dd></div><div class="tg tg2"><dt>Output</dt><dd><span>Block type and pose</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#table">Point cloud and table</a></li><li><a href="#hmap">Height map</a></li><li><a href="#layers">Height layers</a></li><li><a href="#rect">Rectangle fitting</a></li><li><a href="#colour">Colour edges</a></li><li><a href="#views">Multi-view confirmation</a></li><li><a href="#refs">References</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
+<nav class="tabs" aria-label="Implementation"><span class="tabs-sec">Implementation</span><a href="../implementation/calibration.html">Calibration</a><a href="../implementation/perception.html" aria-current="page">Perception</a><a href="../implementation/planning.html">Planning</a><a href="../implementation/simulation.html">Simulation</a><a href="../implementation/execution.html">Execution & Recovery</a></nav><header class="sec-head"><h1>Perception</h1><p class="lede">The perception module recovers the type, resting pose, position and orientation of every block from a single RGB-D frame. The method is purely geometric: fit the table, build a height map, split it into height layers, and fit a rectangle of known size to each outline.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Input</dt><dd><span>RGB-D frame</span><span>Camera pose</span></dd></div><div class="tg tg1"><dt>Tools</dt><dd><span>NumPy</span><span>OpenCV</span></dd></div><div class="tg tg2"><dt>Output</dt><dd><span>Block type and pose</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#table">Point cloud and table</a></li><li><a href="#hmap">Height map</a></li><li><a href="#layers">Height layers</a></li><li><a href="#rect">Rectangle fitting</a></li><li><a href="#colour">Colour edges</a></li><li><a href="#views">Multi-view confirmation</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
   <h2>Pipeline</h2>
   <ol class="pipe">
     <li><a href="#table"><img src="../assets/img/perception/depth.png" alt="Depth image"><span class="pn">1</span><b>Point cloud and table</b><small>Depth to points, fit the table plane</small></a></li>
@@ -227,13 +227,13 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
   <p class="ref">Camera heights for each view are shown in <a href="../design/architecture.html#views">System Architecture 2.3</a>.</p>
 </section>
 
-<section id="refs">
-  <h2><span class="n">7</span>References</h2>
+<section id="refs" class="refs-sec">
+  <h2 class="refs-h">References</h2>
   <ol class="refs">
-    <li>R. Hartley and A. Zisserman, <em>Multiple View Geometry in Computer Vision</em>, 2nd ed. Cambridge University Press, 2004. Pinhole camera model.</li>
-    <li>P. J. Huber, "Robust estimation of a location parameter," <em>The Annals of Mathematical Statistics</em>, 35(1), 1964.</li>
-    <li>J. Nocedal and S. J. Wright, <em>Numerical Optimization</em>, 2nd ed. Springer, 2006. Gauss–Newton method.</li>
-    <li>J. Canny, "A computational approach to edge detection," <em>IEEE Trans. Pattern Analysis and Machine Intelligence</em>, 8(6), 1986.</li>
+    <li>Hartley, R., Zisserman, A. (2004). <em>Multiple View Geometry in Computer Vision</em> (2nd ed.). <span class="rv">Cambridge University Press.</span></li>
+    <li>Huber, P. J. (1964). <em>Robust estimation of a location parameter</em>. <span class="rv">The Annals of Mathematical Statistics, 35(1), 73–101.</span> <a class="rl" href="https://doi.org/10.1214/aoms/1177703732">doi.org/10.1214/aoms/1177703732</a></li>
+    <li>Nocedal, J., Wright, S. J. (2006). <em>Numerical Optimization</em> (2nd ed.). <span class="rv">Springer.</span></li>
+    <li>Canny, J. (1986). <em>A computational approach to edge detection</em>. <span class="rv">IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-8(6), 679–698.</span> <a class="rl" href="https://doi.org/10.1109/TPAMI.1986.4767851">doi.org/10.1109/TPAMI.1986.4767851</a></li>
   </ol>
 </section>
 </article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../implementation/calibration.html"><span>Previous</span><b>Calibration</b></a><a class="next" href="../implementation/planning.html"><span>Next</span><b>Planning</b></a></nav>

@@ -1,7 +1,7 @@
 <!--{"title": "Perception", "section": "implementation", "page": "perception",
 "lede": "The perception module recovers the type, resting pose, position and orientation of every block from a single RGB-D frame. The method is purely geometric: fit the table, build a height map, split it into height layers, and fit a rectangle of known size to each outline.",
 "tags": [["Input", ["RGB-D frame", "Camera pose"]], ["Tools", ["NumPy", "OpenCV"]], ["Output", ["Block type and pose"]]],
-"toc": [["table", "Point cloud and table"], ["hmap", "Height map"], ["layers", "Height layers"], ["rect", "Rectangle fitting"], ["colour", "Colour edges"], ["views", "Multi-view confirmation"], ["refs", "References"]]}-->
+"toc": [["table", "Point cloud and table"], ["hmap", "Height map"], ["layers", "Height layers"], ["rect", "Rectangle fitting"], ["colour", "Colour edges"], ["views", "Multi-view confirmation"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
   <h2>Pipeline</h2>
@@ -196,12 +196,12 @@ for it in range(4):
   <p class="ref">Camera heights for each view are shown in <a href="../design/architecture.html#views">System Architecture 2.3</a>.</p>
 </section>
 
-<section id="refs">
-  <h2><span class="n">7</span>References</h2>
+<section id="refs" class="refs-sec">
+  <h2 class="refs-h">References</h2>
   <ol class="refs">
-    <li>R. Hartley and A. Zisserman, <em>Multiple View Geometry in Computer Vision</em>, 2nd ed. Cambridge University Press, 2004. Pinhole camera model.</li>
-    <li>P. J. Huber, "Robust estimation of a location parameter," <em>The Annals of Mathematical Statistics</em>, 35(1), 1964.</li>
-    <li>J. Nocedal and S. J. Wright, <em>Numerical Optimization</em>, 2nd ed. Springer, 2006. Gauss–Newton method.</li>
-    <li>J. Canny, "A computational approach to edge detection," <em>IEEE Trans. Pattern Analysis and Machine Intelligence</em>, 8(6), 1986.</li>
+    <li>Hartley, R., Zisserman, A. (2004). <em>Multiple View Geometry in Computer Vision</em> (2nd ed.). <span class="rv">Cambridge University Press.</span></li>
+    <li>Huber, P. J. (1964). <em>Robust estimation of a location parameter</em>. <span class="rv">The Annals of Mathematical Statistics, 35(1), 73–101.</span> <a class="rl" href="https://doi.org/10.1214/aoms/1177703732">doi.org/10.1214/aoms/1177703732</a></li>
+    <li>Nocedal, J., Wright, S. J. (2006). <em>Numerical Optimization</em> (2nd ed.). <span class="rv">Springer.</span></li>
+    <li>Canny, J. (1986). <em>A computational approach to edge detection</em>. <span class="rv">IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-8(6), 679–698.</span> <a class="rl" href="https://doi.org/10.1109/TPAMI.1986.4767851">doi.org/10.1109/TPAMI.1986.4767851</a></li>
   </ol>
 </section>
