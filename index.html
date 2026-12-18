@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/css/site.css?v=c6a6f660">
+<link rel="stylesheet" href="assets/css/site.css?v=c93b5381">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -23,6 +23,10 @@
     <h1>Autonomous construction of user-designed block structures</h1>
     <p class="lede">Design a structure in the browser. A UR7e with a wrist depth camera finds loose blocks on the table, works out an order it can actually build in, and stacks them, checking every block after it lets go and fixing the ones that land wrong.</p>
     <p class="byline"><b>Peihao Li, Xin Wen, Shane Guo, Zichao Liang, Hao Jiang</b><br>EECS 206A, Fall 2026, Team 24</p>
+    <dl class="tags grouped hero-tags" aria-label="Hardware and software">
+      <div class="tg tg3"><dt>Hardware</dt><dd><span>UR7e</span><span>Robotiq Hand-E</span><span>Wrist RealSense</span></dd></div>
+      <div class="tg tg0"><dt>Software</dt><dd><span>MuJoCo</span><span>OpenCV</span><span>three.js</span><span>ROS 2</span></dd></div>
+    </dl>
     <div class="actions">
       <a class="btn btn-solid" href="guide/demos.html">Watch the robot build</a>
       <a class="btn" href="design/architecture.html">How the system works</a>
@@ -38,7 +42,7 @@
   <div class="slot">Final edited video of the real robot goes here (edited_final_video.mp4, about 60 s).</div>
 </div></section>
 
-<section class="band"><div class="band-in">
+<section class="band soft"><div class="band-in">
   <h2>From a design to a standing structure</h2>
   <p class="intro">Every build goes through the same six stages. The first two run before the robot moves at all; the last four repeat for each block.</p>
   <ol class="stages">
@@ -53,23 +57,23 @@
 
 <section class="band"><div class="band-in split">
   <div>
-    <h2>What we wrote and what we used</h2>
-    <p>The arm is driven through the ROS 2 interfaces the lab provides: joint states, the trajectory controller, the gripper toggle and the RealSense driver. Everything that decides <em>what</em> the robot does is our own code, and it does not depend on ROS. A small bridge process passes messages between the two.</p>
-    <p>We do not use MoveIt. Inverse kinematics, collision checking and motion planning are written for this task, so that the planner, the simulator and the build-order search share one model of the scene.</p>
-    <p><a href="design/architecture.html">System architecture</a></p>
+    <h2>Our work and external components</h2>
+    <p>The arm is driven through the ROS 2 interfaces provided by the lab: joint states, the trajectory controller, the gripper service and the RealSense driver. Everything that decides <em>what</em> the robot does is implemented by us and runs without ROS; a small bridge process passes messages between the two.</p>
+    <p>Inverse kinematics, collision checking and motion planning are implemented for this task on the same MuJoCo scene model used by the simulator and the build-order search. The reasoning behind this choice is discussed in <a href="design/decisions.html#d1-1">Design Decisions 1.1</a>.</p>
+    <p><a class="arrow-link" href="design/architecture.html">System architecture</a></p>
   </div>
   <table class="owned">
-    <thead><tr><th>Part</th><th>How it works</th><th>Source</th></tr></thead>
+    <thead><tr><th>Component</th><th>Method</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>Inverse kinematics</td><td>Closed-form solution for the UR7e</td><td class="ours">Ours</td></tr>
-      <tr><td>Collision checking</td><td>Exact distances between convex shapes in our belief of the scene, computed with MuJoCo</td><td class="ours">Ours</td></tr>
-      <tr><td>Motion planning</td><td>Straight line when free, otherwise RRT-Connect with shortcutting; time scaling under joint limits</td><td class="ours">Ours</td></tr>
-      <tr><td>Block detection</td><td>Height map from one RGB-D frame, one layer per resting pose</td><td class="ours">Ours</td></tr>
-      <tr><td>Camera calibration</td><td>OpenCV hand-eye solvers for a first guess, then our own robust refinement</td><td class="ours">Ours + OpenCV</td></tr>
-      <tr><td>Placement check</td><td>Render candidate poses and compare them with depth, edges and colour</td><td class="ours">Ours</td></tr>
-      <tr><td>Design editor</td><td>three.js scene in the browser, FastAPI server</td><td class="ours">Ours</td></tr>
-      <tr><td>Physics simulation</td><td>MuJoCo</td><td class="lib">Library</td></tr>
-      <tr><td>Robot and camera drivers</td><td>UR ROS 2 driver, gripper service, RealSense node</td><td class="lib">Lab setup</td></tr>
+      <tr><td>Inverse kinematics</td><td>Closed-form solution for the UR7e</td><td><span class="src ours">Ours</span></td></tr>
+      <tr><td>Collision checking</td><td>Exact distances between convex shapes in the planning scene, computed with MuJoCo</td><td><span class="src ours">Ours</span></td></tr>
+      <tr><td>Motion planning</td><td>Straight line when free, otherwise RRT-Connect with shortcutting; time scaling under joint limits</td><td><span class="src ours">Ours</span></td></tr>
+      <tr><td>Block detection</td><td>Height map from an RGB-D frame, one layer per resting pose</td><td><span class="src ours">Ours</span></td></tr>
+      <tr><td>Camera calibration</td><td>OpenCV hand-eye solution as the initial guess, refined by a robust fit</td><td><span class="src ours">Ours, on OpenCV</span></td></tr>
+      <tr><td>Placement check</td><td>Height-map comparison over several views, with render-and-compare as confirmation</td><td><span class="src ours">Ours</span></td></tr>
+      <tr><td>Design editor</td><td>three.js scene in the browser, FastAPI server</td><td><span class="src ours">Ours</span></td></tr>
+      <tr><td>Physics simulation</td><td>MuJoCo</td><td><span class="src lib">Library</span></td></tr>
+      <tr><td>Robot and camera drivers</td><td>UR ROS 2 driver, gripper service, RealSense node</td><td><span class="src lib">Lab setup</span></td></tr>
     </tbody>
   </table>
 </div></section>
