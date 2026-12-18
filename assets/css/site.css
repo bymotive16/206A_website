@@ -532,3 +532,11 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3, html[lang="
 .prose .why-h { color: #8a909a; }
 .prose .cst .why-h { color: var(--bronze); }
 .prose ul.pts { padding: 0; }
+
+/* labels that name a part of an entry are readable headings, not captions */
+.prose .opt .lbl { font-size: 1rem; font-weight: 650; color: #6b717c; margin: 0 0 0.45rem; }
+.prose .opt.pick .lbl { font-size: 0.98rem; font-weight: 650; color: #fff; padding: 0.2rem 0.85rem; margin-bottom: 0.55rem; }
+.opt.pick::after { width: 2.2rem; height: 2.2rem; background-size: 1.35rem; }
+.prose .why-h { font-size: 1.08rem; font-weight: 700; color: var(--ink); margin: 0 0 0.75rem; letter-spacing: 0; }
+.prose .cst .why-h { color: var(--bronze); font-size: 1.05rem; }
+.prose .glance .g-q { font-size: 1rem; color: #4a505a; }
