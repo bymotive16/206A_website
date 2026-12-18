@@ -497,3 +497,38 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2, html[lang="zh-CN"] h3, html[lang="
 .hero-tags { flex-direction: column; gap: 0.6rem; }
 .hero-tags .tg { flex-direction: row; align-items: center; gap: 0.9rem; padding: 0; border: 0; }
 .hero-tags .tg dt { width: 5.6rem; flex: none; }
+
+/* ===== design decisions, airier layout ===== */
+.glance { background: #f6f7f9; border-radius: 20px; padding: 1.8rem 2rem 1.4rem; margin: 0 0 5rem; }
+.glance h2 { font-size: 1.55rem; margin: 0 0 1rem; }
+.glance ol { list-style: none; margin: 0; padding: 0; }
+.glance li + li { border-top: 1px solid #e6e9ee; }
+.glance a { display: grid; grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; align-items: baseline;
+  padding: 0.62rem 0; text-decoration: none; color: var(--ink); }
+.glance a:hover .g-a { color: var(--tape); }
+.g-n { font-family: var(--sans); font-weight: 600; font-size: 0.92rem; color: var(--tape); font-variant-numeric: tabular-nums; }
+.g-q { font-family: var(--sans); font-size: 0.98rem; color: #5b616b; }
+.g-a { font-weight: 600; font-size: 1.05rem; }
+.prose section + section { margin-top: 1.5rem; }
+.to { margin: 0 0 5rem; }
+.to h3 { margin-bottom: 0.2rem; }
+.why { display: grid; grid-template-columns: minmax(0, 1fr) 16.5rem; gap: 2.25rem; align-items: start; margin-top: 1.6rem; }
+.why-h { font-family: var(--sans); font-size: 0.8rem; font-weight: 600; color: #8a909a; margin: 0 0 0.6rem; }
+.pts { list-style: none; padding: 0; margin: 0; }
+.prose .pts li { position: relative; padding-left: 1.15rem; margin: 0 0 0.85rem; font-size: 1.08rem; line-height: 1.62; }
+.pts li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 6px; height: 6px; border-radius: 50%; background: #9db8dc; }
+.pts li b { font-weight: 650; color: var(--ink); }
+.prose .pts-lead { font-size: 1.08rem; margin: 0 0 0.8rem; }
+.why-main .tiers { margin-bottom: 1.2rem; }
+.why-side { display: flex; flex-direction: column; gap: 0.9rem; position: sticky; top: 6rem; }
+.kfig { background: #edf3fb; border-radius: 16px; padding: 1.1rem 1.2rem 1.05rem; }
+.kfig .num { display: block; font-family: var(--serif); font-size: 2.15rem; font-weight: 600; line-height: 1.1; color: var(--tape); letter-spacing: -0.01em; }
+.kfig .cap { display: block; font-family: var(--sans); font-size: 0.88rem; line-height: 1.5; color: #4a5568; margin-top: 0.45rem; }
+.cst { background: #faf6f2; border-radius: 16px; padding: 1rem 1.2rem 1.05rem; }
+.cst .why-h { color: var(--bronze); }
+.prose .cst p:last-child { font-size: 0.98rem; line-height: 1.58; color: #4a4038; margin: 0; }
+@media (max-width: 980px) { .why { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .why-side { position: static; }
+  .glance a { grid-template-columns: 2.6rem minmax(0, 1fr); } .g-a { grid-column: 2; } }
+.prose .why-h { color: #8a909a; }
+.prose .cst .why-h { color: var(--bronze); }
+.prose ul.pts { padding: 0; }

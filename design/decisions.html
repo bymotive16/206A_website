@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=c93b5381">
+<link rel="stylesheet" href="../assets/css/site.css?v=f03f48e0">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,26 @@
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/user-guide.html">Guide & Demos</a><a href="../design/architecture.html" aria-current="page">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Design"><span class="tabs-sec">Design</span><a href="../design/architecture.html">System Architecture</a><a href="../design/hardware.html">Hardware</a><a href="../design/decisions.html" aria-current="page">Design Decisions</a></nav><header class="sec-head"><h1>Design Decisions</h1><p class="lede">This page summarises the main design decisions in the system. Each entry states the problem, the candidate approaches, the design we adopted, and its rationale and cost.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#system">System structure</a></li><li><a href="#calibration">Calibration</a></li><li><a href="#perception">Perception</a></li><li><a href="#placing">Grasping and placement</a></li><li><a href="#checking">Verification and repair</a></li></ol></aside><article class="prose"><section id="system">
+<nav class="tabs" aria-label="Design"><span class="tabs-sec">Design</span><a href="../design/architecture.html">System Architecture</a><a href="../design/hardware.html">Hardware</a><a href="../design/decisions.html" aria-current="page">Design Decisions</a></nav><header class="sec-head"><h1>Design Decisions</h1><p class="lede">The main design decisions in the system. Each entry states the problem, the candidate approaches, the design we adopted, and its rationale and cost.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#system">System structure</a></li><li><a href="#calibration">Calibration</a></li><li><a href="#perception">Perception</a></li><li><a href="#placing">Grasping and placement</a></li><li><a href="#checking">Verification and repair</a></li></ol></aside><article class="prose"><section class="glance" aria-label="Summary of decisions">
+  <h2>At a glance</h2>
+  <ol>
+    <li><a href="#d1-1"><span class="g-n">1.1</span><span class="g-q">Motion planning</span><span class="g-a">Planning in the MuJoCo scene model</span></a></li>
+    <li><a href="#d1-2"><span class="g-n">1.2</span><span class="g-q">Interface to the real robot</span><span class="g-a">Main program plus a ROS 2 bridge process</span></a></li>
+    <li><a href="#d1-3"><span class="g-n">1.3</span><span class="g-q">Order of planning and execution</span><span class="g-a">Plan the full cycle before moving</span></a></li>
+    <li><a href="#d2-1"><span class="g-n">2.1</span><span class="g-q">Calibration accuracy and duration</span><span class="g-a">About 15 views with a robust fit</span></a></li>
+    <li><a href="#d3-1"><span class="g-n">3.1</span><span class="g-q">Block type and pose estimation</span><span class="g-a">Geometric fitting with known dimensions</span></a></li>
+    <li><a href="#d3-2"><span class="g-n">3.2</span><span class="g-q">Choice of sensing modalities</span><span class="g-a">Depth first, colour edges for boundaries</span></a></li>
+    <li><a href="#d3-3"><span class="g-n">3.3</span><span class="g-q">Improving detection accuracy</span><span class="g-a">Overview, close views and a pre-grasp close-up</span></a></li>
+    <li><a href="#d4-1"><span class="g-n">4.1</span><span class="g-q">Ensuring placement accuracy</span><span class="g-a">Verify every placement and correct deviations</span></a></li>
+    <li><a href="#d4-2"><span class="g-n">4.2</span><span class="g-q">Determining the release height</span><span class="g-a">Slow descent, release on contact</span></a></li>
+    <li><a href="#d4-3"><span class="g-n">4.3</span><span class="g-q">Grasp routes on the real robot</span><span class="g-a">Direct pick and knock-over only</span></a></li>
+    <li><a href="#d5-1"><span class="g-n">5.1</span><span class="g-q">Role of render-and-compare</span><span class="g-a">Confirmation only</span></a></li>
+    <li><a href="#d5-2"><span class="g-n">5.2</span><span class="g-q">Handling inconclusive checks</span><span class="g-a">Graded response, operator when in doubt</span></a></li>
+    <li><a href="#d5-3"><span class="g-n">5.3</span><span class="g-q">Repairing shifted and fallen blocks</span><span class="g-a">Two-level verification</span></a></li>
+  </ol>
+</section>
+
+<section id="system">
   <h2><span class="n">1</span>System structure</h2>
 
   <div class="to" id="d1-1">
@@ -27,8 +46,14 @@
       <div class="opt"><p class="lbl">Option</p><h4>MoveIt</h4><p>The standard ROS motion-planning framework, combining inverse kinematics, collision checking and OMPL planners.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Planning in the MuJoCo scene model</h4><p>Closed-form UR7e inverse kinematics, collision checking with MuJoCo geometry distances, and RRT-Connect path search.</p></div>
     </div>
-    <p><b>Rationale.</b> Assembly-sequence search, physical stability checks and simulation are all built on the MuJoCo model. With motion planning on the same model, every camera update of a block pose reaches all of these modules at once, and no second scene representation has to be kept in sync. Several task-specific checks are also simpler to express in our own collision model, for example whether the fully opened gripper clears neighbouring blocks (the lab gripper is either fully open or fully closed). In addition, the main program does not depend on ROS and can be simulated end to end on any computer.</p>
-    <p class="cost"><b>Cost.</b> Path smoothing, time parameterisation and planning timeouts had to be implemented and tested by us, and the reliability of the planner is our own responsibility.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>One scene model.</b> Assembly-sequence search, stability checks and simulation already use the MuJoCo model. With planning on the same model, every camera update of a block pose reaches all of them at once, and no second scene representation has to be kept in sync.</li>
+        <li><b>Task-specific checks.</b> Checks such as whether the fully opened gripper clears neighbouring blocks (the lab gripper is either fully open or fully closed) are simpler to express in our own collision model.</li>
+        <li><b>No ROS dependency.</b> The main program can be simulated end to end on any computer.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>Path smoothing, time parameterisation and planning timeouts had to be implemented and tested by us, and the planner's reliability is our own responsibility.</p></div></aside>
+    </div>
   </div>
 
   <div class="to" id="d1-2">
@@ -37,18 +62,29 @@
       <div class="opt"><p class="lbl">Option</p><h4>The whole program as a ROS 2 node</h4><p>Subscribe to joint-state and camera topics and call the controllers directly.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Main program and a separate bridge process</h4><p>The main program talks to the bridge over a local TCP connection; the bridge handles ROS 2 topics and services.</p></div>
     </div>
-    <p><b>Rationale.</b> The executor depends on a small interface: read joint states, execute a trajectory, open or close the gripper, capture a frame, read the force sensor. The simulated and real back ends implement the same interface, so all decision logic is validated in simulation and then runs unchanged on the robot. Before every real build, we ran the same structure in simulation from start to finish.</p>
-    <p class="cost"><b>Cost.</b> One more process to start and maintain, and the message formats on both sides must stay consistent.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>A small interface.</b> The executor only needs to read joint states, execute a trajectory, open or close the gripper, capture a frame and read the force sensor.</li>
+        <li><b>The same code in simulation and on the robot.</b> Both back ends implement this interface, so all decision logic is validated in simulation and then runs unchanged on the robot.</li>
+        <li><b>Rehearsal.</b> Before every real build, we ran the same structure in simulation from start to finish.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>One more process to start and maintain, and the message formats on both sides must stay consistent.</p></div></aside>
+    </div>
   </div>
 
   <div class="to" id="d1-3">
     <h3><span class="sn">1.3</span>Order of planning and execution</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">Option</p><h4>Interleaved planning and execution</h4><p>Move above the block first, then plan the next segment.</p></div>
-      <div class="opt pick"><p class="lbl">Our design</p><h4>Plan the full pick-and-place cycle before moving</h4><p>Every segment of the pick, transfer and place is planned and collision-checked; the arm moves only when all of them are feasible.</p></div>
+      <div class="opt pick"><p class="lbl">Our design</p><h4>Plan the full pick-and-place cycle before moving</h4><p>Every segment of the pick, transfer and place is planned and collision-checked; the arm moves only when all are feasible.</p></div>
     </div>
-    <p><b>Rationale.</b> An unreachable placement pose or a collision on the transfer path is detected before the arm moves, while a different grasp or a different block can still be chosen. With interleaved planning, the arm may discover partway through that a later segment is infeasible, and would then have to return the block and select a new plan.</p>
-    <p class="cost"><b>Cost.</b> Additional computation before each step. When many candidates exist, planning time must be bounded so that the arm does not stay idle for long.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Failures are found early.</b> An unreachable placement pose or a collision on the transfer path is detected before the arm moves, while a different grasp or block can still be chosen.</li>
+        <li><b>No abandoned motions.</b> With interleaved planning, the arm may discover partway through that a later segment is infeasible and have to return the block and select a new plan.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>Additional computation before each step. With many candidates, planning time must be bounded so that the arm does not stay idle for long.</p></div></aside>
+    </div>
   </div>
 </section>
 
@@ -61,8 +97,17 @@
       <div class="opt"><p class="lbl">Option</p><h4>About 31 views with strict thresholds</h4><p>Many views and strong constraints, reprojection error within 1.5&nbsp;px; about 4 minutes in total.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>About 15 views with a robust fit</h4><p>Half the views; corners with large residuals are down-weighted, and a result is rejected only on clear failure.</p></div>
     </div>
-    <p><b>Rationale.</b> Fewer views cost a small amount of accuracy, with negligible effect on building. In simulation, with the calibration tag bent or twisted by 2&nbsp;mm, all 40 calibrations succeeded and fingertip error stayed within 1.5&nbsp;mm, well below the 5&nbsp;mm placement-check tolerance; on lab images the median corner error was 1.0–2.1&nbsp;px. Real images also carry a 2–3&nbsp;px systematic error, which makes strict thresholds reject usable calibrations: over 8 recorded lab calibrations, only 2 passed under the strict thresholds, while the robust fit passed all 8. A small and acceptable loss of accuracy buys a substantially shorter calibration and a higher success rate.</p>
-    <p class="cost"><b>Cost.</b> With fewer views, a tag disturbed during calibration must be detected separately: the camera returns to the starting view at the end, and a tag shift above 2&nbsp;px fails the calibration.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>The accuracy loss is small.</b> With the tag bent or twisted by 2&nbsp;mm in simulation, all 40 calibrations succeeded and fingertip error stayed within 1.5&nbsp;mm, well below the 5&nbsp;mm placement tolerance. On lab images the median corner error was 1.0–2.1&nbsp;px.</li>
+        <li><b>Thresholds match real images.</b> Real images carry a 2–3&nbsp;px systematic error, which makes strict thresholds reject usable calibrations.</li>
+        <li><b>Net result.</b> A small, acceptable loss of accuracy buys a substantially shorter calibration and a higher success rate.</li>
+      </ul></div>
+      <aside class="why-side">
+        <div class="kfig"><span class="num">8 / 8</span><span class="cap">recorded lab calibrations accepted, against 2 / 8 under strict thresholds</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>A tag disturbed during calibration must be detected separately: the camera returns to the starting view, and a tag shift above 2&nbsp;px fails the calibration.</p></div>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -75,8 +120,15 @@
       <div class="opt"><p class="lbl">Option</p><h4>Learned detection and pose estimation</h4><p>Requires collecting and labelling data; may need retraining when blocks or lighting change.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Geometric fitting with known dimensions</h4><p>Build a height map from depth, split it into height layers, and fit a rectangle to each connected region.</p></div>
     </div>
-    <p><b>Rationale.</b> Designs use only two block types, and both sizes are known. A block's position and orientation on the table are arbitrary and are measured at every scan. A cuboid at rest on the table lies on one of its faces, so the upright, side and flat poses correspond to three distinct heights and can be separated by height layer. The rectangle fit gives position and orientation, and the measured size is matched against the two block types to determine the type. The method needs no training data, reaches millimetre accuracy, and every intermediate result can be inspected.</p>
-    <p class="cost"><b>Cost.</b> Results depend on depth quality, and a new block shape requires adding its dimensions.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Known geometry.</b> Designs use two block types of known size. Position and orientation on the table are arbitrary and measured at every scan.</li>
+        <li><b>Pose from height.</b> A cuboid at rest lies on one of its faces, so upright, side and flat poses have three distinct heights and separate cleanly by height layer.</li>
+        <li><b>Type from size.</b> The rectangle fit gives position and orientation; the measured size identifies the block type.</li>
+        <li><b>Transparent.</b> No training data, millimetre accuracy, and every intermediate result can be inspected.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>Results depend on depth quality, and a new block shape requires adding its dimensions.</p></div></aside>
+    </div>
   </div>
 
   <div class="to" id="d3-2">
@@ -85,9 +137,17 @@
       <div class="opt"><p class="lbl">Option</p><h4>Depth only</h4><p>Outlines and heights both come from the depth image.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Depth first, colour edges for boundaries</h4><p>Depth provides heights and approximate outlines; colour-image edges complete and confirm the outlines.</p></div>
     </div>
-    <p><b>Rationale.</b> Depth is least accurate at block edges and on narrow tops. The top of an upright thin block is only 25 × 10&nbsp;mm, and its depth often reads 5–10&nbsp;mm low; missing depth along edges also makes outlines appear wider than they are. The colour image shows clear boundaries in exactly these regions. On 10 hand-labelled lab frames, adding colour raised correctly detected blocks from 61/92 to 78/92, with no wrong types and no false detections. Colour is used only as relative evidence within one image and is never tied to a block type, so recognition does not depend on filament colour.</p>
-    <p>We also considered dedicated rules for special cases, such as looking for a depth valley or a dark seam between two adjacent thin posts. Such rules hold only for a few specific arrangements and can misfire in other scenes, so we did not adopt them and kept the more general and robust criteria.</p>
-    <p class="cost"><b>Cost.</b> An additional colour-processing stage, and depth and colour evidence must be fused, which makes the rules more complex than depth alone.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Where depth fails.</b> The 25&nbsp;×&nbsp;10&nbsp;mm top of an upright thin block often reads 5–10&nbsp;mm low, and missing depth along edges makes outlines look wider than they are.</li>
+        <li><b>Colour fills the gap.</b> The colour image shows clear boundaries in exactly these regions. Colour is used only as relative evidence within one image and is never tied to a block type.</li>
+        <li><b>General over special-case rules.</b> We considered dedicated rules, such as a depth valley or dark seam between two adjacent thin posts. They hold only for a few arrangements and can misfire elsewhere, so we kept the general criteria.</li>
+      </ul></div>
+      <aside class="why-side">
+        <div class="kfig"><span class="num">61 → 78</span><span class="cap">of 92 blocks detected correctly on 10 hand-labelled lab frames, with no wrong types or false detections</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>An additional colour stage, and depth and colour evidence must be fused, which makes the rules more complex.</p></div>
+      </aside>
+    </div>
   </div>
 
   <div class="to" id="d3-3">
@@ -96,8 +156,14 @@
       <div class="opt"><p class="lbl">Option</p><h4>Single overview from above</h4><p>One image covers the whole supply area; the fastest option.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Overview, close views and a pre-grasp close-up</h4><p>One overview from above, two close views, and a close-up centred on the target block before every grasp.</p></div>
     </div>
-    <p><b>Rationale.</b> Depth noise grows with distance, and from above each block covers few pixels, while thin and thick blocks differ by only 10&nbsp;mm in thickness and are easily confused. The close views verify the overview, and a detection is accepted only when both agree. In the close-up the target block sits at the image centre, where calibration error has the least effect, and its position is measured immediately before the grasp.</p>
-    <p class="cost"><b>Cost.</b> Additional capture and motion time, and the corresponding image-processing overhead.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Distance degrades depth.</b> Noise grows with distance and each block covers fewer pixels, while thin and thick blocks differ by only 10&nbsp;mm in thickness.</li>
+        <li><b>Cross-checking.</b> The close views verify the overview; a detection is accepted only when both agree.</li>
+        <li><b>Close-up before the grasp.</b> The target sits at the image centre, where calibration error has the least effect, and is measured immediately before grasping.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>Additional capture and motion time, and the corresponding image-processing overhead.</p></div></aside>
+    </div>
   </div>
 </section>
 
@@ -108,10 +174,18 @@
     <h3><span class="sn">4.1</span>Ensuring placement accuracy</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">Option</p><h4>Place as planned and continue</h4><p>Assume every block ends up at its planned pose.</p></div>
-      <div class="opt pick"><p class="lbl">Our design</p><h4>Verify each placement and correct deviations</h4><p>A block is placed again if it is off by more than 5&nbsp;mm or 7°.</p></div>
+      <div class="opt pick"><p class="lbl">Our design</p><h4>Verify each placement and correct deviations</h4><p>Each block is checked from two viewpoints after release and corrected as described in <a href="#d5-3">5.3</a>.</p></div>
     </div>
-    <p><b>Rationale.</b> A deviation of a few millimetres in one block can make the blocks above it unstable, and errors accumulate layer by layer. Each block is therefore verified from two viewpoints after placement and corrected as described in <a href="#d5-3">5.3</a>. We tested this procedure in simulation by injecting failures such as missed grasps, dropped blocks, knocked-over blocks and a sticking gripper.</p>
-    <p class="cost"><b>Cost.</b> One or two additional captures per block, which lowers overall build speed. The check itself may also be inconclusive; see <a href="#d5-2">5.2</a>.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Errors accumulate.</b> A deviation of a few millimetres in one block can make the blocks above it unstable, and errors grow layer by layer.</li>
+        <li><b>Tested under failure.</b> We exercised the procedure in simulation by injecting missed grasps, dropped and knocked-over blocks, and a sticking gripper.</li>
+      </ul></div>
+      <aside class="why-side">
+        <div class="kfig"><span class="num">5&nbsp;mm · 7°</span><span class="cap">deviation beyond which a block is placed again</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>One or two extra captures per block, which lowers build speed. The check can also be inconclusive; see <a href="#d5-2">5.2</a>.</p></div>
+      </aside>
+    </div>
   </div>
 
   <div class="to" id="d4-2">
@@ -120,8 +194,16 @@
       <div class="opt"><p class="lbl">Option</p><h4>Release at the camera-measured support height</h4><p>Use the visual measurement directly to set the release pose.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Slow descent, release on contact</h4><p>Without force feedback, a camera reading may raise the release pose but never lower it.</p></div>
     </div>
-    <p><b>Rationale.</b> If the camera reads the support too low, the release pose moves down with it; without force feedback the block can be pressed into the block below or driven into the table. The arm descends at 8&nbsp;mm/s, contact is declared when the force reading exceeds 6&nbsp;N, and the release height is set by actual contact.</p>
-    <p class="cost"><b>Cost.</b> A slower descent during placement. Because the release pose can only be raised, a block is occasionally released slightly above its support and drops a short distance.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Camera errors push down.</b> A support read too low lowers the release pose; without force feedback the block can be pressed into the block below or driven into the table.</li>
+        <li><b>Contact decides.</b> The arm descends at 8&nbsp;mm/s and declares contact when the force reading exceeds 6&nbsp;N, so the release height is set by actual contact.</li>
+      </ul></div>
+      <aside class="why-side">
+        <div class="kfig"><span class="num">6&nbsp;N</span><span class="cap">contact threshold during an 8&nbsp;mm/s descent</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>A slower descent. Because the release pose can only be raised, a block occasionally drops a short distance onto its support.</p></div>
+      </aside>
+    </div>
   </div>
 
   <div class="to" id="d4-3">
@@ -130,8 +212,17 @@
       <div class="opt"><p class="lbl">Option</p><h4>All five grasp routes</h4><p>Direct pick, 90° in-hand turn, knock over then pick, regrasp at a staging spot, angled pick.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Direct pick and knock-over only</h4><p>The other three routes are used in simulation only.</p></div>
     </div>
-    <p><b>Rationale.</b> The camera bracket is mounted at the wrist and extends about 15&nbsp;cm from the flange axis. The in-hand turn and the angled pick both require a strongly tilted wrist, in which the bracket readily interferes with wrist 1 and the forearm, producing infeasible poses; even poses that pass the collision check leave the bracket close to the table. In the direct pick and the knock-over route the wrist points straight down, which keeps the bracket clear of both the arm and the table.</p>
-    <p class="cost"><b>Cost.</b> The real robot places stricter requirements on how stock blocks are laid out: blocks must be prepared in the poses the design needs, or flat blocks obtained by knocking them over.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>A long bracket.</b> The camera bracket is mounted at the wrist and extends about 15&nbsp;cm from the flange axis.</li>
+        <li><b>Tilted wrists collide.</b> The in-hand turn and the angled pick need a strongly tilted wrist, where the bracket interferes with wrist 1 and the forearm; poses that remain feasible leave it close to the table.</li>
+        <li><b>Vertical wrists stay clear.</b> In the direct pick and the knock-over route the wrist points straight down, keeping the bracket away from the arm and the table.</li>
+      </ul></div>
+      <aside class="why-side">
+        <div class="kfig"><span class="num">15&nbsp;cm</span><span class="cap">reach of the camera bracket from the flange axis</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>Stock blocks must be prepared in the poses the design needs, or flat blocks obtained by knocking them over.</p></div>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -144,37 +235,59 @@
       <div class="opt"><p class="lbl">Option</p><h4>Confirm and trigger repairs</h4><p>A block judged off by render-and-compare is placed again.</p></div>
       <div class="opt pick"><p class="lbl">Our design</p><h4>Confirmation only</h4><p>A repair requires agreeing conclusions from multiple depth views.</p></div>
     </div>
-    <p><b>Rationale.</b> Render-and-compare renders the block model at candidate poses and compares the result with the camera images, adding evidence when the depth check cannot decide. Its pose estimate can still be off by a few millimetres, and repeated or near-identical frames amount to a single view. A repair moves a block that has already been placed, and a wrong decision can damage the structure. Repairs are therefore triggered only by agreeing depth views, and render-and-compare is used only to confirm that a block is correctly placed.</p>
-    <p class="cost"><b>Cost.</b> Some real deviations found by render-and-compare are not corrected automatically; they are handled only once the depth check also detects them.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>Supplementary evidence.</b> The block model is rendered at candidate poses and compared with the camera images when the depth check cannot decide.</li>
+        <li><b>Limited accuracy.</b> The pose estimate can be off by a few millimetres, and near-identical frames amount to a single view.</li>
+        <li><b>Repairs carry risk.</b> Moving a placed block after a wrong decision can damage the structure, so repairs are triggered only by agreeing depth views.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>Some real deviations found by render-and-compare are corrected only once the depth check also detects them.</p></div></aside>
+    </div>
   </div>
 
   <div class="to" id="d5-2">
     <h3><span class="sn">5.2</span>Handling inconclusive checks</h3>
     <div class="opts three">
-      <div class="opt"><p class="lbl">Option</p><h4>Stop the build</h4><p>The completed part is lost and the build restarts from scratch.</p></div>
-      <div class="opt"><p class="lbl">Option</p><h4>Always continue</h4><p>Assume the block is where it was released and place the next one.</p></div>
-      <div class="opt pick"><p class="lbl">Our design</p><h4>Graded response to evidence</h4><p>Continue without contrary evidence, ask the operator when in doubt, repair automatically when the evidence is clear.</p></div>
+      <div class="opt"><p class="lbl">Option</p><h4>Stop the build</h4><p>The completed part is lost and the build restarts.</p></div>
+      <div class="opt"><p class="lbl">Option</p><h4>Always continue</h4><p>Assume the block is where it was released.</p></div>
+      <div class="opt pick"><p class="lbl">Our design</p><h4>Graded response</h4><p>Continue, ask the operator, or repair, depending on the evidence.</p></div>
     </div>
-    <p><b>Rationale.</b> On higher layers the depth check is often inconclusive. A post top is only 25 × 10&nbsp;mm, too small for a plane fit to give a reliable tilt, and posts confirmed upright in the lab read tilts of 8–15°. Stopping would force the whole structure to be rebuilt, while always continuing risks stacking on a block that is actually misplaced. We therefore distinguish three cases by the strength of the evidence:</p>
-    <ul class="tiers">
-      <li><b>No contrary evidence.</b> Only missing depth, disagreement between views, or a top that reads low, mostly caused by depth noise. The block is assumed to be where it was released, and the build continues.</li>
-      <li><b>Doubtful.</b> A top 2&nbsp;mm high or clearly tilted, an apparently empty target, or two views locating the block at the same wrong position, without enough evidence for a safe automatic repair. The arm pauses and the operator decides.</li>
-      <li><b>Clear evidence.</b> Two views agree that the block is shifted, fallen or missing. The system repairs it automatically; see <a href="#d5-3">5.3</a>.</li>
-    </ul>
-    <p>The operator can inspect the block directly from any angle, and narrow tops or occlusions that are difficult for the camera are easy for a person to judge. If the block is indeed out of place, the operator can straighten it by hand and then choose “It stands correctly – continue”, keeping all completed work; “Stop the build” ends the run safely. The arm stays still while waiting, and every answer is logged so that it can later be compared with the camera data. Without an operator, the block is kept in the planning scene as an obstacle: blocks that depend on it are deferred, and independent parts of the structure are still built.</p>
-    <p class="cost"><b>Cost.</b> An operator must be present for doubtful cases. Continuing without contrary evidence can miss small real deviations, which the final check of the whole structure is meant to catch (see <a href="#d5-3">5.3</a>).</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p>
+        <p class="pts-lead">On higher layers the depth check is often inconclusive: a post top is too small for a reliable plane fit. Stopping loses the structure, and always continuing risks stacking on a misplaced block. We distinguish three cases:</p>
+        <ul class="tiers">
+          <li><b>No contrary evidence.</b> Missing depth, disagreeing views or a top that reads low, mostly depth noise. The build continues.</li>
+          <li><b>Doubtful.</b> A top 2&nbsp;mm high or tilted, an apparently empty target, or two views placing the block at the same wrong position. The arm pauses and the operator decides.</li>
+          <li><b>Clear evidence.</b> Two views agree that the block is shifted, fallen or missing. It is repaired automatically; see <a href="#d5-3">5.3</a>.</li>
+        </ul>
+        <ul class="pts">
+          <li><b>A person sees more.</b> The operator can look from any angle; narrow tops and occlusions are easy to judge by eye.</li>
+          <li><b>Work is kept.</b> A misplaced block can be straightened by hand before choosing “continue”; “stop” ends the run safely. Every answer is logged.</li>
+          <li><b>Without an operator</b>, the block stays in the planning scene as an obstacle: dependent blocks are deferred and independent parts are still built.</li>
+        </ul>
+      </div>
+      <aside class="why-side">
+        <div class="kfig"><span class="num">8–15°</span><span class="cap">tilt read on posts confirmed upright in the lab</span></div>
+        <div class="cst"><p class="why-h">Cost</p><p>An operator must be present for doubtful cases. Continuing without contrary evidence can miss small deviations, which the final check of the structure is meant to catch.</p></div>
+      </aside>
+    </div>
   </div>
 
   <div class="to" id="d5-3">
     <h3><span class="sn">5.3</span>Repairing shifted and fallen blocks</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">Option</p><h4>Rescan the whole build area at every step</h4><p>Remove or rebuild according to the scan whenever any block is wrong.</p></div>
-      <div class="opt pick"><p class="lbl">Our design</p><h4>Two-level verification</h4><p>Repair each block right after it is placed; recheck the whole structure at the end for blocks disturbed later.</p></div>
+      <div class="opt pick"><p class="lbl">Our design</p><h4>Two-level verification</h4><p>Repair each block right after it is placed; recheck the whole structure at the end.</p></div>
     </div>
-    <p><b>After each placement.</b> A shifted block is picked up and placed again where it lies. A fallen block is returned to its target if it can be grasped; otherwise a spare is taken from the supply area. A missing block is searched for along the path between the supply and build areas. Each step is retried at most twice. A block that already carries other blocks is not moved even if slightly off, to avoid knocking down the blocks above it.</p>
-    <p><b>After the build.</b> Unexpected events can occur during a build, for example a transfer brushing against a block placed earlier. The whole structure is therefore captured once more at the end and compared with the design block by block. If exactly one block has been displaced and carries nothing above it, it is placed again once; more complex cases are recorded in the build report.</p>
-    <p>We also implemented a version that rescans the whole build area at every step, which can handle several simultaneous errors. In lab tests, however, recognition over the whole build area was not stable enough, and misdetections would cause the arm to move blocks that were correctly placed. Most errors involve only the block just placed, and the two-level verification covers them.</p>
-    <p class="cost"><b>Cost.</b> Large-scale disturbances, such as several blocks knocked over at once, still require manual intervention.</p>
+    <div class="why">
+      <div class="why-main"><p class="why-h">Rationale</p><ul class="pts">
+        <li><b>After each placement.</b> A shifted block is placed again where it lies; a fallen one is returned to its target or replaced by a spare; a missing one is searched for between the supply and build areas. Each step is retried at most twice.</li>
+        <li><b>Loaded blocks stay.</b> A block that already carries others is not moved even if slightly off, to avoid knocking down the blocks above.</li>
+        <li><b>After the build.</b> The whole structure is captured again and compared block by block, catching blocks disturbed later, for example by a passing transfer. A single displaced, unloaded block is placed again once; anything more is recorded in the build report.</li>
+        <li><b>Full rescans were not reliable.</b> We implemented a per-step rescan of the whole build area, but recognition over the full area was not stable enough in the lab, and misdetections would move correct blocks.</li>
+      </ul></div>
+      <aside class="why-side"><div class="cst"><p class="why-h">Cost</p><p>Large-scale disturbances, such as several blocks knocked over at once, still require manual intervention.</p></div></aside>
+    </div>
   </div>
 </section>
 </article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../design/hardware.html"><span>Previous</span><b>Hardware</b></a><a class="next" href="../implementation/calibration.html"><span>Next</span><b>Calibration</b></a></nav>
