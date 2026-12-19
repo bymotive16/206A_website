@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=5a6d2dff">
+<link rel="stylesheet" href="../assets/css/site.css?v=f1d80aee">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,16 +15,69 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/user-guide.html" aria-current="page">Guide & Demos</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/demos.html" aria-current="page">Demos</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../guide/user-guide.html">User Guide</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Guide & Demos"><span class="tabs-sec">Guide & Demos</span><a href="../guide/user-guide.html">User Guide</a><a href="../guide/demos.html" aria-current="page">Demonstrations</a></nav><header class="sec-head"><h1>Demonstrations</h1></header><div class="doc"><div></div><article class="prose"><div class="todo"><p class="todo-h">This page is being written. Planned content:</p><ul><li>Real-robot builds with video</li><li>Simulated builds of harder structures</li></ul></div>
-</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../guide/user-guide.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<div class="tabs-gap"></div><header class="sec-head"><h1>Demonstrations</h1><p class="lede">Videos of the UR7e building structures designed in the web editor. Each real-robot clip is a single recorded run: the software kept changing until its final version, so these demonstrations show what the system does, not how often it succeeds. Systematic numbers come from simulation and are reported on the Results page.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Real robot</dt><dd><span>UR7e</span><span>Hand-E</span><span>Wrist RealSense</span></dd></div><div class="tg tg1"><dt>Simulation</dt><dd><span>MuJoCo twin</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#overview">From design to structure</a></li><li><a href="#temple">Temple</a></li><li><a href="#presets">Smaller structures</a></li><li><a href="#turn">Standing a flat block upright</a></li><li><a href="#twin">Rehearsal in the twin</a></li></ol></aside><article class="prose"><section id="overview">
+  <h2><span class="n">1</span>From design to structure</h2>
+  <p>The whole workflow in one film: a structure is designed in the browser, rehearsed in the digital twin on the blocks scanned from the real table, and then built by the real robot.</p>
+  <figure class="photo-slot video-slot">
+    <div class="slot">Video to be added: the edited overview film. Designing a structure in the web editor, the rehearsal in the twin, and the real UR7e building it, about 2 to 3 minutes.</div>
+    <figcaption><b>Video 1-1.</b> From the browser editor to the finished structure.</figcaption>
+  </figure>
+</section>
+
+<section id="temple">
+  <h2><span class="n">2</span>Temple</h2>
+  <p>The largest preset: ten blocks in two storeys, with upright posts carrying lying beams. It needs every check described in <a href="../implementation/execution.html">Execution &amp; Recovery</a>, since the upper posts stand on a narrow beam and are hard to see in depth.</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Structure</th><th>Blocks</th><th>Run</th></tr></thead>
+      <tbody><tr><td>Temple</td><td>10, upright posts and lying beams on two storeys</td><td>Real robot, one recorded run, completed</td></tr></tbody>
+    </table>
+  </div>
+  <figure class="photo-slot video-slot">
+    <div class="slot">Video to be added: the real robot building Temple from start to finish, sped up, with the finished structure shown at the end.</div>
+    <figcaption><b>Video 2-1.</b> Temple built by the real robot.</figcaption>
+  </figure>
+</section>
+
+<section id="presets">
+  <h2><span class="n">3</span>Smaller structures</h2>
+  <p>With the final software version, smaller presets such as the bridge and the gate were built on the real robot. These clips show the individual moves most clearly: the close-up before each pick, the slow final approach and the check after each release.</p>
+  <figure class="photo-slot video-slot">
+    <div class="slot">Video to be added: a small preset built by the real robot with the final software, for example the Bridge (3 blocks) or the Gate with crest (4 blocks). Name and block count to be confirmed.</div>
+    <figcaption><b>Video 3-1.</b> A small structure built with the final software version.</figcaption>
+  </figure>
+  <figure class="photo-slot video-slot">
+    <div class="slot slot-short">Optional video: a second small structure, or the same one from another angle.</div>
+    <figcaption><b>Video 3-2.</b> A second small structure.</figcaption>
+  </figure>
+</section>
+
+<section id="turn">
+  <h2><span class="n">4</span>Standing a flat block upright</h2>
+  <p>The in-hand turn picks a lying block with a tilted wrist and turns it upright on the way to its target. It is implemented and works on the real robot, but was not part of the presentation demo, because the tilted wrist brings the camera bracket close to wrist 1 (<a href="../design/decisions.html#d4-3">Design Decisions 4.3</a>).</p>
+  <figure class="photo-slot video-slot">
+    <div class="slot">Video to be added: a flat block picked with a tilted wrist and set down upright.</div>
+    <figcaption><b>Video 4-1.</b> A lying block turned upright in the hand.</figcaption>
+  </figure>
+</section>
+
+<section id="twin">
+  <h2><span class="n">5</span>Rehearsal in the twin</h2>
+  <p>Before each real build, the same design is built in the digital twin from the blocks scanned on the real table (<a href="../implementation/simulation.html#rehearsal">Simulation 4</a>). The rehearsal runs in the web interface and records a video.</p>
+  <figure class="photo-slot video-slot">
+    <div class="slot">Video to be added: a screen recording of a rehearsal in the web interface, with the twin building the design and the per-block placement errors shown beside it.</div>
+    <figcaption><b>Video 5-1.</b> A rehearsal in the digital twin.</figcaption>
+  </figure>
+</section>
+</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../index.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
 <g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
 <path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
-<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>User Guide</b><small>Setting up the cell and running a build</small></span></a><a class="pcard next" href="../design/architecture.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Introduction</b><small>Introduction · Project overview and the built structures</small></span></a><a class="pcard next" href="../design/architecture.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
 <g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>

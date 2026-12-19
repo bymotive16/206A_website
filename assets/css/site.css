@@ -892,3 +892,9 @@ table.poses th { background: #e8ecf1; color: #1b1f25; font-family: var(--sans); 
 table.poses td { padding: 0.85rem 1.2rem; }
 .owned th { color: #1b1f25; font-size: 1.02rem; font-weight: 700; border-bottom: 2px solid #c9d0d9; }
 .prose p.ref { font-size: 1.02rem; line-height: 1.6; color: #2f343c; }
+/* video placeholders: a play mark above the description */
+.prose figure.video-slot .slot { aspect-ratio: 16 / 9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem 3rem; text-align: center; line-height: 1.55; color: #4a505a; font-size: 1.02rem; }
+.prose figure.video-slot .slot-short { aspect-ratio: 16 / 6; }
+.prose figure.video-slot .slot::before { content: ""; width: 3.4rem; height: 3.4rem; border-radius: 50%; flex: none;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7v10l8-5z' fill='%232e8a60'/%3E%3C/svg%3E") center / 1.6rem no-repeat;
+  box-shadow: 0 4px 14px rgba(27, 31, 37, 0.10); }

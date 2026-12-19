@@ -21,9 +21,7 @@ const SRC = path.join(ROOT, "src");
 const SITE = "Domino Builder";
 const SECTIONS = [
   { id: "intro", name: "Introduction", pages: [{ id: "index", name: "Introduction", href: "index.html" }] },
-  { id: "guide", name: "Guide & Demos", pages: [
-    { id: "user-guide", name: "User Guide", href: "guide/user-guide.html" },
-    { id: "demos", name: "Demonstrations", href: "guide/demos.html" } ] },
+  { id: "demos", name: "Demos", pages: [{ id: "demos", name: "Demonstrations", href: "guide/demos.html" }] },
   { id: "design", name: "Design", pages: [
     { id: "architecture", name: "System Architecture", href: "design/architecture.html" },
     { id: "hardware", name: "Hardware", href: "design/hardware.html" },
@@ -38,6 +36,7 @@ const SECTIONS = [
     { id: "results", name: "Results", href: "results/results.html" },
     { id: "challenges", name: "Challenges", href: "results/challenges.html" },
     { id: "future-work", name: "Future Work", href: "results/future-work.html" } ] },
+  { id: "guide", name: "User Guide", pages: [{ id: "user-guide", name: "User Guide", href: "guide/user-guide.html" }] },
   { id: "team", name: "Team", pages: [{ id: "team", name: "Team", href: "team.html" }] },
 ];
 // cache busting: browsers keep site.css for a while; a content hash in the URL forces a fresh copy
@@ -45,7 +44,7 @@ const crypto = require("crypto");
 const ver = f => crypto.createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const ORDER = SECTIONS.flatMap(s => s.pages.map(p => ({ ...p, section: s })));
 // Chinese draft: same pages under zh/, labels below
-const ZH = { "Introduction": "项目介绍", "Guide & Demos": "使用与演示", "User Guide": "使用指南", "Demonstrations": "演示",
+const ZH = { "Introduction": "项目介绍", "Demos": "演示", "User Guide": "使用指南", "Demonstrations": "演示",
   "Design": "系统设计", "System Architecture": "系统架构", "Hardware": "硬件", "Design Decisions": "设计取舍",
   "Implementation": "实现", "Calibration": "标定", "Perception": "感知", "Planning": "规划", "Simulation": "仿真",
   "Execution & Recovery": "执行与恢复", "Results & Discussion": "结果与讨论", "Results": "结果", "Challenges": "困难与解决",

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=5a6d2dff">
+<link rel="stylesheet" href="../../assets/css/site.css?v=f1d80aee">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/user-guide.html">使用与演示</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
 <nav class="tabs" aria-label="实现"><span class="tabs-sec">实现</span><a href="../../zh/implementation/calibration.html">标定</a><a href="../../zh/implementation/perception.html">感知</a><a href="../../zh/implementation/planning.html" aria-current="page">规划</a><a href="../../zh/implementation/simulation.html">仿真</a><a href="../../zh/implementation/execution.html">执行与恢复</a></nav><header class="sec-head"><h1>规划</h1><p class="lede">规划模块回答两类问题。机械臂动作之前：这个设计能否搭成，按什么顺序搭？每一次运动：哪组关节角能到达目标，怎样得到一条无碰撞、带时间参数的轨迹？所有判断都基于同一个 MuJoCo 场景模型。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>装配</dt><dd><span>设计规则</span><span>搭建顺序搜索</span><span>物理验证</span></dd></div><div class="tg tg1"><dt>运动</dt><dd><span>解析逆运动学</span><span>碰撞检测</span><span>RRT-Connect</span></dd></div><div class="tg tg2"><dt>模型</dt><dd><span>MuJoCo</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">

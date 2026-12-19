@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=5a6d2dff">
+<link rel="stylesheet" href="../../assets/css/site.css?v=f1d80aee">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/user-guide.html">使用与演示</a><a href="../../zh/design/architecture.html" aria-current="page">系统设计</a><a href="../../zh/implementation/calibration.html">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/design/architecture.html" aria-current="page">系统设计</a><a href="../../zh/implementation/calibration.html">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
 <nav class="tabs" aria-label="系统设计"><span class="tabs-sec">系统设计</span><a href="../../zh/design/architecture.html">系统架构</a><a href="../../zh/design/hardware.html">硬件</a><a href="../../zh/design/decisions.html" aria-current="page">设计取舍</a></nav><header class="sec-head"><h1>设计取舍</h1><p class="lede">系统中的主要设计决策。每一项依次给出待解决的问题、候选方案、所采用的设计，以及相应的依据与代价。</p></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
@@ -215,7 +215,7 @@
     <h3><span class="sn">4.3</span>真机抓取方式的选择</h3>
     <div class="opts">
       <div class="opt"><p class="lbl">方案</p><h4>启用全部五种抓取方式</h4><p>直接抓取、手中旋转 90°、推倒后抓取、中转区重抓、斜抓。</p></div>
-      <div class="opt pick"><p class="lbl">我们的设计</p><h4>真机仅用直接抓取与推倒后抓取</h4><p>五种路线均已实现。手中翻转也可以在真机上启用，但我们的演示没有使用；重新抓取与倾斜抓取只在仿真中运行。</p></div>
+      <div class="opt pick"><p class="lbl">我们的设计</p><h4>真机默认使用直接抓取与推倒后抓取</h4><p>五种路线均已实现。手中翻转（也能把平躺的积木立起来）可以在真机上启用，但未在课堂展示的演示中使用；重新抓取与倾斜抓取只在仿真中运行。</p></div>
     </div>
     <div class="why">
       <div class="why-main"><p class="why-h">依据</p><ul class="pts">
