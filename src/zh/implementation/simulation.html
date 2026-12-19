@@ -1,7 +1,7 @@
 <!--{"title": "仿真", "section": "implementation", "page": "simulation",
 "lede": "工作单元的 MuJoCo 模型与真机运行同一套程序：相同的感知、规划与执行代码，通过相同的机器人接口。每次真机搭建前，都先在这一数字孪生中、用从真实桌面扫描到的积木预演；批量测试则在多个设计上检验系统在标定误差与传感器噪声下的表现。",
 "tags": [["模型", ["MuJoCo", "UR7e", "Hand-E"]], ["传感器", ["渲染 RGB-D", "接触力"]], ["用途", ["预演", "批量测试"]]],
-"toc": [["worlds", "同一模型的三个场景"], ["physics", "孪生中的物理"], ["camera", "仿真深度相机"], ["mismatch", "不知道真值的孪生"], ["rehearsal", "真机搭建前的预演"], ["batch", "批量测试"]]}-->
+"toc": [["worlds", "同一模型的三个场景"], ["physics", "孪生中的物理"], ["camera", "仿真深度相机"], ["mismatch", "无需真机的测试"], ["rehearsal", "真机搭建前的预演"], ["batch", "批量测试"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
   <h2>流程总览</h2>
@@ -13,7 +13,7 @@
   </ol>
   <p class="pipe-group">使用孪生</p>
   <ol class="pipe noimg">
-    <li><a href="#mismatch"><span class="pn">4</span><b>隐藏真值</b><small>仿真中同样需要标定</small></a></li>
+    <li><a href="#mismatch"><span class="pn">4</span><b>假实验室工位</b><small>测试真机流程</small></a></li>
     <li><a href="#rehearsal"><span class="pn">5</span><b>预演</b><small>真机搭建的前提</small></a></li>
     <li><a href="#batch"><span class="pn">6</span><b>批量测试</b><small>多个设计，含扰动</small></a></li>
   </ol>
@@ -63,7 +63,7 @@
     <li><b>边缘外扩。</b>在双目匹配窗口内较近的表面占优，因此前景边缘向外扩展最多 2 个像素，轮廓参差。</li>
     <li><b>遮挡阴影。</b>第二个成像器位于侧方 5&nbsp;cm 处。若更靠近相机、且位于该侧的物体在第二幅图像中遮住同一位置，该像素便失去深度（式 3-1），形成真实积木旁可见的缺失深度带。</li>
     <li><b>边缘、空洞与噪声。</b>深度阶跃超过 6&nbsp;mm 处的相邻像素以 0.6 的概率丢失，所有像素中 0.4% 随机丢失，其余深度加入随距离平方增长的高斯噪声，并取整到 1&nbsp;mm（式 3-2）。</li>
-    <li><b>漂移的相机。</b>深度还可以按 \(a_1 z + a_2 z^2\) 缩放，即标定所修正的同一误差模型（<a href="calibration.html#depth">标定第 2 节</a>）。</li>
+    <li><b>漂移的相机。</b>测试时，深度还可以按 \(a_1 z + a_2 z^2\) 缩放，即标定所修正的同一误差模型（<a href="calibration.html#depth">标定第 2 节</a>）。</li>
   </ul>
   <div class="eq">
     <p class="eq-h"><span>式 3-1</span>第二成像器造成的遮挡</p>
@@ -78,13 +78,24 @@
 </section>
 
 <section id="mismatch">
-  <h2><span class="n">4</span>不知道真值的孪生</h2>
-  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>配置中的相机安装位姿、夹爪长度与桌面高度</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>真值与配置不同的仿真单元，机器人必须像在实验室一样标定和感知</p></div></div>
+  <h2><span class="n">4</span>无需真机即可测试真机流程</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>经过设置的孪生：其真实的相机安装位姿、夹爪长度与桌面，与程序假定的不同</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>一个替代实验室工位的环境，可以运行每一步标定和完整搭建，并与已知真值对比</p></div></div>
   <ul class="pts">
-    <li><b>扰动的相机安装。</b>物理场景中的相机与配置的安装位姿最多相差 2.5° 和 6&nbsp;mm，因此仿真中同样需要<a href="calibration.html#handeye">标定第 1 节</a>的手眼标定。</li>
-    <li><b>倾斜的桌面。</b>桌面可相对机器人基座倾斜，重力垂直于桌面，与实验室中机器人和桌子分开放置的情况一致。</li>
-    <li><b>与实验室相同的接口。</b>仿真机器人实现了与 ROS 2 桥接相同的机器人接口。另有一个测试程序，通过实验室工位自己的 ROS 2 话题、动作与服务（关节状态、轨迹控制器、夹爪开合与相机图像流）对外提供孪生，并让夹爪更长、桌面不在 \(z = 0\)。因此从桥接、标定、扫描到执行的整条真机路径，都可以在上机之前测试。</li>
+    <li><b>为何需要。</b>正常预演（第 5 节）中，孪生直接按已保存的标定结果构建，程序的认知与仿真真值一致，因此在仿真中不会重新标定。这样的预演无法检验标定本身，也无法检验与实验室工位之间的 ROS&nbsp;2 连接。</li>
+    <li><b>假的实验室工位。</b>仓库中的测试程序 <code>scripts/fake_lab.py</code>，通过与实验室 UR7e 工位相同的 ROS&nbsp;2 话题、动作与服务对外提供孪生：关节状态、轨迹控制器、夹爪开合与相机图像流。网页界面连接它的方式与连接真机完全相同。</li>
+    <li><b>隐藏的真值。</b>在这个假工位中，相机与配置的安装位姿最多相差 3° 和 8&nbsp;mm，夹爪可以设得更长，桌面高度、桌面倾斜、深度尺度误差和角标记的偏移也都可以设置。因此操作员必须像在实验室一样完成手眼标定、触碰标定、工作区域与标记注册；该工位还会把积木的真实位姿和指尖间距写入文件，用于对比。</li>
+    <li><b>各种仿真分别用在哪里。</b>下表汇总了仿真真值何时与程序认知不同，以及是否需要标定。</li>
   </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>使用场合</th><th>真值与认知</th><th>仿真中是否标定</th></tr></thead>
+      <tbody>
+        <tr><td>真机搭建前的预演（第 5 节）</td><td>相同：孪生使用已保存的标定与扫描到的桌面</td><td>不重新标定</td></tr>
+        <tr><td>假实验室工位（本节）</td><td>不同：安装位姿、夹爪、桌面，以及可选的深度尺度与标记</td><td>完整标定，与实验室相同</td></tr>
+        <tr><td>扰动模式下的批量测试（第 6 节）</td><td>略有不同：标定后残留的误差</td><td>不标定；检验系统对标定残差的鲁棒性</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section id="rehearsal">

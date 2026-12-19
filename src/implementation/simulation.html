@@ -1,7 +1,7 @@
 <!--{"title": "Simulation", "section": "implementation", "page": "simulation",
 "lede": "A MuJoCo model of the work cell runs the same program as the real robot: the same perception, planning and execution code, behind the same robot interface. Before every real build the design is rehearsed in this twin on the blocks scanned from the real table, and batch runs over many designs test the system under calibration errors and sensor noise.",
 "tags": [["Model", ["MuJoCo", "UR7e", "Hand-E"]], ["Sensors", ["Rendered RGB-D", "Contact force"]], ["Use", ["Rehearsal", "Batch tests"]]],
-"toc": [["worlds", "One model, three worlds"], ["physics", "Physics of the twin"], ["camera", "Simulated depth camera"], ["mismatch", "A twin that does not know the truth"], ["rehearsal", "Rehearsal before every real build"], ["batch", "Batch tests"]]}-->
+"toc": [["worlds", "One model, three worlds"], ["physics", "Physics of the twin"], ["camera", "Simulated depth camera"], ["mismatch", "Testing without the robot"], ["rehearsal", "Rehearsal before every real build"], ["batch", "Batch tests"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
   <h2>Pipeline</h2>
@@ -13,7 +13,7 @@
   </ol>
   <p class="pipe-group">Using the twin</p>
   <ol class="pipe noimg">
-    <li><a href="#mismatch"><span class="pn">4</span><b>Hidden truth</b><small>Calibration is needed here too</small></a></li>
+    <li><a href="#mismatch"><span class="pn">4</span><b>Fake lab station</b><small>Test the real-robot path</small></a></li>
     <li><a href="#rehearsal"><span class="pn">5</span><b>Rehearsal</b><small>Required before a real build</small></a></li>
     <li><a href="#batch"><span class="pn">6</span><b>Batch tests</b><small>Many designs, with stress</small></a></li>
   </ol>
@@ -63,7 +63,7 @@
     <li><b>Fattened edges.</b> Inside the stereo matching window the nearer surface wins, so foreground edges spread outwards by up to 2&nbsp;pixels with a ragged outline.</li>
     <li><b>Occlusion shadow.</b> The second imager sits 5&nbsp;cm to the side. A pixel loses its depth when something nearer, further to that side, covers the same spot in the second image (Eq. 3-1), which leaves the band of missing depth seen beside real blocks.</li>
     <li><b>Edges, holes and noise.</b> Pixels next to a depth step of more than 6&nbsp;mm drop out with probability 0.6, 0.4% of all pixels drop out at random, and the remaining depth receives Gaussian noise that grows with the square of the distance and is rounded to 1&nbsp;mm (Eq. 3-2).</li>
-    <li><b>A drifted camera.</b> Depth can also be scaled as \(a_1 z + a_2 z^2\), the same error model that calibration corrects (<a href="calibration.html#depth">Calibration 2</a>).</li>
+    <li><b>A drifted camera.</b> For tests, depth can also be scaled as \(a_1 z + a_2 z^2\), the same error model that calibration corrects (<a href="calibration.html#depth">Calibration 2</a>).</li>
   </ul>
   <div class="eq">
     <p class="eq-h"><span>Eq. 3-1</span>Occlusion by the second imager</p>
@@ -78,13 +78,24 @@
 </section>
 
 <section id="mismatch">
-  <h2><span class="n">4</span>A twin that does not know the truth</h2>
-  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The configured camera mount, gripper length and table height</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A simulated cell whose true values differ, so the robot must calibrate and perceive as in the lab</p></div></div>
+  <h2><span class="n">4</span>Testing the real-robot path without the robot</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The twin, configured so that its true camera mount, gripper length and table differ from what the program assumes</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A stand-in for the lab station on which every calibration step and the whole build can be run and compared with a known truth</p></div></div>
   <ul class="pts">
-    <li><b>Perturbed camera mount.</b> The camera in the physics world is mounted up to 2.5° and 6&nbsp;mm away from the configured mount, so the hand-eye calibration of <a href="calibration.html#handeye">Calibration 1</a> is needed in simulation as well.</li>
-    <li><b>Tilted table.</b> The table can be tilted with respect to the robot base, with gravity perpendicular to the table, as on a lab bench where robot and desk stand separately.</li>
-    <li><b>The same interface as the lab.</b> The simulated robot implements the same robot interface as the ROS 2 bridge. A separate test program also exposes the twin through the lab station's own ROS 2 topics, action and service (joint states, the trajectory controller, the gripper toggle and the camera streams), with a longer gripper and a table away from \(z = 0\). The entire real-robot path, from the bridge through calibration, scanning and execution, could therefore be tested before lab time.</li>
+    <li><b>Why it is needed.</b> In the normal rehearsal (section 5) the twin is built from the saved calibration, so the program's belief and the simulated truth agree and calibration is never repeated in simulation. That rehearsal therefore cannot test calibration itself, nor the ROS&nbsp;2 connection to the lab station.</li>
+    <li><b>A fake lab station.</b> A test program in the repository, <code>scripts/fake_lab.py</code>, exposes the twin through the same ROS&nbsp;2 topics, action and service as the lab's UR7e station: joint states, the trajectory controller, the gripper toggle and the camera streams. The web interface connects to it exactly as it connects to the real robot.</li>
+    <li><b>A hidden truth.</b> In this fake station the camera is mounted up to 3° and 8&nbsp;mm away from the configured mount, the gripper can be made longer, and the table height, a table tilt, a depth-scale error and an offset of the corner marker can be set. The operator therefore has to run hand-eye calibration, touch-off, work areas and marker registration as in the lab, and the station writes the true block poses and gripper gap to a file for comparison.</li>
+    <li><b>Where each kind of simulation is used.</b> The table below summarises when the simulated truth differs from the program's belief and whether calibration is run.</li>
   </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Where</th><th>Truth versus belief</th><th>Calibration in simulation</th></tr></thead>
+      <tbody>
+        <tr><td>Rehearsal before a real build (section 5)</td><td>The same: the twin uses the saved calibration and the scanned table</td><td>Not repeated</td></tr>
+        <tr><td>Fake lab station (this section)</td><td>Different: mount, gripper, table, optionally depth scale and marker</td><td>Run in full, as in the lab</td></tr>
+        <tr><td>Batch tests in stress mode (section 6)</td><td>Slightly different: the residual errors left after a calibration</td><td>Not run; tests robustness to what calibration leaves behind</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section id="rehearsal">
