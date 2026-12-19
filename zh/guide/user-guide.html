@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=70b7aa23">
+<link rel="stylesheet" href="../../assets/css/site.css?v=72f52dc1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,118 @@
 <nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/guide/user-guide.html" aria-current="page">使用指南</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
-<div class="tabs-gap"></div><header class="sec-head"><h1>使用指南</h1></header><div class="doc"><div></div><article class="prose"><div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>在网页编辑器中设计结构</li><li>可行性检查与仿真</li><li>标定后在真机上运行</li></ul></div>
+<div class="tabs-gap"></div><header class="sec-head"><h1>使用指南</h1><p class="lede">从浏览器中的设计到桌面上的结构。第一部分在任何电脑上都能运行，第二、三部分需要 UR7e。本页所有短片都是真实网页界面的录屏，由数字孪生代替机器人。</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#design">设计与预演</a></li><li><a href="#setup">连接与标定</a></li><li><a href="#build">搭建</a></li></ol></aside><article class="prose"><section id="design">
+  <h2><span class="n">1</span>设计与预演</h2>
+
+  <h3 id="start"><span class="sn">1.1</span>启动界面</h3>
+  <p>一条命令完成全部准备，并在浏览器中打开界面。第一次运行时会创建 Python 环境并安装依赖，约需一分钟。</p>
+  <pre>./run.sh</pre>
+  <p>设计与仿真在任何电脑上都能使用。<b>Real robot</b> 标签页还需要在同一终端中加载 ROS 2 环境。</p>
+
+  <h3 id="design-structure"><span class="sn">1.2</span>设计结构</h3>
+  <p>在 <b>Design</b> 标签页中，先为下一块积木选择姿态，再点击平台或已有积木的顶面放置它。右侧的检查在每次修改后更新：确认结构在搭建的每个阶段都能站稳，列出搭建顺序和需要放到桌上的积木。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/design.mp4" poster="../../assets/guide/design.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 1-1</b>两块竖立的厚积木加一块平躺的薄积木，检查通过后切换到三维视角。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>竖立、侧立、平躺</dt><dd>积木的三种姿态，分别对应按键 <kbd>U</kbd>、<kbd>S</kbd>、<kbd>F</kbd>。<kbd>R</kbd> 把下一块积木旋转 90°，<kbd>Del</kbd> 删除选中的积木。积木会吸附到 5 mm 网格以及相邻积木的边缘和中心；拖动可以移动已放置的积木。</dd>
+    <dt>桌上的积木类型</dt><dd>可用的积木类型：薄（10 mm）、厚（20 mm）或两者混合。选择混合时，另一个菜单用来设定下一块积木的材料。</dd>
+    <dt>预设与生成</dt><dd>一键加载现成的结构，或生成指定大小、可搭建的随机结构。设计可以保存和加载为 JSON 文件。</dd>
+  </dl>
+
+  <h3 id="simulate"><span class="sn">1.3</span>仿真预演</h3>
+  <p><b>Simulate this structure</b> 打开 <b>Simulate</b> 标签页。驱动真机的同一套感知、规划和执行代码在 MuJoCo 孪生中搭建该设计：扫描生成的积木，抓取、放置，并检查每次放置。结果列出每块积木的用时和放置误差。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/simulate.mp4" poster="../../assets/guide/simulate.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 1-2</b>孪生搭建该设计。小窗分别显示腕部相机和搭建区。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>生成积木数、布局种子</dt><dd>仿真桌面上积木的数量和位置。</dd>
+    <dt>初始姿态</dt><dd>生成的积木开始时的摆放方式：混合、全部竖立、全部侧立、全部平躺，或按设计的姿态成排摆放并各多备一块。</dd>
+    <dt>抓取方式</dt><dd>允许的抓取方式，从仅直接抓取，到推倒后抓取、手中翻转、在桌上重新抓取和倾斜抓取。</dd>
+    <dt>检查并纠正每次放置</dt><dd>每次松开后查看积木，放错时修复。关闭后机械臂放置所有积木而不查看。</dd>
+  </dl>
+</section>
+
+<section id="setup">
+  <h2><span class="n">2</span>连接与标定</h2>
+  <p>以下四步每次开机做一次，顺序与 <b>Real robot</b> 标签页中的编号一致。步骤旁的绿点表示该步已完成。</p>
+
+  <h3 id="connect"><span class="sn">2.1</span>连接、观察位姿与夹爪</h3>
+  <p>按面板中给出的命令，在两个终端中分别启动机器人驱动和相机，然后点击 <b>Connect</b>。关节状态、轨迹控制器、机器人程序、彩色图像、对齐的深度图像和夹爪服务都可用时，六项检查变绿，实时相机画面出现。</p>
+  <figure class="clip">
+    <img src="../../assets/guide/connect.jpg" alt="连接后的 Real robot 标签页：六项绿色检查与腕部相机实时画面">
+    <figcaption><b>图 2-1</b>已连接：左侧为腕部相机画面，右侧为前三步。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>观察位姿</dt><dd>把机械臂移到夹爪竖直向下、位于桌面中央上方 35 到 45 cm 的位姿，点击 <b>Save current pose</b>。之后的每次运动都从这里开始。也可以在界面中移动机械臂：<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 平移视野，<kbd>R</kbd> 和 <kbd>F</kbd> 升降相机，<kbd>Q</kbd> 和 <kbd>E</kbd> 旋转相机。</dd>
+    <dt>夹爪</dt><dd>实验室的夹爪是切换式的，软件只能根据自己发出的命令判断其状态。显示的状态不对时，点击即可更正。</dd>
+    <dt>手指方向</dt><dd>机械臂不会移动：观察夹爪，回答从机器人底座看去，两根手指是并排还是一前一后。</dd>
+  </dl>
+
+  <h3 id="camera"><span class="sn">2.2</span>相机标定</h3>
+  <p>把标定板平放在搭建面上，纸外至少三边露出空桌面，使其位于相机下方 35 到 45 cm 的中央，输入黑色方块实测的边长，点击 <b>Calibrate camera</b>。机械臂从约十五个视角观察标定板，最后回到第一个视角。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/calibrate.mp4" poster="../../assets/guide/calibrate.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 2-2</b>相机标定，约五倍速。结果显示在按钮下方。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>标定板</dt><dd>任何 ArUco 或 AprilTag 标记都可以。本片使用 150 mm 的标定板；其他尺寸输入实测边长即可。</dd>
+    <dt>结果</dt><dd>所有视角的角点误差中位数、由机械臂自身运动估计的标定板尺寸、深度修正，以及桌面的高度和倾斜。各视角不一致时，面板会提示并要求重新标定。</dd>
+  </dl>
+
+  <h3 id="touch"><span class="sn">2.3</span>指尖触碰标定</h3>
+  <p>触碰标定把夹爪长度与相机测得的桌面高度对应起来，使积木在桌面上松开，而不是掉下去。每次相机标定后都要重做；标定板可以留在原处。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/touch.mp4" poster="../../assets/guide/touch.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 2-3</b>自动触碰：指尖接近桌面，并用腕部力传感器确认接触。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>自动触碰</dt><dd>测量桌面、接近桌面，并用腕部力两次确认接触。</dd>
+    <dt>手动（无力传感器）</dt><dd>点击 <b>Approach only</b>，以 5、1 或 0.2 mm 的步长下降，直到一张纸刚好夹在指尖与桌面之间，然后点击 <b>Set</b>。</dd>
+  </dl>
+
+  <h3 id="areas"><span class="sn">2.4</span>工作区</h3>
+  <p><b>Edit areas on camera image</b> 在实时画面上画出搭建板和供料区。拖动方框移动它，拖动手柄旋转它，然后点击 <b>Save areas</b>。</p>
+  <figure class="clip">
+    <img src="../../assets/guide/areas.jpg" alt="在相机画面上编辑工作区">
+    <figcaption><b>图 2-4</b>相机画面上画出的搭建板，面板中显示其位置和角度。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>按数值设定</dt><dd>选中区域的 Base X、Base Y 和偏航角也可以直接输入，或以 5° 为步长旋转。</dd>
+    <dt>角落标记（可选）</dt><dd>贴在搭建板一角的小标记。它可以跟踪已保存的搭建区，也可以根据与之对齐的角定位一块板。按 100% 比例打印模板，输入黑色边长的实测值（标称 50 mm），选择所在的角，点击 <b>Register</b>。</dd>
+  </dl>
+</section>
+
+<section id="build">
+  <h2><span class="n">3</span>搭建</h2>
+
+  <h3 id="scan"><span class="sn">3.1</span>扫描桌面</h3>
+  <p>移走标定板，把积木放进供料区，彼此相隔约 8 cm，点击 <b>Scan the table</b>。扫描会把找到的积木与设计比较；缺少积木时，它会提示要补哪一块，或应允许哪种抓取方式。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/scan.mp4" poster="../../assets/guide/scan.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 3-1</b>扫描供料区和搭建板。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>积木怎么放</dt><dd>直接抓取时，每块积木按它在结构中的姿态摆放；Design 标签页列出了所需的积木。允许推倒时，竖立的积木也可以变成平躺的。</dd>
+  </dl>
+
+  <h3 id="execute"><span class="sn">3.2</span>预演并执行</h3>
+  <p><b>Simulate with the scanned blocks</b> 先用刚扫描到的积木和实测的标定结果，在孪生中搭建该设计。只有这次预演成功后，<b>Execute on the robot</b> 才会开始真机搭建。</p>
+  <figure class="clip" id="exec-fig">
+    <video src="../../assets/guide/execute.mp4" poster="../../assets/guide/execute.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 3-2</b>执行该设计，约八倍速。腕部相机找到每块积木，一块竖立的薄积木被推倒以用于平躺的目标，每次放置都经过检查。右侧面板中是搭建设置。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>抓取方式</dt><dd>仅直接抓取，每块积木已按设计的姿态摆放；直接抓取或推倒后抓取，竖立的积木可被推倒以用于平躺的目标；或直接抓取、推倒与手中翻转，还能把倒下的积木重新立起来。</dd>
+    <dt>机器人速度</dt><dd>默认 60%。</dd>
+    <dt>检查每块积木</dt><dd>默认开启：每次松开后由相机检查积木，必要时机械臂把它摆正。</dd>
+    <dt>凭手感放下</dt><dd>下降每块积木，直到腕部力传感器感到支撑。自动触碰成功后再使用。</dd>
+    <dt>松开高度</dt><dd>以毫米为单位的修正，桌面和积木上分别设定；负值降低松开点。</dd>
+    <dt>实验数据</dt><dd>扫描或搭建失败后，<b>Pack latest task</b> 把与之相关的全部数据保存为 ZIP 文件。</dd>
+  </dl>
+</section>
 </article></div><nav class="pager" aria-label="上一页与下一页"><a class="pcard prev" href="../../zh/results/future-work.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
@@ -35,10 +146,14 @@
 <div class="foot-top">
 <div class="fbrand"><a class="fmark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg><span>Domino Builder</span></a><p>一台 UR7e 机械臂，自主搭建用户在浏览器中设计的三维积木结构。</p>
 <a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub 源代码</span></a></div>
-<div class="fcol"><h3>课程</h3><ul><li>EECS 206A，2026 秋季</li><li>第 24 组</li><li>加州大学伯克利分校</li></ul></div><div class="fcol"><h3>硬件</h3><ul><li>UR7e 机械臂</li><li>Robotiq Hand-E 夹爪</li><li>腕部 RealSense 深度相机</li><li>3D 打印 PLA 积木</li></ul></div><div class="fcol"><h3>软件</h3><ul><li>Python</li><li>MuJoCo</li><li>OpenCV</li><li>ROS 2</li><li>FastAPI, three.js</li></ul></div>
+<nav class="fcol"><h3>项目</h3><ul><li><a href="../../zh/index.html">项目介绍</a></li><li><a href="../../zh/guide/demos.html">演示</a></li><li><a href="../../zh/guide/user-guide.html">使用指南</a></li><li><a href="../../zh/team.html">团队</a></li></ul></nav><nav class="fcol"><h3>系统设计</h3><ul><li><a href="../../zh/design/architecture.html">系统架构</a></li><li><a href="../../zh/design/hardware.html">硬件</a></li><li><a href="../../zh/design/decisions.html">设计取舍</a></li></ul></nav><nav class="fcol"><h3>实现</h3><ul><li><a href="../../zh/implementation/calibration.html">标定</a></li><li><a href="../../zh/implementation/perception.html">感知</a></li><li><a href="../../zh/implementation/planning.html">规划</a></li><li><a href="../../zh/implementation/simulation.html">仿真</a></li><li><a href="../../zh/implementation/execution.html">执行与恢复</a></li></ul></nav><nav class="fcol"><h3>结果与讨论</h3><ul><li><a href="../../zh/results/results.html">结果</a></li><li><a href="../../zh/results/challenges.html">困难与解决</a></li><li><a href="../../zh/results/future-work.html">未来工作</a></li></ul></nav>
 </div>
-<svg class="foot-dom" viewBox="0 0 270 96" aria-hidden="true"><rect x="18" y="22" width="13" height="58" rx="2.5" transform="rotate(0 31 80)" class="lead"/><rect x="48" y="22" width="13" height="58" rx="2.5" transform="rotate(0 61 80)" class=""/><rect x="78" y="22" width="13" height="58" rx="2.5" transform="rotate(4 91 80)" class=""/><rect x="108" y="22" width="13" height="58" rx="2.5" transform="rotate(12 121 80)" class=""/><rect x="138" y="22" width="13" height="58" rx="2.5" transform="rotate(24 151 80)" class=""/><rect x="168" y="22" width="13" height="58" rx="2.5" transform="rotate(40 181 80)" class=""/><rect x="198" y="22" width="13" height="58" rx="2.5" transform="rotate(58 211 80)" class=""/><rect x="228" y="22" width="13" height="58" rx="2.5" transform="rotate(72 241 80)" class=""/><circle cx="23" cy="40" r="1.8" class="eye"/><circle cx="28.5" cy="40" r="1.8" class="eye"/><path d="M22.5 46 q2.8 2.6 6 0" class="mouth"/><line x1="4" y1="80.75" x2="266" y2="80.75"/></svg>
-<div class="foot-bot"><span>加州大学伯克利分校</span><span class="fnames"><span>Xin Wen</span><span>Peihao Li</span><span>Zichao Liang</span><span>Shane Guo</span><span>Hao Jiang</span></span></div>
+<div class="foot-bot"><div class="fcourse"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span><b>EECS 206A，2026 秋季，第 24 组</b><br>加州大学伯克利分校</span></div><span class="fnames"><span>Xin Wen</span><span>Peihao Li</span><span>Zichao Liang</span><span>Shane Guo</span><span>Hao Jiang</span></span></div>
 </div></footer>
 <script>
 // highlight the section being read in the sidebar
@@ -48,7 +163,13 @@ var secs=Object.keys(map).map(function(id){return document.getElementById(id);})
 function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
 function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
 var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
-document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+})();
+// play a guide clip only while it is on screen
+(function(){var vs=[].slice.call(document.querySelectorAll('figure.clip video'));if(!vs.length)return;
+if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){vs.forEach(function(v){v.controls=true;});return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.intersectionRatio>=0.6){v.play().catch(function(){});}else{v.pause();}});},{threshold:[0,0.6]});
+vs.forEach(function(v){io.observe(v);});})();
+(function(){document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
 </script>
 </body>
 </html>

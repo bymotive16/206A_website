@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=70b7aa23">
+<link rel="stylesheet" href="../assets/css/site.css?v=72f52dc1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,118 @@
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/demos.html">Demos</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../guide/user-guide.html" aria-current="page">User Guide</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<div class="tabs-gap"></div><header class="sec-head"><h1>User Guide</h1></header><div class="doc"><div></div><article class="prose"><div class="todo"><p class="todo-h">This page is being written. Planned content:</p><ul><li>Designing a structure in the browser editor</li><li>Checking feasibility and simulating a build</li><li>Calibrating and running on the real robot</li></ul></div>
+<div class="tabs-gap"></div><header class="sec-head"><h1>User Guide</h1><p class="lede">From a design in the browser to a structure on the table. The first part runs on any computer; the second and third need the UR7e. All clips on this page are recordings of the real web interface, with the digital twin standing in for the robot.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#design">Design and rehearse</a></li><li><a href="#setup">Connect and calibrate</a></li><li><a href="#build">Build</a></li></ol></aside><article class="prose"><section id="design">
+  <h2><span class="n">1</span>Design and rehearse</h2>
+
+  <h3 id="start"><span class="sn">1.1</span>Start the interface</h3>
+  <p>One command sets everything up and opens the interface in the browser. The first run creates a Python environment and installs the packages, which takes about a minute.</p>
+  <pre>./run.sh</pre>
+  <p>Designing and simulating work on any computer. The <b>Real robot</b> tab additionally needs ROS 2 sourced in the same terminal.</p>
+
+  <h3 id="design-structure"><span class="sn">1.2</span>Design a structure</h3>
+  <p>In the <b>Design</b> tab, pick a pose for the next block, then click on the plate or on top of another block to place it. The check on the right updates after every change: it confirms that the structure stands at every stage of the build, lists the build order and the blocks to put on the table.</p>
+  <figure class="clip">
+    <video src="../assets/guide/design.mp4" poster="../assets/guide/design.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>Clip 1-1.</b> Two upright thick blocks and a flat thin block on top, checked as buildable, then viewed in 3D.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Upright, On edge, Flat</dt><dd>The three poses a block can take. Keys <kbd>U</kbd>, <kbd>S</kbd> and <kbd>F</kbd> select them, <kbd>R</kbd> rotates the next block by 90°, <kbd>Del</kbd> removes the selected one. Blocks snap to a 5 mm grid and to the edges and centres of their neighbours; dragging moves a placed block.</dd>
+    <dt>Blocks on the table</dt><dd>Which block types are available: thin (10 mm), thick (20 mm) or both. With <i>mixed</i>, a second menu sets the material of the next block.</dd>
+    <dt>Presets and Generate</dt><dd>Ready-made structures with one click, or a random buildable structure of a chosen size. Designs can be saved and loaded as JSON files.</dd>
+  </dl>
+
+  <h3 id="simulate"><span class="sn">1.3</span>Rehearse in simulation</h3>
+  <p><b>Simulate this structure</b> opens the <b>Simulate</b> tab. The same perception, planning and execution code that drives the real arm then builds the design in the MuJoCo twin: it scans generated blocks, picks and places them, and checks each placement. The result lists every block with its time and placement error.</p>
+  <figure class="clip">
+    <video src="../assets/guide/simulate.mp4" poster="../assets/guide/simulate.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>Clip 1-2.</b> The twin builds the design. The insets show the wrist camera and the build area.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Generated blocks, Layout seed</dt><dd>How many blocks lie on the simulated table and where.</dd>
+    <dt>Starting poses</dt><dd>How the generated blocks rest at the start: mixed, all standing, all on edge, all flat, or as in the design, in rows with one spare of each.</dd>
+    <dt>Pick routes</dt><dd>Which ways of picking a block are allowed, from direct picks only up to knocking a block over, turning it in the hand, re-grasping it on the table and angled picks.</dd>
+    <dt>Check and correct each placement</dt><dd>Look at every block after releasing it and repair it if it landed wrong. Off, the arm places all blocks without looking.</dd>
+  </dl>
+</section>
+
+<section id="setup">
+  <h2><span class="n">2</span>Connect and calibrate</h2>
+  <p>These four steps are done once per session, in the order the <b>Real robot</b> tab numbers them. A green dot next to a step means it is done.</p>
+
+  <h3 id="connect"><span class="sn">2.1</span>Connect, observe pose and gripper</h3>
+  <p>Start the robot driver and the camera in two terminals with the commands shown in the panel, then press <b>Connect</b>. Six checks turn green when the joint states, the trajectory controller, the robot program, the colour image, the aligned depth image and the gripper service are all available, and the live camera image appears.</p>
+  <figure class="clip">
+    <img src="../assets/guide/connect.jpg" alt="The Real robot tab after connecting: six green checks and the live wrist camera image">
+    <figcaption><b>Figure 2-1.</b> Connected: the wrist camera image on the left, the first three steps on the right.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Observe pose</dt><dd>Bring the arm to a pose where the gripper points straight down, 35 to 45 cm above the middle of the table, and press <b>Save current pose</b>. Every motion starts from here. The arm can be moved from the interface as well, using the keys <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to shift the view, <kbd>R</kbd> and <kbd>F</kbd> to raise and lower the camera and <kbd>Q</kbd> and <kbd>E</kbd> to turn it.</dd>
+    <dt>Gripper</dt><dd>The lab gripper is a toggle, so the software only knows its state from its own commands. If the state shown is wrong, clicking it corrects it.</dd>
+    <dt>Finger direction</dt><dd>Nothing moves: look at the gripper and answer whether the two fingers sit side by side or one behind the other, as seen from the robot base.</dd>
+  </dl>
+
+  <h3 id="camera"><span class="sn">2.2</span>Camera calibration</h3>
+  <p>Lay the marker flat on the build surface with bare table visible beyond the paper on at least three sides, centre it 35 to 45 cm below the camera, enter the measured side of its black square and press <b>Calibrate camera</b>. The arm looks at the marker from about fifteen views and returns to the first one at the end.</p>
+  <figure class="clip">
+    <video src="../assets/guide/calibrate.mp4" poster="../assets/guide/calibrate.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>Clip 2-2.</b> Camera calibration, sped up about five times. The result appears under the button.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Marker</dt><dd>Any ArUco or AprilTag marker works. This clip uses a 150 mm marker; for another size, enter its measured side.</dd>
+    <dt>Result</dt><dd>The median corner error over all views, the marker size estimated from the arm's own motion, the depth correction and the height and tilt of the table. If the views disagree, the panel says so and asks for a new calibration.</dd>
+  </dl>
+
+  <h3 id="touch"><span class="sn">2.3</span>Fingertip touch-off</h3>
+  <p>Touch-off ties the gripper length to the table height measured by the camera, so that blocks are released on the surface instead of being dropped. It has to be repeated after every camera calibration; the marker may stay where it is.</p>
+  <figure class="clip">
+    <video src="../assets/guide/touch.mp4" poster="../assets/guide/touch.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>Clip 2-3.</b> Auto touch: the fingertips approach the table and confirm contact with the wrist force sensor.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Auto touch</dt><dd>Measures the table, approaches it and checks contact twice using the wrist force.</dd>
+    <dt>Manual, without force sensor</dt><dd>Press <b>Approach only</b>, step down in 5, 1 or 0.2 mm steps until a sheet of paper is just pinched between the fingertips and the table, then press <b>Set</b>.</dd>
+  </dl>
+
+  <h3 id="areas"><span class="sn">2.4</span>Work areas</h3>
+  <p><b>Edit areas on camera image</b> draws the build plate and the supply area on the live image. Drag a box to move it, drag its handle to rotate it, then press <b>Save areas</b>.</p>
+  <figure class="clip">
+    <img src="../assets/guide/areas.jpg" alt="Editing the work areas on the camera image">
+    <figcaption><b>Figure 2-4.</b> The build plate drawn on the camera image, with its position and angle in the panel.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Position by numbers</dt><dd>Base X, Base Y and yaw of the selected area can also be typed in or turned in 5° steps.</dd>
+    <dt>Corner marker (optional)</dt><dd>A small printed marker at one corner of the build plate. It either tracks the saved build area, or locates a plate from a corner it is aligned with. Print the template at 100 %, enter its measured black edge (nominally 50 mm), choose the corner and press <b>Register</b>.</dd>
+  </dl>
+</section>
+
+<section id="build">
+  <h2><span class="n">3</span>Build</h2>
+
+  <h3 id="scan"><span class="sn">3.1</span>Scan the table</h3>
+  <p>Remove the calibration marker, put the blocks into the supply area about 8 cm apart, and press <b>Scan the table</b>. The scan compares the blocks it finds with the design; if something is missing, it says which block to add or which pick route to allow.</p>
+  <figure class="clip">
+    <video src="../assets/guide/scan.mp4" poster="../assets/guide/scan.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>Clip 3-1.</b> Scanning the supply area and the build plate.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Where to put the blocks</dt><dd>For direct picks, each block rests as it will in the structure; the Design tab lists the stock. With knock-over allowed, a standing block can also become a lying one.</dd>
+  </dl>
+
+  <h3 id="execute"><span class="sn">3.2</span>Rehearse and execute</h3>
+  <p><b>Simulate with the scanned blocks</b> first builds the design in the twin from the blocks just scanned, with the measured calibration. Only after this rehearsal succeeds does <b>Execute on the robot</b> start the real build.</p>
+  <figure class="clip" id="exec-fig">
+    <video src="../assets/guide/execute.mp4" poster="../assets/guide/execute.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>Clip 3-2.</b> Executing the design, sped up about eight times. The wrist camera finds each block, a standing thin block is knocked over for the flat target, and every placement is checked. The settings are in the panel on the right.</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>Pick routes</dt><dd>Direct only, where every block already rests as in the design; direct or knock-over, where a standing block can be pushed over for a lying target; or direct, knock-over and in-hand turn, which also stands fallen blocks back up.</dd>
+    <dt>Robot speed</dt><dd>60 % by default.</dd>
+    <dt>Check every block</dt><dd>On by default: the camera checks each block after release and the arm puts it right if needed.</dd>
+    <dt>Set blocks down by feel</dt><dd>Lowers each block until the wrist force sensor feels support. Use it once Auto touch has worked.</dd>
+    <dt>Release height</dt><dd>A correction in millimetres, separately for the table and for blocks; negative lowers the release point.</dd>
+    <dt>Lab data</dt><dd>After a failed scan or build, <b>Pack latest task</b> saves everything about it as a ZIP file.</dd>
+  </dl>
+</section>
 </article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../results/future-work.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
@@ -35,10 +146,14 @@
 <div class="foot-top">
 <div class="fbrand"><a class="fmark" href="../index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg><span>Domino Builder</span></a><p>A UR7e arm that autonomously builds 3D block structures designed by its user in the browser.</p>
 <a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source on GitHub</span></a></div>
-<div class="fcol"><h3>Course</h3><ul><li>EECS 206A, Fall 2026</li><li>Team 24</li><li>UC Berkeley</li></ul></div><div class="fcol"><h3>Hardware</h3><ul><li>UR7e arm</li><li>Robotiq Hand-E gripper</li><li>Wrist RealSense depth camera</li><li>3D-printed PLA blocks</li></ul></div><div class="fcol"><h3>Software</h3><ul><li>Python</li><li>MuJoCo</li><li>OpenCV</li><li>ROS 2</li><li>FastAPI, three.js</li></ul></div>
+<nav class="fcol"><h3>Project</h3><ul><li><a href="../index.html">Introduction</a></li><li><a href="../guide/demos.html">Demos</a></li><li><a href="../guide/user-guide.html">User Guide</a></li><li><a href="../team.html">Team</a></li></ul></nav><nav class="fcol"><h3>Design</h3><ul><li><a href="../design/architecture.html">System Architecture</a></li><li><a href="../design/hardware.html">Hardware</a></li><li><a href="../design/decisions.html">Design Decisions</a></li></ul></nav><nav class="fcol"><h3>Implementation</h3><ul><li><a href="../implementation/calibration.html">Calibration</a></li><li><a href="../implementation/perception.html">Perception</a></li><li><a href="../implementation/planning.html">Planning</a></li><li><a href="../implementation/simulation.html">Simulation</a></li><li><a href="../implementation/execution.html">Execution & Recovery</a></li></ul></nav><nav class="fcol"><h3>Results & Discussion</h3><ul><li><a href="../results/results.html">Results</a></li><li><a href="../results/challenges.html">Challenges</a></li><li><a href="../results/future-work.html">Future Work</a></li></ul></nav>
 </div>
-<svg class="foot-dom" viewBox="0 0 270 96" aria-hidden="true"><rect x="18" y="22" width="13" height="58" rx="2.5" transform="rotate(0 31 80)" class="lead"/><rect x="48" y="22" width="13" height="58" rx="2.5" transform="rotate(0 61 80)" class=""/><rect x="78" y="22" width="13" height="58" rx="2.5" transform="rotate(4 91 80)" class=""/><rect x="108" y="22" width="13" height="58" rx="2.5" transform="rotate(12 121 80)" class=""/><rect x="138" y="22" width="13" height="58" rx="2.5" transform="rotate(24 151 80)" class=""/><rect x="168" y="22" width="13" height="58" rx="2.5" transform="rotate(40 181 80)" class=""/><rect x="198" y="22" width="13" height="58" rx="2.5" transform="rotate(58 211 80)" class=""/><rect x="228" y="22" width="13" height="58" rx="2.5" transform="rotate(72 241 80)" class=""/><circle cx="23" cy="40" r="1.8" class="eye"/><circle cx="28.5" cy="40" r="1.8" class="eye"/><path d="M22.5 46 q2.8 2.6 6 0" class="mouth"/><line x1="4" y1="80.75" x2="266" y2="80.75"/></svg>
-<div class="foot-bot"><span>University of California, Berkeley</span><span class="fnames"><span>Xin Wen</span><span>Peihao Li</span><span>Zichao Liang</span><span>Shane Guo</span><span>Hao Jiang</span></span></div>
+<div class="foot-bot"><div class="fcourse"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span><b>EECS 206A, Fall 2026, Team 24</b><br>University of California, Berkeley</span></div><span class="fnames"><span>Xin Wen</span><span>Peihao Li</span><span>Zichao Liang</span><span>Shane Guo</span><span>Hao Jiang</span></span></div>
 </div></footer>
 <script>
 // highlight the section being read in the sidebar
@@ -48,7 +163,13 @@ var secs=Object.keys(map).map(function(id){return document.getElementById(id);})
 function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
 function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
 var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
-document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+})();
+// play a guide clip only while it is on screen
+(function(){var vs=[].slice.call(document.querySelectorAll('figure.clip video'));if(!vs.length)return;
+if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){vs.forEach(function(v){v.controls=true;});return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.intersectionRatio>=0.6){v.play().catch(function(){});}else{v.pause();}});},{threshold:[0,0.6]});
+vs.forEach(function(v){io.observe(v);});})();
+(function(){document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
 </script>
 </body>
 </html>

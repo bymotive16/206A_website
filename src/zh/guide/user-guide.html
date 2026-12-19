@@ -1,2 +1,116 @@
-<!--{"title": "使用指南", "section": "guide", "page": "user-guide"}-->
-<div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>在网页编辑器中设计结构</li><li>可行性检查与仿真</li><li>标定后在真机上运行</li></ul></div>
+<!--{"title": "使用指南", "section": "guide", "page": "user-guide",
+"lede": "从浏览器中的设计到桌面上的结构。第一部分在任何电脑上都能运行，第二、三部分需要 UR7e。本页所有短片都是真实网页界面的录屏，由数字孪生代替机器人。",
+"toc": [["design", "设计与预演"], ["setup", "连接与标定"], ["build", "搭建"]]}-->
+
+<section id="design">
+  <h2><span class="n">1</span>设计与预演</h2>
+
+  <h3 id="start"><span class="sn">1.1</span>启动界面</h3>
+  <p>一条命令完成全部准备，并在浏览器中打开界面。第一次运行时会创建 Python 环境并安装依赖，约需一分钟。</p>
+  <pre>./run.sh</pre>
+  <p>设计与仿真在任何电脑上都能使用。<b>Real robot</b> 标签页还需要在同一终端中加载 ROS 2 环境。</p>
+
+  <h3 id="design-structure"><span class="sn">1.2</span>设计结构</h3>
+  <p>在 <b>Design</b> 标签页中，先为下一块积木选择姿态，再点击平台或已有积木的顶面放置它。右侧的检查在每次修改后更新：确认结构在搭建的每个阶段都能站稳，列出搭建顺序和需要放到桌上的积木。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/design.mp4" poster="../../assets/guide/design.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 1-1</b>两块竖立的厚积木加一块平躺的薄积木，检查通过后切换到三维视角。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>竖立、侧立、平躺</dt><dd>积木的三种姿态，分别对应按键 <kbd>U</kbd>、<kbd>S</kbd>、<kbd>F</kbd>。<kbd>R</kbd> 把下一块积木旋转 90°，<kbd>Del</kbd> 删除选中的积木。积木会吸附到 5 mm 网格以及相邻积木的边缘和中心；拖动可以移动已放置的积木。</dd>
+    <dt>桌上的积木类型</dt><dd>可用的积木类型：薄（10 mm）、厚（20 mm）或两者混合。选择混合时，另一个菜单用来设定下一块积木的材料。</dd>
+    <dt>预设与生成</dt><dd>一键加载现成的结构，或生成指定大小、可搭建的随机结构。设计可以保存和加载为 JSON 文件。</dd>
+  </dl>
+
+  <h3 id="simulate"><span class="sn">1.3</span>仿真预演</h3>
+  <p><b>Simulate this structure</b> 打开 <b>Simulate</b> 标签页。驱动真机的同一套感知、规划和执行代码在 MuJoCo 孪生中搭建该设计：扫描生成的积木，抓取、放置，并检查每次放置。结果列出每块积木的用时和放置误差。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/simulate.mp4" poster="../../assets/guide/simulate.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 1-2</b>孪生搭建该设计。小窗分别显示腕部相机和搭建区。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>生成积木数、布局种子</dt><dd>仿真桌面上积木的数量和位置。</dd>
+    <dt>初始姿态</dt><dd>生成的积木开始时的摆放方式：混合、全部竖立、全部侧立、全部平躺，或按设计的姿态成排摆放并各多备一块。</dd>
+    <dt>抓取方式</dt><dd>允许的抓取方式，从仅直接抓取，到推倒后抓取、手中翻转、在桌上重新抓取和倾斜抓取。</dd>
+    <dt>检查并纠正每次放置</dt><dd>每次松开后查看积木，放错时修复。关闭后机械臂放置所有积木而不查看。</dd>
+  </dl>
+</section>
+
+<section id="setup">
+  <h2><span class="n">2</span>连接与标定</h2>
+  <p>以下四步每次开机做一次，顺序与 <b>Real robot</b> 标签页中的编号一致。步骤旁的绿点表示该步已完成。</p>
+
+  <h3 id="connect"><span class="sn">2.1</span>连接、观察位姿与夹爪</h3>
+  <p>按面板中给出的命令，在两个终端中分别启动机器人驱动和相机，然后点击 <b>Connect</b>。关节状态、轨迹控制器、机器人程序、彩色图像、对齐的深度图像和夹爪服务都可用时，六项检查变绿，实时相机画面出现。</p>
+  <figure class="clip">
+    <img src="../../assets/guide/connect.jpg" alt="连接后的 Real robot 标签页：六项绿色检查与腕部相机实时画面">
+    <figcaption><b>图 2-1</b>已连接：左侧为腕部相机画面，右侧为前三步。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>观察位姿</dt><dd>把机械臂移到夹爪竖直向下、位于桌面中央上方 35 到 45 cm 的位姿，点击 <b>Save current pose</b>。之后的每次运动都从这里开始。也可以在界面中移动机械臂：<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 平移视野，<kbd>R</kbd> 和 <kbd>F</kbd> 升降相机，<kbd>Q</kbd> 和 <kbd>E</kbd> 旋转相机。</dd>
+    <dt>夹爪</dt><dd>实验室的夹爪是切换式的，软件只能根据自己发出的命令判断其状态。显示的状态不对时，点击即可更正。</dd>
+    <dt>手指方向</dt><dd>机械臂不会移动：观察夹爪，回答从机器人底座看去，两根手指是并排还是一前一后。</dd>
+  </dl>
+
+  <h3 id="camera"><span class="sn">2.2</span>相机标定</h3>
+  <p>把标定板平放在搭建面上，纸外至少三边露出空桌面，使其位于相机下方 35 到 45 cm 的中央，输入黑色方块实测的边长，点击 <b>Calibrate camera</b>。机械臂从约十五个视角观察标定板，最后回到第一个视角。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/calibrate.mp4" poster="../../assets/guide/calibrate.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 2-2</b>相机标定，约五倍速。结果显示在按钮下方。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>标定板</dt><dd>任何 ArUco 或 AprilTag 标记都可以。本片使用 150 mm 的标定板；其他尺寸输入实测边长即可。</dd>
+    <dt>结果</dt><dd>所有视角的角点误差中位数、由机械臂自身运动估计的标定板尺寸、深度修正，以及桌面的高度和倾斜。各视角不一致时，面板会提示并要求重新标定。</dd>
+  </dl>
+
+  <h3 id="touch"><span class="sn">2.3</span>指尖触碰标定</h3>
+  <p>触碰标定把夹爪长度与相机测得的桌面高度对应起来，使积木在桌面上松开，而不是掉下去。每次相机标定后都要重做；标定板可以留在原处。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/touch.mp4" poster="../../assets/guide/touch.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 2-3</b>自动触碰：指尖接近桌面，并用腕部力传感器确认接触。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>自动触碰</dt><dd>测量桌面、接近桌面，并用腕部力两次确认接触。</dd>
+    <dt>手动（无力传感器）</dt><dd>点击 <b>Approach only</b>，以 5、1 或 0.2 mm 的步长下降，直到一张纸刚好夹在指尖与桌面之间，然后点击 <b>Set</b>。</dd>
+  </dl>
+
+  <h3 id="areas"><span class="sn">2.4</span>工作区</h3>
+  <p><b>Edit areas on camera image</b> 在实时画面上画出搭建板和供料区。拖动方框移动它，拖动手柄旋转它，然后点击 <b>Save areas</b>。</p>
+  <figure class="clip">
+    <img src="../../assets/guide/areas.jpg" alt="在相机画面上编辑工作区">
+    <figcaption><b>图 2-4</b>相机画面上画出的搭建板，面板中显示其位置和角度。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>按数值设定</dt><dd>选中区域的 Base X、Base Y 和偏航角也可以直接输入，或以 5° 为步长旋转。</dd>
+    <dt>角落标记（可选）</dt><dd>贴在搭建板一角的小标记。它可以跟踪已保存的搭建区，也可以根据与之对齐的角定位一块板。按 100% 比例打印模板，输入黑色边长的实测值（标称 50 mm），选择所在的角，点击 <b>Register</b>。</dd>
+  </dl>
+</section>
+
+<section id="build">
+  <h2><span class="n">3</span>搭建</h2>
+
+  <h3 id="scan"><span class="sn">3.1</span>扫描桌面</h3>
+  <p>移走标定板，把积木放进供料区，彼此相隔约 8 cm，点击 <b>Scan the table</b>。扫描会把找到的积木与设计比较；缺少积木时，它会提示要补哪一块，或应允许哪种抓取方式。</p>
+  <figure class="clip">
+    <video src="../../assets/guide/scan.mp4" poster="../../assets/guide/scan.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 3-1</b>扫描供料区和搭建板。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>积木怎么放</dt><dd>直接抓取时，每块积木按它在结构中的姿态摆放；Design 标签页列出了所需的积木。允许推倒时，竖立的积木也可以变成平躺的。</dd>
+  </dl>
+
+  <h3 id="execute"><span class="sn">3.2</span>预演并执行</h3>
+  <p><b>Simulate with the scanned blocks</b> 先用刚扫描到的积木和实测的标定结果，在孪生中搭建该设计。只有这次预演成功后，<b>Execute on the robot</b> 才会开始真机搭建。</p>
+  <figure class="clip" id="exec-fig">
+    <video src="../../assets/guide/execute.mp4" poster="../../assets/guide/execute.jpg" muted loop playsinline preload="none"></video>
+    <figcaption><b>短片 3-2</b>执行该设计，约八倍速。腕部相机找到每块积木，一块竖立的薄积木被推倒以用于平躺的目标，每次放置都经过检查。右侧面板中是搭建设置。</figcaption>
+  </figure>
+  <dl class="opts">
+    <dt>抓取方式</dt><dd>仅直接抓取，每块积木已按设计的姿态摆放；直接抓取或推倒后抓取，竖立的积木可被推倒以用于平躺的目标；或直接抓取、推倒与手中翻转，还能把倒下的积木重新立起来。</dd>
+    <dt>机器人速度</dt><dd>默认 60%。</dd>
+    <dt>检查每块积木</dt><dd>默认开启：每次松开后由相机检查积木，必要时机械臂把它摆正。</dd>
+    <dt>凭手感放下</dt><dd>下降每块积木，直到腕部力传感器感到支撑。自动触碰成功后再使用。</dd>
+    <dt>松开高度</dt><dd>以毫米为单位的修正，桌面和积木上分别设定；负值降低松开点。</dd>
+    <dt>实验数据</dt><dd>扫描或搭建失败后，<b>Pack latest task</b> 把与之相关的全部数据保存为 ZIP 文件。</dd>
+  </dl>
+</section>

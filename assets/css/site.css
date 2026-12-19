@@ -933,3 +933,28 @@ table.poses td { padding: 0.85rem 1.2rem; }
 @media (max-width: 900px) { .foot-top { grid-template-columns: 1fr 1fr; } .fbrand { grid-column: 1 / -1; } .foot-dom { display: none; } }
 @media (max-width: 520px) { .foot-top { grid-template-columns: 1fr; } }
 .foot a.fmark { color: #fff; }
+/* footer v2: site map columns, course line with the mascot */
+.foot-top { grid-template-columns: minmax(0, 1.45fr) repeat(4, minmax(0, 0.8fr)); gap: 2.5rem 2.2rem; }
+.foot .fcol li { margin: 0 0 0.62rem; }
+.foot .fcol a { color: #d6e1db; text-decoration: none; }
+.foot .fcol a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.foot-bot { align-items: center; padding-top: 1.6rem; }
+.fcourse { display: flex; align-items: center; gap: 1rem; color: #9fb4a9; line-height: 1.5; }
+.fcourse b { color: #e2ebe6; font-weight: 600; }
+.foot .critter { width: 3.4rem; height: 3rem; }
+.foot .critter rect { stroke: #0b1611; }
+.foot .cr-flat { fill: #6cc29a; }
+.foot .cr-shadow { stroke: rgba(255,255,255,0.15); }
+@media (max-width: 1000px) { .foot-top { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fbrand { grid-column: 1 / -1; } }
+/* ---------- user guide ---------- */
+.prose figure.clip { margin: 1.8rem 0 1.6rem; }
+.prose figure.clip video, .prose figure.clip img { display: block; width: 100%; aspect-ratio: 1280 / 667; object-fit: cover; border-radius: 14px; background: #1b1f25;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 10px 30px -12px rgba(20,30,40,.35); }
+.prose figure.clip figcaption { margin-top: 0.75rem; }
+.prose dl.opts { margin: 1.4rem 0 0; display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; gap: 0.9rem 1.8rem; font-family: var(--sans); }
+.prose dl.opts dt { font-weight: 700; color: #1b1f25; font-size: 1.04rem; line-height: 1.55; padding-left: 0.85rem; border-left: 3px solid #d0891c; }
+.prose dl.opts dd { margin: 0; font-size: 1.04rem; line-height: 1.62; color: #2b3038; }
+.prose kbd { display: inline-block; min-width: 1.5em; padding: 0.05rem 0.4rem; border-radius: 6px; border: 1px solid #c9d0d9; border-bottom-width: 2px;
+  background: #fff; font-family: var(--mono); font-size: 0.85em; text-align: center; line-height: 1.5; color: #1b1f25; }
+.prose section > h3 + p { margin-top: 0.4rem; }
+@media (max-width: 760px) { .prose dl.opts { grid-template-columns: 1fr; gap: 0.3rem; } .prose dl.opts dd { margin-bottom: 0.8rem; } }
