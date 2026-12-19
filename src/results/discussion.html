@@ -1,0 +1,55 @@
+<!--{"title": "Discussion", "section": "results", "page": "discussion",
+"lede": "The problems that shaped the system, what it still cannot do, and what we would build next.",
+"toc": [["challenges", "Challenges and solutions"], ["lessons", "Lessons from failures"], ["limits", "Limitations"], ["future", "Future work"]]}-->
+
+<section id="challenges">
+  <h2><span class="n">1</span>Challenges and solutions</h2>
+
+  <h3 id="c-clearance"><span class="sn">1.1</span>Little clearance around the wrist</h3>
+  <p>Turning a flat block upright needs a tilted wrist, and in that pose the camera bracket comes close to the table, the blocks and the arm itself. A collision here would damage the camera or move the calibration.</p>
+  <p>The bracket is modelled in the planning world with a safety margin, the elbow is limited to 155°, and every pose is collision-checked before it is sent to the robot, so poses in which the bracket would touch the table are rejected in advance (<a href="../implementation/planning.html#collision">Planning</a>).</p>
+
+  <h3 id="c-shift"><span class="sn">1.2</span>Blocks shift on release, and beams hide their supports</h3>
+  <p>A block rarely lands exactly where it was released: it slides or tilts by a few millimetres when the fingers open. Once a beam is placed, it also hides the posts below it from the camera.</p>
+  <p>The camera checks every block after release, a repair needs two independent views to agree, the drag observed on release is compensated on the next placement, and every target is given in absolute coordinates of the build plate, so an error is never passed on to the next block (<a href="../implementation/execution.html#check">Execution &amp; Recovery</a>).</p>
+
+  <h3 id="c-window"><span class="sn">1.3</span>A narrow window for thin flat grasps</h3>
+  <p>A thin block lying flat is only 10 mm high, which leaves a window of about 0 to 4 mm for the fingertips between grasping the block and touching the table. A small error in the gripper length either misses the block or pushes the fingers into the table.</p>
+  <p>Fingertip touch-off measures the gripper length against the table height seen by the camera, using the wrist force sensor or a manual approach, and has to be repeated after every camera calibration (<a href="../implementation/calibration.html#touch">Calibration</a>).</p>
+
+  <h3 id="c-thin"><span class="sn">1.4</span>Telling thin from thick from above</h3>
+  <p>Standing upright, a thin and a thick block are both 50 mm tall, and from above they differ only by 10 mm in one direction.</p>
+  <p>Perception measures the size of each block in the height map and decides between thin and thick from that measurement rather than from its height alone (<a href="../implementation/perception.html">Perception</a>).</p>
+</section>
+
+<section id="lessons">
+  <h2><span class="n">2</span>Lessons from failures</h2>
+  <ul class="pts">
+    <li>In one of two real attempts, a 10 mm thin upright post tipped over after release. The structures therefore use 20 mm thick blocks for upright posts.</li>
+    <li>A repair needs two independent views to agree, so that one noisy frame cannot trigger a re-grasp that could damage the structure.</li>
+    <li>The whole pick and place is planned before the arm moves. This costs planning time, but a block is never left stranded in the gripper halfway through.</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <h2><span class="n">3</span>Limitations</h2>
+  <ul class="pts">
+    <li>Thin upright posts are unreliable; thick posts are recommended.</li>
+    <li>The reachable supply area ends about 0.9 m from the robot base.</li>
+    <li>Regrasping on the table and angled picks run in simulation only.</li>
+    <li>A block dropped between the supply area and the build plate is not picked up again; a spare is used instead.</li>
+    <li>With the default settings, the build continues when a view is ambiguous, so a bad placement may only be noticed at a later check.</li>
+    <li>Perception needs a clean, matte mat and at least 2 cm between supply blocks; touching blocks are read as one.</li>
+    <li>The twin does not reproduce friction, stickiness and the slide on release exactly, so a rehearsal that succeeds does not guarantee the real placement.</li>
+  </ul>
+</section>
+
+<section id="future">
+  <h2><span class="n">4</span>Future work</h2>
+  <ul class="pts">
+    <li><b>Real-time obstacle avoidance.</b> React to objects that appear during the build, such as a power strip dropped on the table.</li>
+    <li><b>Temporary scaffolding.</b> Place temporary supports under overhangs and remove them once the structure stands on its own.</li>
+    <li><b>All pick routes on the real robot.</b> Bring regrasping and angled picks from the twin to the UR7e.</li>
+    <li><b>Planning in parallel.</b> Plan the next block while the current one is being placed.</li>
+  </ul>
+</section>

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=e80de2b4">
+<link rel="stylesheet" href="../assets/css/site.css?v=a1b9c508">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,24 +18,89 @@
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/demos.html">Demos</a><a href="../guide/user-guide.html">User Guide</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html" aria-current="page">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Results & Discussion"><span class="tabs-sec">Results & Discussion</span><a href="../results/results.html" aria-current="page">Results</a><a href="../results/challenges.html">Challenges</a><a href="../results/future-work.html">Future Work</a></nav><header class="sec-head"><h1>Results</h1></header><div class="doc"><div></div><article class="prose"><div class="todo"><p class="todo-h">This page is being written. Planned content:</p><ul><li>Real-robot builds</li><li>Simulation batch tests</li></ul></div>
+<nav class="tabs" aria-label="Results & Discussion"><span class="tabs-sec">Results & Discussion</span><a href="../results/results.html" aria-current="page">Results</a><a href="../results/discussion.html">Discussion</a></nav><header class="sec-head"><h1>Results</h1><p class="lede">What the system does on the real UR7e and in the digital twin: the capabilities it has, the structures it built, and how its perception and recovery performed.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
+<span class="wh-sec">Results & Discussion <em>1 / 2</em></span>
+<div class="wh-row"><details class="wh-pick"><summary>Results</summary><ol><li><a href="../results/results.html" aria-current="page"><i>1</i>Results</a></li><li><a href="../results/discussion.html"><i>2</i>Discussion</a></li></ol></details>
+<span class="wh-step"><span>‹</span><a href="../results/discussion.html" title="Discussion" aria-label="Discussion">›</a></span></div></div><p>On this page</p><ol><li><a href="#overview">Capabilities</a></li><li><a href="#builds">Real-robot builds</a></li><li><a href="#perception">Perception</a></li><li><a href="#recovery">Recovery after release</a></li><li><a href="#twin">Simulation</a></li></ol></aside><article class="prose"><section id="overview">
+  <h2><span class="n">1</span>Capabilities</h2>
+  <p>Every capability below runs from the same web interface and the same executor; the twin and the real robot differ only in what is behind the robot interface. The table marks where each one has been shown to work.</p>
+  <div class="table-wrap">
+    <table class="poses caps">
+      <thead><tr><th>Capability</th><th>Real robot</th><th>Twin</th></tr></thead>
+      <tbody>
+        <tr><td>Structure design with a live buildability and stability check</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Hand-eye, depth and table calibration from one marker</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Fingertip touch-off</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Scanning the table and telling thin from thick blocks</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Build order and collision-checked paths, planned before the arm moves</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Rehearsal of the build on the scanned table</td><td class="n">not applicable</td><td class="y">✓</td></tr>
+        <tr><td>Direct pick</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Knock-over pick for a lying target</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>In-hand turn, including standing a flat block upright</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Regrasp on the table and angled pick</td><td class="n">simulation only</td><td class="y">✓</td></tr>
+        <tr><td>Check after every release and repair of a tilted or shifted block</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Standing a knocked-over block back up</td><td class="y">✓</td><td class="y">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="builds">
+  <h2><span class="n">2</span>Real-robot builds</h2>
+  <p>With the final software version, the UR7e built complete structures from a scanned supply: the arm scanned the table, planned the build, placed every block and checked it, without manual help.</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Structure</th><th>Blocks</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Temple</td><td>10</td><td>Two storeys of upright posts carrying lying beams</td></tr>
+        <tr><td>Bridge</td><td>3</td><td>Two thick upright posts and one thin beam</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The recordings are on the <a href="../guide/demos.html">Demos</a> page.</p>
+</section>
+
+<section id="perception">
+  <h2><span class="n">3</span>Perception</h2>
+  <p>On recorded lab frames of the supply area, the overview scan found essentially all twelve thin and thick blocks on the mat. Whether a block is thin or thick is decided from its measured size, since an upright thin block and an upright thick block are both 50 mm tall and look alike from above (<a href="../implementation/perception.html">Perception</a>).</p>
+</section>
+
+<section id="recovery">
+  <h2><span class="n">4</span>Recovery after release</h2>
+  <p>After every release the wrist camera checks the block. Tilted, shifted, fallen and missing blocks were detected and repaired on the real robot, including a post knocked over by hand, which the arm found lying down and stood back up (<a href="../implementation/execution.html#repair">Execution &amp; Recovery</a>).</p>
+  <div class="vgrid">
+    <figure class="photo-slot video-slot">
+      <div class="slot">Video to be added: the real robot correcting a tilted block after release.</div>
+      <figcaption><b>Video 4-1.</b> Correcting a tilted block.</figcaption>
+    </figure>
+    <figure class="photo-slot video-slot">
+      <div class="slot">Video to be added: a post knocked over by hand and stood back up by the real robot.</div>
+      <figcaption><b>Video 4-2.</b> Restoring a knocked-over post.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="twin">
+  <h2><span class="n">5</span>Simulation</h2>
+  <p>In the twin, the six-block Capped double bridge was built from different supply layouts: blocks in rows, all standing, and some knocked down. The robot motion takes about 76 s when the blocks already rest in the poses the design needs, and about 101 s when three flat blocks first have to be knocked over from standing (<a href="../implementation/simulation.html">Simulation</a>).</p>
+</section>
 </article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../implementation/execution.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
 <g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
 <path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
-<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Execution & Recovery</b><small>Implementation · Placing, checking and repairing</small></span></a><a class="pcard next" href="../results/challenges.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Execution & Recovery</b><small>Implementation · Placing, checking and repairing</small></span></a><a class="pcard next" href="../results/discussion.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
 <g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
 <path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
-<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>Challenges</b><small>Problems met and how they were solved</small></span></a></nav>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>Discussion</b><small>Challenges, limitations and next steps</small></span></a></nav>
 </main>
 <footer class="foot"><div class="foot-in">
 <div class="foot-top">
 <div class="fbrand"><a class="fmark" href="../index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg><span>Domino Builder</span></a><p>A UR7e arm that autonomously builds 3D block structures designed by its user in the browser.</p>
 <a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source on GitHub</span></a></div>
-<nav class="fcol"><h3>Project</h3><ul><li><a href="../index.html">Introduction</a></li><li><a href="../guide/demos.html">Demos</a></li><li><a href="../guide/user-guide.html">User Guide</a></li><li><a href="../team.html">Team</a></li></ul></nav><nav class="fcol"><h3>Design</h3><ul><li><a href="../design/architecture.html">System Architecture</a></li><li><a href="../design/hardware.html">Hardware</a></li><li><a href="../design/decisions.html">Design Decisions</a></li></ul></nav><nav class="fcol"><h3>Implementation</h3><ul><li><a href="../implementation/calibration.html">Calibration</a></li><li><a href="../implementation/perception.html">Perception</a></li><li><a href="../implementation/planning.html">Planning</a></li><li><a href="../implementation/simulation.html">Simulation</a></li><li><a href="../implementation/execution.html">Execution & Recovery</a></li></ul></nav><nav class="fcol"><h3>Results & Discussion</h3><ul><li><a href="../results/results.html">Results</a></li><li><a href="../results/challenges.html">Challenges</a></li><li><a href="../results/future-work.html">Future Work</a></li></ul></nav>
+<nav class="fcol"><h3>Project</h3><ul><li><a href="../index.html">Introduction</a></li><li><a href="../guide/demos.html">Demos</a></li><li><a href="../guide/user-guide.html">User Guide</a></li><li><a href="../team.html">Team</a></li></ul></nav><nav class="fcol"><h3>Design</h3><ul><li><a href="../design/architecture.html">System Architecture</a></li><li><a href="../design/hardware.html">Hardware</a></li><li><a href="../design/decisions.html">Design Decisions</a></li></ul></nav><nav class="fcol"><h3>Implementation</h3><ul><li><a href="../implementation/calibration.html">Calibration</a></li><li><a href="../implementation/perception.html">Perception</a></li><li><a href="../implementation/planning.html">Planning</a></li><li><a href="../implementation/simulation.html">Simulation</a></li><li><a href="../implementation/execution.html">Execution & Recovery</a></li></ul></nav><nav class="fcol"><h3>Results & Discussion</h3><ul><li><a href="../results/results.html">Results</a></li><li><a href="../results/discussion.html">Discussion</a></li></ul></nav>
 </div>
 <div class="foot-bot"><div class="fcourse"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>

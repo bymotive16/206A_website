@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讨论 · Domino Builder</title>
+<meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css?v=a1b9c508">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="draft">中文讨论稿：内容定稿后再翻译成英文。 <a href="../../results/discussion.html">英文版</a></div>
+<header class="bar"><div class="bar-in">
+<a class="mark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
+<button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
+<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html">实现</a><a href="../../zh/results/results.html" aria-current="page">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
+</div></header>
+<main id="main">
+<nav class="tabs" aria-label="结果与讨论"><span class="tabs-sec">结果与讨论</span><a href="../../zh/results/results.html">结果</a><a href="../../zh/results/discussion.html" aria-current="page">讨论</a></nav><header class="sec-head"><h1>讨论</h1><p class="lede">塑造了这套系统的问题、它目前还做不到的事，以及下一步要做的工作。</p></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
+<span class="wh-sec">结果与讨论 <em>2 / 2</em></span>
+<div class="wh-row"><details class="wh-pick"><summary>讨论</summary><ol><li><a href="../../zh/results/results.html"><i>1</i>结果</a></li><li><a href="../../zh/results/discussion.html" aria-current="page"><i>2</i>讨论</a></li></ol></details>
+<span class="wh-step"><a href="../../zh/results/results.html" title="结果" aria-label="结果">‹</a><span>›</span></span></div></div><p>本页内容</p><ol><li><a href="#challenges">困难与解决</a></li><li><a href="#lessons">从失败中得到的经验</a></li><li><a href="#limits">局限</a></li><li><a href="#future">未来工作</a></li></ol></aside><article class="prose"><section id="challenges">
+  <h2><span class="n">1</span>困难与解决</h2>
+
+  <h3 id="c-clearance"><span class="sn">1.1</span>腕部周围空间狭小</h3>
+  <p>把平躺的积木立起来需要倾斜手腕，在这种姿态下，相机支架会靠近桌面、积木和机械臂本身。一旦碰撞，可能损坏相机或使标定失效。</p>
+  <p>规划世界中为支架建了模型并留出安全余量，肘关节限制在 155°，每个位姿在发送给机器人之前都经过碰撞检查，因此支架会碰到桌面的位姿会被提前排除（<a href="../implementation/planning.html#collision">规划</a>）。</p>
+
+  <h3 id="c-shift"><span class="sn">1.2</span>积木松开后移位，横梁遮挡下方支撑</h3>
+  <p>积木很少恰好落在松开的位置：手指张开时，它会滑动或倾斜几毫米。横梁放好后，还会挡住相机看它下面的立柱。</p>
+  <p>每次松开后都由相机检查积木，修复需要两个独立视角一致，松开时观察到的拖移在下一次放置中得到补偿，所有目标都以搭建板上的绝对坐标给出，因此误差不会传递给下一块积木（<a href="../implementation/execution.html#check">执行与恢复</a>）。</p>
+
+  <h3 id="c-window"><span class="sn">1.3</span>平躺薄积木的抓取窗口很窄</h3>
+  <p>平躺的薄积木只有 10 mm 高，指尖在抓住积木和碰到桌面之间只有约 0 到 4 mm 的窗口。夹爪长度的一点误差，要么抓不到积木，要么把手指压进桌面。</p>
+  <p>指尖触碰标定用腕部力传感器或手动接近，把夹爪长度与相机看到的桌面高度对应起来，并且每次相机标定后都要重做（<a href="../implementation/calibration.html#touch">标定</a>）。</p>
+
+  <h3 id="c-thin"><span class="sn">1.4</span>从上方区分薄积木和厚积木</h3>
+  <p>竖立时，薄积木和厚积木都高 50 mm，从上方看只在一个方向上相差 10 mm。</p>
+  <p>感知在高度图中测量每块积木的尺寸，根据这一测量而不是仅凭高度来判断薄厚（<a href="../implementation/perception.html">感知</a>）。</p>
+</section>
+
+<section id="lessons">
+  <h2><span class="n">2</span>从失败中得到的经验</h2>
+  <ul class="pts">
+    <li>在两次真机尝试中，有一次 10 mm 的薄立柱在松开后倒下。因此结构中的竖立立柱都使用 20 mm 的厚积木。</li>
+    <li>修复需要两个独立视角一致，这样一帧噪声不会触发可能破坏结构的重新抓取。</li>
+    <li>机械臂运动前先规划好整个抓取与放置。这会花一些规划时间，但积木永远不会在中途卡在夹爪里。</li>
+  </ul>
+</section>
+
+<section id="limits">
+  <h2><span class="n">3</span>局限</h2>
+  <ul class="pts">
+    <li>薄立柱不可靠，建议使用厚立柱。</li>
+    <li>可到达的供料区到离机器人底座约 0.9 m 为止。</li>
+    <li>在桌上重新抓取和倾斜抓取只在仿真中运行。</li>
+    <li>在供料区与搭建板之间掉落的积木不会被重新捡起，而是改用备用积木。</li>
+    <li>默认设置下，视角不明确时搭建会继续，因此一次错误的放置可能要到后面的检查才被发现。</li>
+    <li>感知需要干净的哑光垫子，供料积木之间至少相隔 2 cm；挨在一起的积木会被识别成一块。</li>
+    <li>孪生没有精确再现摩擦、粘滞和松开时的滑移，因此预演成功并不能保证真机放置也成功。</li>
+  </ul>
+</section>
+
+<section id="future">
+  <h2><span class="n">4</span>未来工作</h2>
+  <ul class="pts">
+    <li><b>实时避障。</b>对搭建过程中出现的物体作出反应，例如桌上突然掉下的一个插线板。</li>
+    <li><b>临时支撑。</b>在悬挑部分下方放置临时支撑，结构能自己站稳后再拆掉。</li>
+    <li><b>所有抓取方式上真机。</b>把重新抓取和倾斜抓取从孪生搬到 UR7e 上。</li>
+    <li><b>并行规划。</b>在放置当前积木的同时规划下一块。</li>
+  </ul>
+</section>
+</article></div><nav class="pager" aria-label="上一页与下一页"><a class="pcard prev" href="../../zh/results/results.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">上一页</span><b>结果</b><small>系统在真机和孪生中做到了什么</small></span></a><a class="pcard next" href="../../zh/team.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">下一页</span><b>团队</b><small>团队 · 成员与分工</small></span></a></nav>
+</main>
+<footer class="foot"><div class="foot-in">
+<div class="foot-top">
+<div class="fbrand"><a class="fmark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg><span>Domino Builder</span></a><p>一台 UR7e 机械臂，自主搭建用户在浏览器中设计的三维积木结构。</p>
+<a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub 源代码</span></a></div>
+<nav class="fcol"><h3>项目</h3><ul><li><a href="../../zh/index.html">项目介绍</a></li><li><a href="../../zh/guide/demos.html">演示</a></li><li><a href="../../zh/guide/user-guide.html">使用指南</a></li><li><a href="../../zh/team.html">团队</a></li></ul></nav><nav class="fcol"><h3>系统设计</h3><ul><li><a href="../../zh/design/architecture.html">系统架构</a></li><li><a href="../../zh/design/hardware.html">硬件</a></li><li><a href="../../zh/design/decisions.html">设计取舍</a></li></ul></nav><nav class="fcol"><h3>实现</h3><ul><li><a href="../../zh/implementation/calibration.html">标定</a></li><li><a href="../../zh/implementation/perception.html">感知</a></li><li><a href="../../zh/implementation/planning.html">规划</a></li><li><a href="../../zh/implementation/simulation.html">仿真</a></li><li><a href="../../zh/implementation/execution.html">执行与恢复</a></li></ul></nav><nav class="fcol"><h3>结果与讨论</h3><ul><li><a href="../../zh/results/results.html">结果</a></li><li><a href="../../zh/results/discussion.html">讨论</a></li></ul></nav>
+</div>
+<div class="foot-bot"><div class="fcourse"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span><b>EECS 206A，2026 秋季，第 24 组</b><br>加州大学伯克利分校</span></div><span class="fnames"><span>Xin Wen</span><span>Peihao Li</span><span>Zichao Liang</span><span>Shane Guo</span><span>Hao Jiang</span></span></div>
+</div></footer>
+<script>
+// highlight the section being read in the sidebar
+(function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var secs=Object.keys(map).map(function(id){return document.getElementById(id);});
+function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
+function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
+var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
+})();
+// play a guide clip only while it is on screen
+(function(){var vs=[].slice.call(document.querySelectorAll('figure.clip video'));if(!vs.length)return;
+if(!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){vs.forEach(function(v){v.controls=true;});return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.intersectionRatio>=0.6){v.play().catch(function(){});}else{v.pause();}});},{threshold:[0,0.6]});
+vs.forEach(function(v){io.observe(v);});})();
+(function(){document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+</script>
+</body>
+</html>

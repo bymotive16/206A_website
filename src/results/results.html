@@ -1,2 +1,67 @@
-<!--{"title": "Results", "section": "results", "page": "results"}-->
-<div class="todo"><p class="todo-h">This page is being written. Planned content:</p><ul><li>Real-robot builds</li><li>Simulation batch tests</li></ul></div>
+<!--{"title": "Results", "section": "results", "page": "results",
+"lede": "What the system does on the real UR7e and in the digital twin: the capabilities it has, the structures it built, and how its perception and recovery performed.",
+"toc": [["overview", "Capabilities"], ["builds", "Real-robot builds"], ["perception", "Perception"], ["recovery", "Recovery after release"], ["twin", "Simulation"]]}-->
+
+<section id="overview">
+  <h2><span class="n">1</span>Capabilities</h2>
+  <p>Every capability below runs from the same web interface and the same executor; the twin and the real robot differ only in what is behind the robot interface. The table marks where each one has been shown to work.</p>
+  <div class="table-wrap">
+    <table class="poses caps">
+      <thead><tr><th>Capability</th><th>Real robot</th><th>Twin</th></tr></thead>
+      <tbody>
+        <tr><td>Structure design with a live buildability and stability check</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Hand-eye, depth and table calibration from one marker</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Fingertip touch-off</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Scanning the table and telling thin from thick blocks</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Build order and collision-checked paths, planned before the arm moves</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Rehearsal of the build on the scanned table</td><td class="n">not applicable</td><td class="y">✓</td></tr>
+        <tr><td>Direct pick</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Knock-over pick for a lying target</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>In-hand turn, including standing a flat block upright</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Regrasp on the table and angled pick</td><td class="n">simulation only</td><td class="y">✓</td></tr>
+        <tr><td>Check after every release and repair of a tilted or shifted block</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>Standing a knocked-over block back up</td><td class="y">✓</td><td class="y">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="builds">
+  <h2><span class="n">2</span>Real-robot builds</h2>
+  <p>With the final software version, the UR7e built complete structures from a scanned supply: the arm scanned the table, planned the build, placed every block and checked it, without manual help.</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Structure</th><th>Blocks</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Temple</td><td>10</td><td>Two storeys of upright posts carrying lying beams</td></tr>
+        <tr><td>Bridge</td><td>3</td><td>Two thick upright posts and one thin beam</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The recordings are on the <a href="../guide/demos.html">Demos</a> page.</p>
+</section>
+
+<section id="perception">
+  <h2><span class="n">3</span>Perception</h2>
+  <p>On recorded lab frames of the supply area, the overview scan found essentially all twelve thin and thick blocks on the mat. Whether a block is thin or thick is decided from its measured size, since an upright thin block and an upright thick block are both 50 mm tall and look alike from above (<a href="../implementation/perception.html">Perception</a>).</p>
+</section>
+
+<section id="recovery">
+  <h2><span class="n">4</span>Recovery after release</h2>
+  <p>After every release the wrist camera checks the block. Tilted, shifted, fallen and missing blocks were detected and repaired on the real robot, including a post knocked over by hand, which the arm found lying down and stood back up (<a href="../implementation/execution.html#repair">Execution &amp; Recovery</a>).</p>
+  <div class="vgrid">
+    <figure class="photo-slot video-slot">
+      <div class="slot">Video to be added: the real robot correcting a tilted block after release.</div>
+      <figcaption><b>Video 4-1.</b> Correcting a tilted block.</figcaption>
+    </figure>
+    <figure class="photo-slot video-slot">
+      <div class="slot">Video to be added: a post knocked over by hand and stood back up by the real robot.</div>
+      <figcaption><b>Video 4-2.</b> Restoring a knocked-over post.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="twin">
+  <h2><span class="n">5</span>Simulation</h2>
+  <p>In the twin, the six-block Capped double bridge was built from different supply layouts: blocks in rows, all standing, and some knocked down. The robot motion takes about 76 s when the blocks already rest in the poses the design needs, and about 101 s when three flat blocks first have to be knocked over from standing (<a href="../implementation/simulation.html">Simulation</a>).</p>
+</section>

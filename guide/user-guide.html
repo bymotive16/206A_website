@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=e80de2b4">
+<link rel="stylesheet" href="../assets/css/site.css?v=a1b9c508">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,6 +34,10 @@
     <video src="../assets/guide/design.mp4" poster="../assets/guide/design.jpg" muted loop playsinline preload="none"></video>
     <figcaption><b>Clip 1-1.</b> Two upright thick blocks and a flat thin block on top, checked as buildable, then viewed in 3D. Sped up about 2×.</figcaption>
   </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: designing a structure in the web interface on the lab computer (structure design.gif).</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <dl class="opts">
     <dt>Upright, On edge, Flat</dt><dd>The three poses a block can take. Keys <kbd>U</kbd>, <kbd>S</kbd> and <kbd>F</kbd> select them, <kbd>R</kbd> rotates the next block by 90°, <kbd>Del</kbd> removes the selected one. Blocks snap to a 5 mm grid and to the edges and centres of their neighbours; dragging moves a placed block.</dd>
     <dt>Blocks on the table</dt><dd>Which block types are available: thin (10 mm), thick (20 mm) or both. With <i>mixed</i>, a second menu sets the material of the next block.</dd>
@@ -45,6 +49,10 @@
   <figure class="clip">
     <video src="../assets/guide/simulate.mp4" poster="../assets/guide/simulate.jpg" muted loop playsinline preload="none"></video>
     <figcaption><b>Clip 1-2.</b> The twin builds the design, sped up about 18×. The insets show the wrist camera and the build area.</figcaption>
+  </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: a simulation rollout recorded on the lab computer (simulation verification.gif).</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
   </figure>
   <dl class="opts">
     <dt>Generated blocks, Layout seed</dt><dd>How many blocks lie on the simulated table and where.</dd>
@@ -64,6 +72,10 @@
     <img src="../assets/guide/connect.jpg" alt="The Real robot tab after connecting: six green checks and the live wrist camera image">
     <figcaption><b>Figure 2-1.</b> Connected: the wrist camera image on the left, the first three steps on the right.</figcaption>
   </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the lab station after connecting: the UR7e, the wrist camera and the interface.</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <dl class="opts">
     <dt>Observe pose</dt><dd>Bring the arm to a pose where the gripper points straight down, 35 to 45 cm above the middle of the table, and press <b>Save current pose</b>. Every motion starts from here. The arm can be moved from the interface as well, using the keys <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to shift the view, <kbd>R</kbd> and <kbd>F</kbd> to raise and lower the camera and <kbd>Q</kbd> and <kbd>E</kbd> to turn it.</dd>
     <dt>Gripper</dt><dd>The lab gripper is a toggle, so the software only knows its state from its own commands. If the state shown is wrong, clicking it corrects it.</dd>
@@ -76,6 +88,10 @@
     <video src="../assets/guide/calibrate.mp4" poster="../assets/guide/calibrate.jpg" muted loop playsinline preload="none"></video>
     <figcaption><b>Clip 2-2.</b> Camera calibration, sped up about five times. The result appears under the button.</figcaption>
   </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the real arm looking at the marker from several views (calibration.gif).</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <dl class="opts">
     <dt>Marker</dt><dd>Any ArUco or AprilTag marker works. This clip uses a 150 mm marker; for another size, enter its measured side.</dd>
     <dt>Result</dt><dd>The median corner error over all views, the marker size estimated from the arm's own motion, the depth correction and the height and tilt of the table. If the views disagree, the panel says so and asks for a new calibration.</dd>
@@ -87,6 +103,10 @@
     <video src="../assets/guide/touch.mp4" poster="../assets/guide/touch.jpg" muted loop playsinline preload="none"></video>
     <figcaption><b>Clip 2-3.</b> Auto touch: the fingertips approach the table and confirm contact with the wrist force sensor. Sped up about 1.5×.</figcaption>
   </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the real fingertips touching the table during touch-off.</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <dl class="opts">
     <dt>Auto touch</dt><dd>Measures the table, approaches it and checks contact twice using the wrist force.</dd>
     <dt>Manual, without force sensor</dt><dd>Press <b>Approach only</b>, step down in 5, 1 or 0.2 mm steps until a sheet of paper is just pinched between the fingertips and the table, then press <b>Set</b>.</dd>
@@ -97,6 +117,10 @@
   <figure class="clip">
     <img src="../assets/guide/areas.jpg" alt="Editing the work areas on the camera image">
     <figcaption><b>Figure 2-4.</b> The build plate drawn on the camera image, with its position and angle in the panel.</figcaption>
+  </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the work areas drawn on the real camera image.</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
   </figure>
   <dl class="opts">
     <dt>Position by numbers</dt><dd>Base X, Base Y and yaw of the selected area can also be typed in or turned in 5° steps.</dd>
@@ -113,6 +137,10 @@
     <video src="../assets/guide/scan.mp4" poster="../assets/guide/scan.jpg" muted loop playsinline preload="none"></video>
     <figcaption><b>Clip 3-1.</b> Scanning the supply area and the build plate, sped up about 1.5×.</figcaption>
   </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the real arm scanning the table (work space scan.gif).</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <dl class="opts">
     <dt>Where to put the blocks</dt><dd>For direct picks, each block rests as it will in the structure; the Design tab lists the stock. With knock-over allowed, a standing block can also become a lying one.</dd>
   </dl>
@@ -126,6 +154,10 @@
     <video src="../assets/guide/execute.mp4" poster="../assets/guide/execute.jpg" muted loop playsinline preload="none"></video>
     <figcaption><b>Clip 3-3.</b> Executing the design, sped up about 8×. The wrist camera finds each block, a standing thin block is knocked over for the flat target, and every placement is checked. The settings are in the panel on the right.</figcaption>
   </figure>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the real robot building a structure and correcting a placement (build and correct.gif).</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <p class="opts-h" id="routes">Pick routes</p>
   <dl class="opts">
     <dt>Direct only</dt><dd>Every block already rests on the table as it will in the structure, and the arm picks and places it directly. The most reliable choice, but the blocks have to be laid out exactly.</dd>
@@ -133,6 +165,10 @@
     <dt>Direct, knock over, or turn in the hand</dt><dd>The arm picks a block with a tilted wrist and turns it into the required pose on the way, which also stands fallen blocks back up. The tilted wrist brings the camera bracket closer to the wrist, the table and the blocks, so this route is used with care.</dd>
     <dt>All (simulation only)</dt><dd>In addition, a block may be set down on the table and picked again from another side, and picked at an angle.</dd>
   </dl>
+  <figure class="photo-slot video-slot real-slot">
+    <div class="slot slot-short">Real-robot recording to be added: the in-hand turn standing a flat block upright on the real robot (flat to verticle.gif).</div>
+    <figcaption><b>Real robot.</b> Placeholder, to be decided.</figcaption>
+  </figure>
   <p class="opts-h">Other settings</p>
   <dl class="opts">
     <dt>Robot speed</dt><dd>60 % by default.</dd>
@@ -158,7 +194,7 @@
 <div class="foot-top">
 <div class="fbrand"><a class="fmark" href="../index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg><span>Domino Builder</span></a><p>A UR7e arm that autonomously builds 3D block structures designed by its user in the browser.</p>
 <a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Source on GitHub</span></a></div>
-<nav class="fcol"><h3>Project</h3><ul><li><a href="../index.html">Introduction</a></li><li><a href="../guide/demos.html">Demos</a></li><li><a href="../guide/user-guide.html">User Guide</a></li><li><a href="../team.html">Team</a></li></ul></nav><nav class="fcol"><h3>Design</h3><ul><li><a href="../design/architecture.html">System Architecture</a></li><li><a href="../design/hardware.html">Hardware</a></li><li><a href="../design/decisions.html">Design Decisions</a></li></ul></nav><nav class="fcol"><h3>Implementation</h3><ul><li><a href="../implementation/calibration.html">Calibration</a></li><li><a href="../implementation/perception.html">Perception</a></li><li><a href="../implementation/planning.html">Planning</a></li><li><a href="../implementation/simulation.html">Simulation</a></li><li><a href="../implementation/execution.html">Execution & Recovery</a></li></ul></nav><nav class="fcol"><h3>Results & Discussion</h3><ul><li><a href="../results/results.html">Results</a></li><li><a href="../results/challenges.html">Challenges</a></li><li><a href="../results/future-work.html">Future Work</a></li></ul></nav>
+<nav class="fcol"><h3>Project</h3><ul><li><a href="../index.html">Introduction</a></li><li><a href="../guide/demos.html">Demos</a></li><li><a href="../guide/user-guide.html">User Guide</a></li><li><a href="../team.html">Team</a></li></ul></nav><nav class="fcol"><h3>Design</h3><ul><li><a href="../design/architecture.html">System Architecture</a></li><li><a href="../design/hardware.html">Hardware</a></li><li><a href="../design/decisions.html">Design Decisions</a></li></ul></nav><nav class="fcol"><h3>Implementation</h3><ul><li><a href="../implementation/calibration.html">Calibration</a></li><li><a href="../implementation/perception.html">Perception</a></li><li><a href="../implementation/planning.html">Planning</a></li><li><a href="../implementation/simulation.html">Simulation</a></li><li><a href="../implementation/execution.html">Execution & Recovery</a></li></ul></nav><nav class="fcol"><h3>Results & Discussion</h3><ul><li><a href="../results/results.html">Results</a></li><li><a href="../results/discussion.html">Discussion</a></li></ul></nav>
 </div>
 <div class="foot-bot"><div class="fcourse"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>

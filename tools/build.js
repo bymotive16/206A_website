@@ -35,8 +35,7 @@ const SECTIONS = [
     { id: "execution", name: "Execution & Recovery", href: "implementation/execution.html" } ] },
   { id: "results", name: "Results & Discussion", pages: [
     { id: "results", name: "Results", href: "results/results.html" },
-    { id: "challenges", name: "Challenges", href: "results/challenges.html" },
-    { id: "future-work", name: "Future Work", href: "results/future-work.html" } ] },
+    { id: "discussion", name: "Discussion", href: "results/discussion.html" } ] },
   { id: "team", name: "Team", pages: [{ id: "team", name: "Team", href: "team.html" }] },
 ];
 // cache busting: browsers keep site.css for a while; a content hash in the URL forces a fresh copy
@@ -47,7 +46,7 @@ const ORDER = SECTIONS.flatMap(s => s.pages.map(p => ({ ...p, section: s })));
 const ZH = { "Introduction": "项目介绍", "Demos": "演示", "User Guide": "使用指南", "Demonstrations": "演示",
   "Design": "系统设计", "System Architecture": "系统架构", "Hardware": "硬件", "Design Decisions": "设计取舍",
   "Implementation": "实现", "Calibration": "标定", "Perception": "感知", "Planning": "规划", "Simulation": "仿真",
-  "Execution & Recovery": "执行与恢复", "Results & Discussion": "结果与讨论", "Results": "结果", "Challenges": "困难与解决",
+  "Execution & Recovery": "执行与恢复", "Results & Discussion": "结果与讨论", "Results": "结果", "Discussion": "讨论", "Challenges": "困难与解决",
   "Future Work": "未来工作", "Team": "团队" };
 
 // one line per page for the previous / next cards
@@ -63,8 +62,8 @@ const BLURB = {
   "planning": ["Build order, inverse kinematics and paths", "搭建顺序、逆运动学与路径"],
   "simulation": ["The digital twin, rehearsals and batch tests", "数字孪生、预演与批量测试"],
   "execution": ["Placing, checking and repairing", "放置、检查与修复"],
-  "results": ["What the system achieved, in numbers", "系统实际达到的效果"],
-  "challenges": ["Problems met and how they were solved", "遇到的问题与解决方法"],
+  "results": ["What the system does on the real robot and in the twin", "系统在真机和孪生中做到了什么"],
+  "discussion": ["Challenges, limitations and next steps", "困难、局限与下一步"],
   "future-work": ["What we would do next", "下一步的工作"],
   "team": ["Who built what", "成员与分工"],
 };

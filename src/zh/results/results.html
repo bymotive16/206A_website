@@ -1,2 +1,67 @@
-<!--{"title": "结果", "section": "results", "page": "results"}-->
-<div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>真机搭建结果</li><li>仿真批量测试</li></ul></div>
+<!--{"title": "结果", "section": "results", "page": "results",
+"lede": "系统在真实 UR7e 和数字孪生中做到了什么：具备哪些能力、搭成了哪些结构，以及感知和恢复的表现。",
+"toc": [["overview", "能力"], ["builds", "真机搭建"], ["perception", "感知"], ["recovery", "放置后的恢复"], ["twin", "仿真"]]}-->
+
+<section id="overview">
+  <h2><span class="n">1</span>能力</h2>
+  <p>下表中的每项能力都由同一个网页界面和同一个执行器驱动；孪生与真机的区别只在机器人接口背后。表中标明了每项能力在哪里得到验证。</p>
+  <div class="table-wrap">
+    <table class="poses caps">
+      <thead><tr><th>能力</th><th>真机</th><th>孪生</th></tr></thead>
+      <tbody>
+        <tr><td>结构设计，实时检查可搭建性与稳定性</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>用一个标定板完成手眼、深度与桌面标定</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>指尖触碰标定</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>扫描桌面并区分薄、厚积木</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>在机械臂运动前规划搭建顺序和经过碰撞检查的路径</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>在扫描到的桌面上预演搭建</td><td class="n">不适用</td><td class="y">✓</td></tr>
+        <tr><td>直接抓取</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>推倒后抓取，用于平躺的目标</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>手中翻转，包括把平躺的积木立起来</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>在桌上重新抓取与倾斜抓取</td><td class="n">仅仿真</td><td class="y">✓</td></tr>
+        <tr><td>每次松开后检查，修复倾斜或移位的积木</td><td class="y">✓</td><td class="y">✓</td></tr>
+        <tr><td>把被推倒的积木重新立起来</td><td class="y">✓</td><td class="y">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="builds">
+  <h2><span class="n">2</span>真机搭建</h2>
+  <p>使用最终版本的软件，UR7e 从扫描到的供料开始搭完了完整的结构：机械臂扫描桌面、规划搭建、放置并检查每块积木，全程无需人工帮助。</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>结构</th><th>积木</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>Temple</td><td>10</td><td>两层竖立的立柱承载平躺的横梁</td></tr>
+        <tr><td>桥</td><td>3</td><td>两根竖立的厚立柱和一根薄横梁</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>录像见<a href="../guide/demos.html">演示</a>页。</p>
+</section>
+
+<section id="perception">
+  <h2><span class="n">3</span>感知</h2>
+  <p>在录制的供料区实验画面上，总览扫描几乎找到了垫子上全部十二块薄、厚积木。竖立的薄积木和厚积木都高 50 mm，从上方看很相似，因此薄厚由测得的尺寸判断（<a href="../implementation/perception.html">感知</a>）。</p>
+</section>
+
+<section id="recovery">
+  <h2><span class="n">4</span>放置后的恢复</h2>
+  <p>每次松开后，腕部相机都会检查积木。倾斜、移位、倒下和缺失的积木都在真机上被检测出并修复，包括一根被人手推倒的立柱：机械臂发现它倒在桌上，并把它重新立起来（<a href="../implementation/execution.html#repair">执行与恢复</a>）。</p>
+  <div class="vgrid">
+    <figure class="photo-slot video-slot">
+      <div class="slot">视频待补：真机在松开后纠正一块倾斜的积木。</div>
+      <figcaption><b>视频 4-1</b>纠正倾斜的积木。</figcaption>
+    </figure>
+    <figure class="photo-slot video-slot">
+      <div class="slot">视频待补：立柱被人手推倒，真机把它重新立起来。</div>
+      <figcaption><b>视频 4-2</b>恢复被推倒的立柱。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="twin">
+  <h2><span class="n">5</span>仿真</h2>
+  <p>在孪生中，六块积木的 Capped double bridge 从不同的供料摆放中搭成：成排摆放、全部竖立，以及部分被推倒。积木已按设计所需的姿态摆放时，机器人运动约需 76 s；需要先把三块竖立的积木推倒成平躺时，约需 101 s（<a href="../implementation/simulation.html">仿真</a>）。</p>
+</section>

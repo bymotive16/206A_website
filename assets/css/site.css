@@ -961,3 +961,12 @@ table.poses td { padding: 0.85rem 1.2rem; }
 .prose p.notice-red { margin: 0 0 3.2rem; color: #b3261e; font-weight: 700; font-size: 1.12rem; line-height: 1.6; font-family: var(--sans); }
 .prose p.opts-h { margin: 2.4rem 0 0; font-family: var(--sans); font-weight: 700; font-size: 1.14rem; color: #1b1f25; }
 .prose p.opts-h + dl.opts { margin-top: 1rem; }
+.prose figure.real-slot { margin: 1rem 0 2rem; }
+.prose figure.real-slot .slot { border-style: dashed; }
+.prose figure.real-slot .slot { aspect-ratio: auto !important; min-height: 9.5rem; flex-direction: row; gap: 1.1rem; padding: 1.4rem 2rem; border: 1.5px dashed #c3cad3; background: #f7f8fa; }
+.prose figure.real-slot .slot::before { width: 2.6rem; height: 2.6rem; }
+/* capability table */
+.prose table.caps td.y, .prose table.caps td.n { text-align: center; width: 9rem; }
+.prose table.caps th:nth-child(2), .prose table.caps th:nth-child(3) { text-align: center; width: 9rem; }
+.prose table.caps td.y { color: #1d6a47; font-weight: 700; font-size: 1.15rem; }
+.prose table.caps td.n { color: #8a6a2a; font-size: 0.95rem; font-style: italic; }
