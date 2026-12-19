@@ -1,6 +1,6 @@
 <!--{"title": "Calibration", "section": "implementation", "page": "calibration",
 "lede": "Calibration expresses the camera, the fingertips, the table and the work areas in the robot base frame. It runs once per table and hardware, from the web interface, and takes a few minutes. During every build a small marker at a corner of the build area checks that this frame still holds.",
-"tags": [["Markers", ["150 mm course marker", "50 mm corner marker"]], ["Sensors", ["Wrist RealSense", "Wrist force"]], ["Tools", ["OpenCV", "NumPy"]]],
+"tags": [["Markers", ["Course marker", "50 mm corner marker"]], ["Sensors", ["Wrist RealSense", "Wrist force"]], ["Tools", ["OpenCV", "NumPy"]]],
 "toc": [["handeye", "Hand-eye calibration"], ["depth", "Depth scale and table plane"], ["touch", "Fingertip touch-off"], ["areas", "Work areas"], ["corner", "Corner marker check"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
@@ -20,7 +20,7 @@
 
 <section id="handeye">
   <h2><span class="n">1</span>Hand-eye calibration</h2>
-  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The 150&nbsp;mm course marker lying on the table, seen from about 15 wrist poses, and the joint angles of each pose</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Camera pose in the flange frame \(X\), marker pose in the base frame \(B\), and the marker side measured by the arm</p></div></div>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>A marker lying on the table (the course marker, 150&nbsp;mm by default; its side is set in the web interface), seen from about 15 wrist poses, and the joint angles of each pose</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Camera pose in the flange frame \(X\), marker pose in the base frame \(B\), and the marker side measured by the arm</p></div></div>
   <figure class="photo">
     <img src="../assets/img/lab_calibration.jpg" alt="Hand-eye calibration in the lab">
     <figcaption><b>Figure 1-1.</b> Hand-eye calibration in the lab. The wrist camera looks at the course marker on the table; the monitor shows its image.</figcaption>
@@ -30,7 +30,7 @@
     <li><b>Fifteen views, chosen automatically.</b> The arm starts above the marker, makes eight small wrist turns (±22° about the tool axis, 8–9° about the other two), then moves to six views around the marker at 14–27° of tilt, different distances and camera rolls up to ±45°. Up to three reserve views replace views that lose the marker.</li>
     <li><b>Rough estimate.</b> The start view and the wrist turns give a first solution of the hand-eye equation <a class="cite" href="#refs">[3]</a> (Eq. 1-1). Four closed-form solvers in OpenCV are tried and the one whose marker poses agree best is kept; each view is also left out once, so a single view with the wrong planar pose cannot spoil the result. This estimate aims the six views around the marker.</li>
     <li><b>Joint refinement.</b> All views are then fitted together by Levenberg–Marquardt <a class="cite" href="#refs">[4]</a> on the corner reprojection error (Eq. 1-2), with Huber weights <a class="cite" href="#refs">[5]</a>: corners affected by glare, a print that is not quite flat or a slight sag of the arm lose influence, and no view is discarded.</li>
-    <li><b>The arm measures the marker.</b> The marker side is a thirteenth unknown. The arm moves the camera by known distances, so a wrongly entered side cannot be explained by any camera pose, and the fit returns the side that agrees with the arm's motion. The side may be left blank in the interface; depth then provides the starting value.</li>
+    <li><b>The arm measures the marker.</b> The marker side is a thirteenth unknown. The arm moves the camera by known distances, so a wrongly entered side cannot be explained by any camera pose, and the fit returns the side that agrees with the arm's motion. The side entered in the web interface is therefore only a starting value; if it is left blank, depth provides one.</li>
   </ul>
   <div class="eq">
     <p class="eq-h"><span>Eq. 1-1</span>Hand-eye relation for view \(i\)</p>
@@ -98,13 +98,14 @@
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>A point on the table, the depth image, the wrist force signal</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>True length from the flange to the fingertips \(L\)</p></div></div>
   <ul class="pts">
     <li><b>Measure the surface as the build does.</b> The camera measures the table height at the chosen point from the same scan height used during builds, and the arm brings the fingertips 5&nbsp;cm above it with the tool pointing straight down.</li>
-    <li><b>Two touches.</b> The fingertips descend at 5&nbsp;mm/s until the wrist force changes by 8&nbsp;N, back off 3&nbsp;mm and touch again at 1&nbsp;mm/s. The two contacts must agree within 1.5&nbsp;mm; if nothing is felt within 35&nbsp;mm below the expected surface, the search stops and nothing is changed.</li>
-    <li><b>Errors cancel.</b> The gripper length is the flange height at contact minus the surface height seen by the camera (Eq. 3-1). Picks and places use the same two quantities, so a small remaining depth error cancels instead of adding up. Without a force signal, the fingertips can be jogged down by hand.</li>
+    <li><b>Two modes.</b> When the wrist force sensor is available the touch-off is automatic, as described next. When it is not, the operator jogs the fingertips down by hand until they touch the table, and the same length is computed from that pose.</li>
+    <li><b>Automatic touch-off.</b> The fingertips descend at 5&nbsp;mm/s until the wrist force changes by 8&nbsp;N, back off 3&nbsp;mm and touch again at 1&nbsp;mm/s. The two contacts must agree within 1.5&nbsp;mm; if nothing is felt within 35&nbsp;mm below the expected surface, the search stops and nothing is changed.</li>
+    <li><b>Errors cancel.</b> The gripper length is the flange height at contact minus the surface height seen by the camera (Eq. 3-1). Picks and places use the same two quantities, so a small remaining depth error cancels instead of adding up.</li>
   </ul>
   <div class="eq">
     <p class="eq-h"><span>Eq. 3-1</span>Gripper length from contact</p>
     <div class="eq-body">\[ L = z_f(\mathbf q_c) - z_s, \qquad \Delta L = L - \left(L_{\text{body}} + L_{\text{finger}}\right) \]</div>
-    <dl class="eq-legend"><div><dt>\(z_f(\mathbf q_c)\)</dt><dd>flange height at the slow contact, from the joint angles</dd></div><div><dt>\(z_s\)</dt><dd>surface height measured by the camera</dd></div><div><dt>\(\Delta L\)</dt><dd>correction to the nominal gripper and finger length</dd></div></dl>
+    <dl class="eq-legend"><div><dt>\(z_f(\mathbf q_c)\)</dt><dd>flange height at contact (the slow touch, or the jogged pose), from the joint angles</dd></div><div><dt>\(z_s\)</dt><dd>surface height measured by the camera</dd></div><div><dt>\(\Delta L\)</dt><dd>correction to the nominal gripper and finger length</dd></div></dl>
   </div>
   <ul class="chips"><li>Search 5&nbsp;mm/s</li><li>Confirm 1&nbsp;mm/s</li><li>Force step 8&nbsp;N</li><li>Agreement 1.5&nbsp;mm</li></ul>
 </section>

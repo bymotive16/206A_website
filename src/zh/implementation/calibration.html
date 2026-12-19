@@ -1,6 +1,6 @@
 <!--{"title": "标定", "section": "implementation", "page": "calibration",
 "lede": "标定把相机、指尖、桌面和工作区域统一到机械臂基座坐标系中。每张桌子、每套硬件只需标定一次，全部在网页界面中完成，耗时几分钟。每次搭建过程中，搭建区角上的小标记会检查这一坐标系是否仍然成立。",
-"tags": [["标记", ["150 mm 课程标记", "50 mm 角标记"]], ["传感器", ["腕部 RealSense", "腕部力传感器"]], ["工具", ["OpenCV", "NumPy"]]],
+"tags": [["标记", ["课程标记", "50 mm 角标记"]], ["传感器", ["腕部 RealSense", "腕部力传感器"]], ["工具", ["OpenCV", "NumPy"]]],
 "toc": [["handeye", "手眼标定"], ["depth", "深度尺度与桌面平面"], ["touch", "指尖触碰标定"], ["areas", "工作区域"], ["corner", "角标记检查"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
@@ -20,7 +20,7 @@
 
 <section id="handeye">
   <h2><span class="n">1</span>手眼标定</h2>
-  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>平放在桌面上的 150&nbsp;mm 课程标记，从约 15 个手腕位姿拍摄的图像，以及各位姿的关节角</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>相机在法兰坐标系中的位姿 \(X\)、标记在基座坐标系中的位姿 \(B\)，以及由机械臂测得的标记边长</p></div></div>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>平放在桌面上的标记（课程标记，默认 150&nbsp;mm，边长在网页界面中设置），从约 15 个手腕位姿拍摄的图像，以及各位姿的关节角</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>相机在法兰坐标系中的位姿 \(X\)、标记在基座坐标系中的位姿 \(B\)，以及由机械臂测得的标记边长</p></div></div>
   <figure class="photo">
     <img src="../../assets/img/lab_calibration.jpg" alt="实验室中的手眼标定">
     <figcaption><b>图 1-1</b>实验室中的手眼标定。腕部相机对准桌面上的课程标记，显示器上是相机图像。</figcaption>
@@ -30,7 +30,7 @@
     <li><b>自动选取约十五个视角。</b>机械臂从标记上方出发，先做八次小幅手腕转动（绕工具轴 ±22°，绕另外两轴 8–9°），再移动到标记周围的六个视角，倾角 14–27°，距离不同，相机滚转最大 ±45°。若某些视角丢失标记，最多用三个备用视角替补。</li>
     <li><b>粗略估计。</b>起始视角与手腕转动给出手眼方程 <a class="cite" href="#refs">[3]</a> 的初始解（式 1-1）。依次尝试 OpenCV 中的四种解析解法，保留标记位姿最一致的一个；每个视角还会被单独剔除一次，避免某一视角的平面位姿取错而影响结果。该估计用于规划标记周围的六个视角。</li>
     <li><b>联合优化。</b>随后对全部视角的角点重投影误差做 Levenberg–Marquardt 优化 <a class="cite" href="#refs">[4]</a>（式 1-2），并使用 Huber 权重 <a class="cite" href="#refs">[5]</a>：受反光、打印纸不够平整或机械臂轻微下垂影响的角点权重降低，但不丢弃任何视角。</li>
-    <li><b>由机械臂测量标记。</b>标记边长作为第十三个未知量。机械臂移动相机的距离是已知的，输入错误的边长无法用任何相机位姿解释，因此优化结果给出与机械臂运动一致的边长。界面中边长可以留空，此时由深度提供初值。</li>
+    <li><b>由机械臂测量标记。</b>标记边长作为第十三个未知量。机械臂移动相机的距离是已知的，输入错误的边长无法用任何相机位姿解释，因此优化结果给出与机械臂运动一致的边长。因此网页界面中填写的边长只是初值；留空时由深度提供初值。</li>
   </ul>
   <div class="eq">
     <p class="eq-h"><span>式 1-1</span>视角 \(i\) 的手眼关系</p>
@@ -98,13 +98,14 @@
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>桌面上的一点、深度图、腕部力信号</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>法兰到指尖的真实长度 \(L\)</p></div></div>
   <ul class="pts">
     <li><b>按搭建时的方式测量表面。</b>相机从搭建时使用的同一扫描高度测量选定点的桌面高度，机械臂再将指尖移到其上方 5&nbsp;cm，工具竖直朝下。</li>
-    <li><b>两次触碰。</b>指尖以 5&nbsp;mm/s 下降，直到腕部力变化达到 8&nbsp;N，后退 3&nbsp;mm，再以 1&nbsp;mm/s 第二次触碰。两次接触的位置须相差 1.5&nbsp;mm 以内；若在预期表面以下 35&nbsp;mm 内没有接触，则停止搜索，不做任何修改。</li>
-    <li><b>误差相互抵消。</b>夹爪长度等于接触时的法兰高度减去相机测得的表面高度（式 3-1）。抓取与放置使用的正是这两个量，因此残余的深度误差会相互抵消，而不是叠加。没有力信号时，也可以手动点动指尖下降。</li>
+    <li><b>两种方式。</b>腕部力传感器可用时，触碰标定自动完成，过程如下。不可用时，由操作员手动点动指尖下降至接触桌面，用该位姿按同样方式计算长度。</li>
+    <li><b>自动触碰。</b>指尖以 5&nbsp;mm/s 下降，直到腕部力变化达到 8&nbsp;N，后退 3&nbsp;mm，再以 1&nbsp;mm/s 第二次触碰。两次接触的位置须相差 1.5&nbsp;mm 以内；若在预期表面以下 35&nbsp;mm 内没有接触，则停止搜索，不做任何修改。</li>
+    <li><b>误差相互抵消。</b>夹爪长度等于接触时的法兰高度减去相机测得的表面高度（式 3-1）。抓取与放置使用的正是这两个量，因此残余的深度误差会相互抵消，而不是叠加。</li>
   </ul>
   <div class="eq">
     <p class="eq-h"><span>式 3-1</span>由接触求夹爪长度</p>
     <div class="eq-body">\[ L = z_f(\mathbf q_c) - z_s, \qquad \Delta L = L - \left(L_{\text{body}} + L_{\text{finger}}\right) \]</div>
-    <dl class="eq-legend"><div><dt>\(z_f(\mathbf q_c)\)</dt><dd>慢速接触时的法兰高度，由关节角求得</dd></div><div><dt>\(z_s\)</dt><dd>相机测得的表面高度</dd></div><div><dt>\(\Delta L\)</dt><dd>相对夹爪与手指名义长度的修正量</dd></div></dl>
+    <dl class="eq-legend"><div><dt>\(z_f(\mathbf q_c)\)</dt><dd>接触时的法兰高度（慢速触碰或手动点动到位时），由关节角求得</dd></div><div><dt>\(z_s\)</dt><dd>相机测得的表面高度</dd></div><div><dt>\(\Delta L\)</dt><dd>相对夹爪与手指名义长度的修正量</dd></div></dl>
   </div>
   <ul class="chips"><li>搜索 5&nbsp;mm/s</li><li>确认 1&nbsp;mm/s</li><li>力变化 8&nbsp;N</li><li>一致性 1.5&nbsp;mm</li></ul>
 </section>

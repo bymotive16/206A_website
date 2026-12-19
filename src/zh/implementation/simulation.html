@@ -1,2 +1,141 @@
-<!--{"title": "仿真", "section": "implementation", "page": "simulation"}-->
-<div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>MuJoCo 数字孪生</li><li>立体深度噪声模型</li><li>故障注入测试</li></ul></div>
+<!--{"title": "仿真", "section": "implementation", "page": "simulation",
+"lede": "工作单元的 MuJoCo 模型与真机运行同一套程序：相同的感知、规划与执行代码，通过相同的机器人接口。每次真机搭建前，都先在这一数字孪生中、用从真实桌面扫描到的积木预演；批量测试则在多个设计上检验系统在标定误差与传感器噪声下的表现。",
+"tags": [["模型", ["MuJoCo", "UR7e", "Hand-E"]], ["传感器", ["渲染 RGB-D", "接触力"]], ["用途", ["预演", "批量测试"]]],
+"toc": [["worlds", "同一模型的三个场景"], ["physics", "孪生中的物理"], ["camera", "仿真深度相机"], ["mismatch", "不知道真值的孪生"], ["rehearsal", "真机搭建前的预演"], ["batch", "批量测试"]]}-->
+
+<section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
+  <h2>流程总览</h2>
+  <p class="pipe-group">构建孪生</p>
+  <ol class="pipe noimg">
+    <li><a href="#worlds"><span class="pn">1</span><b>同一模型，三个场景</b><small>物理、规划、仅夹爪</small></a></li>
+    <li><a href="#physics"><span class="pn">2</span><b>物理</b><small>执行器、接触、腕部力</small></a></li>
+    <li><a href="#camera"><span class="pn">3</span><b>深度相机</b><small>双目伪影与噪声</small></a></li>
+  </ol>
+  <p class="pipe-group">使用孪生</p>
+  <ol class="pipe noimg">
+    <li><a href="#mismatch"><span class="pn">4</span><b>隐藏真值</b><small>仿真中同样需要标定</small></a></li>
+    <li><a href="#rehearsal"><span class="pn">5</span><b>预演</b><small>真机搭建的前提</small></a></li>
+    <li><a href="#batch"><span class="pn">6</span><b>批量测试</b><small>多个设计，含扰动</small></a></li>
+  </ol>
+</section>
+
+<section id="worlds">
+  <h2><span class="n">1</span>同一模型的三个场景</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>机械臂、夹爪与相机支架的尺寸，积木类型，桌面</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>由同一描述生成的三个 MuJoCo 模型 <a class="cite" href="#refs">[1]</a></p></div></div>
+  <ul class="pts">
+    <li><b>同一个构建函数。</b>一个函数组装 UR7e、带手指的 Hand-E、相机支架、桌面与积木，并生成同一几何的三个版本。因此对任何部件的修改，例如实测的支架尺寸，都会同时作用于仿真、规划与抓取检查。</li>
+    <li><b>世界坐标系。</b>所有模型的世界坐标系都是机器人的 <code>base_link</code>，位姿在孪生、规划器与真机之间传递时无需转换。</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>场景</th><th>包含内容</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>物理场景</td><td>带执行器的机械臂、夹爪、作为自由刚体的积木、渲染相机</td><td>仿真机器人：预演与批量测试</td></tr>
+        <tr><td>规划场景</td><td>按关节角摆放的机械臂、夹爪与支架；按估计位姿摆放的积木；不含动力学</td><td>仿真机器人<em>与</em>真机共用的碰撞检测（<a href="planning.html#collision">规划第 5 节</a>）</td></tr>
+        <tr><td>夹爪场景</td><td>自由浮动的夹爪与积木，不含机械臂</td><td>毫秒级的抓取与搭建顺序检查（<a href="planning.html#order">规划第 2 节</a>）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="physics">
+  <h2><span class="n">2</span>孪生中的物理</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>执行器给出的关节轨迹与夹爪指令</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>与真机报告形式相同的关节角、积木位姿、夹爪状态与腕部力</p></div></div>
+  <ul class="pts">
+    <li><b>机械臂与夹爪。</b>每个关节通过限力执行器跟踪指令位置与速度。夹爪的最大夹持力为 40&nbsp;N；手指在完全闭合前停止时报告“已夹住”，与 Hand-E 的物体检测一致。</li>
+    <li><b>积木与接触。</b>积木为按实测尺寸与质量建模的长方体。接触摩擦系数 0.4，并包含扭转摩擦，用于抵抗积木绕两指尖连线的转动。</li>
+    <li><b>求解器。</b>时间步长 2&nbsp;ms，implicit-fast 积分，椭圆摩擦锥，阻抗比 10，三次 no-slip 迭代，以减少静止接触中的滑移，避免叠放的积木缓慢蠕动。</li>
+    <li><b>腕部力。</b>仿真力传感器对作用在夹爪与手指上的所有接触力求和（式 2-1）。夹住积木时两个手指的力相互抵消，剩下的是积木或手指推压外物的力，这正是真实腕部传感器去除工具重量后测得的量。受力保护运动在该力的变化连续两步超过阈值时停止。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 2-1</span>仿真腕部力与接触停止</p>
+    <div class="eq-body">\[ \mathbf f(t) = \sum_{c \,\in\, \mathcal C_g(t)} \mathbf f_c, \qquad \left\| \mathbf f(t) - \mathbf f(t_0) \right\| > F \ \text{连续两步时停止} \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathcal C_g(t)\)</dt><dd>夹爪或手指与其他物体之间的接触</dd></div><div><dt>\(\mathbf f_c\)</dt><dd>世界坐标系中作用在夹爪一侧的接触力</dd></div><div><dt>\(t_0\)</dt><dd>受力保护运动的起始时刻</dd></div><div><dt>\(F\)</dt><dd>力阈值，例如触碰标定时为 8&nbsp;N</dd></div></dl>
+  </div>
+  <ul class="chips"><li>时间步长 2&nbsp;ms</li><li>摩擦系数 0.4</li><li>夹持力 40&nbsp;N</li><li>No-slip 迭代 3 次</li></ul>
+</section>
+
+<section id="camera">
+  <h2><span class="n">3</span>仿真深度相机</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>腕部相机渲染的彩色图像与精确深度，640&nbsp;×&nbsp;480</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>带有主动双目相机伪影的深度图</p></div></div>
+  <ul class="pts">
+    <li><b>为何要降质。</b>精确的渲染深度会让感知在仿真中通过、在真实相机上失败。降质再现了感知所针对的伪影，这些伪影在 RealSense D400 系列的文献 <a class="cite" href="#refs">[2]</a> 中有描述。</li>
+    <li><b>边缘外扩。</b>在双目匹配窗口内较近的表面占优，因此前景边缘向外扩展最多 2 个像素，轮廓参差。</li>
+    <li><b>遮挡阴影。</b>第二个成像器位于侧方 5&nbsp;cm 处。若更靠近相机、且位于该侧的物体在第二幅图像中遮住同一位置，该像素便失去深度（式 3-1），形成真实积木旁可见的缺失深度带。</li>
+    <li><b>边缘、空洞与噪声。</b>深度阶跃超过 6&nbsp;mm 处的相邻像素以 0.6 的概率丢失，所有像素中 0.4% 随机丢失，其余深度加入随距离平方增长的高斯噪声，并取整到 1&nbsp;mm（式 3-2）。</li>
+    <li><b>漂移的相机。</b>深度还可以按 \(a_1 z + a_2 z^2\) 缩放，即标定所修正的同一误差模型（<a href="calibration.html#depth">标定第 2 节</a>）。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 3-1</span>第二成像器造成的遮挡</p>
+    <div class="eq-body">\[ x'(u) = u - \frac{f B}{z(u)}, \qquad \text{若 } x'(u) > \min_{v > u} x'(v) + 0.5 \text{，则像素 } u \text{ 丢失} \]</div>
+    <dl class="eq-legend"><div><dt>\(u, v\)</dt><dd>同一图像行中的像素列</dd></div><div><dt>\(f, B\)</dt><dd>以像素计的焦距与双目基线，5&nbsp;cm</dd></div><div><dt>\(x'(u)\)</dt><dd>像素 \(u\) 在第二幅图像中的位置</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>式 3-2</span>深度噪声与量化</p>
+    <div class="eq-body">\[ \tilde z = \operatorname{round}_{1\,\text{mm}}\!\left( z + \varepsilon\, \sigma_0 \left(\frac{z}{0.4\ \text{m}}\right)^{2} \right), \qquad \varepsilon \sim \mathcal N(0, 1), \quad \sigma_0 = 0.8\ \text{mm} \]</div>
+    <dl class="eq-legend"><div><dt>\(z\)</dt><dd>边缘外扩后的渲染深度</dd></div><div><dt>\(\sigma_0\)</dt><dd>0.4&nbsp;m 处的噪声，约为扫描距离</dd></div></dl>
+  </div>
+</section>
+
+<section id="mismatch">
+  <h2><span class="n">4</span>不知道真值的孪生</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>配置中的相机安装位姿、夹爪长度与桌面高度</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>真值与配置不同的仿真单元，机器人必须像在实验室一样标定和感知</p></div></div>
+  <ul class="pts">
+    <li><b>扰动的相机安装。</b>物理场景中的相机与配置的安装位姿最多相差 2.5° 和 6&nbsp;mm，因此仿真中同样需要<a href="calibration.html#handeye">标定第 1 节</a>的手眼标定。</li>
+    <li><b>倾斜的桌面。</b>桌面可相对机器人基座倾斜，重力垂直于桌面，与实验室中机器人和桌子分开放置的情况一致。</li>
+    <li><b>与实验室相同的接口。</b>仿真机器人实现了与 ROS 2 桥接相同的机器人接口。另有一个测试程序，通过实验室工位自己的 ROS 2 话题、动作与服务（关节状态、轨迹控制器、夹爪开合与相机图像流）对外提供孪生，并让夹爪更长、桌面不在 \(z = 0\)。因此从桥接、标定、扫描到执行的整条真机路径，都可以在上机之前测试。</li>
+  </ul>
+</section>
+
+<section id="rehearsal">
+  <h2><span class="n">5</span>真机搭建前的预演</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>设计、真实桌面的扫描结果，以及为真机运行选定的设置</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>对这一具体情形的仿真搭建，以及开始真机运行的许可</p></div></div>
+  <div class="stg">
+    <ul class="pts">
+      <li><b>把真实桌面放进孪生。</b>孪生将每块积木放在真实桌面上扫描到的位姿，并使用真实单元测得的桌面平面、搭建坐标系与角标记。</li>
+      <li><b>相同的设置。</b>预演使用为真机运行选定的抓取路线、松开高度调整与接触设置。</li>
+      <li><b>前提，而非选项。</b>只有在同一设计、同一设置下预演成功后，才能开始真机运行；更改任何一项都需要重新预演。操作员只能明确选择跳过。</li>
+    </ul>
+    <figure class="stage-fig">
+      <img src="../../assets/img/scene/scene_built.jpg" alt="在孪生中搭好的 Temple 设计">
+      <figcaption><b>图 5-1</b>Temple 设计在孪生中预演完成后的状态。</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="batch">
+  <h2><span class="n">6</span>批量测试</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>全部预设设计各两种积木摆放，外加 16 个随机生成的设计</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>每次运行的成败、最大放置误差与机械臂运动时间</p></div></div>
+  <ul class="pts">
+    <li><b>并行运行。</b>每次运行在独立进程中，从随机散放的积木搭建一个设计；同时运行十二个。</li>
+    <li><b>随机设计。</b>生成器逐块生长设计，只保留满足<a href="planning.html#rules">规划第 1–2 节</a>中设计规则与夹爪检查的积木。</li>
+    <li><b>成功判据。</b>执行器完成运行，且每块积木与目标的偏差在 6&nbsp;mm 和 8° 以内（式 6-1），以物理场景中的真实位姿衡量。</li>
+    <li><b>扰动模式。</b>让机器人的认知与仿真真值之间的差异，接近标定后的真实单元（见下表）；每个因素也可以单独开启。结果见<a href="../results/results.html">结果</a>页。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 6-1</span>一次运行的成功条件</p>
+    <div class="eq-body">\[ \forall k: \quad \left\| \mathbf p_k - \mathbf p_k^\ast \right\| < 6\ \text{mm} \quad \text{且} \quad \min_{S \in \mathcal S} \angle\!\left(R_k,\ R_k^\ast S\right) < 8^\circ \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathbf p_k, R_k\)</dt><dd>放在目标 \(k\) 处的积木的真实位姿</dd></div><div><dt>\(\mathbf p_k^\ast, R_k^\ast\)</dt><dd>目标位姿</dd></div><div><dt>\(\mathcal S\)</dt><dd>使长方体与自身重合的旋转</dd></div></dl>
+  </div>
+  <p class="why-h">扰动模式</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>因素</th><th>真值与认知的差异</th></tr></thead>
+      <tbody>
+        <tr><td>相机安装</td><td>每轴标准差 0.1° 与 0.5&nbsp;mm</td></tr>
+        <tr><td>夹爪长度</td><td>最多 ±1&nbsp;mm</td></tr>
+        <tr><td>深度噪声</td><td>名义噪声的三倍</td></tr>
+        <tr><td>积木摩擦</td><td>0.30 至 0.55，而非 0.40</td></tr>
+        <tr><td>桌面</td><td>沿随机方向倾斜 0.2° 至 0.9°</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="refs" class="refs-sec">
+  <h2 class="refs-h">参考文献</h2>
+  <ol class="refs">
+    <li>Todorov, E., Erez, T., Tassa, Y. (2012). <em>MuJoCo: A physics engine for model-based control</em>. <span class="rv">Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS), 5026–5033.</span> <a class="rl" href="https://ieeexplore.ieee.org/document/6386109">ieeexplore.ieee.org/document/6386109</a></li>
+    <li>Keselman, L., Woodfill, J. I., Grunnet-Jepsen, A., Bhowmik, A. (2017). <em>Intel RealSense stereoscopic depth cameras</em>. <span class="rv">Proc. IEEE Conf. Computer Vision and Pattern Recognition Workshops (CVPRW), 1267–1276.</span> <a class="rl" href="https://doi.org/10.1109/CVPRW.2017.167">doi.org/10.1109/CVPRW.2017.167</a></li>
+  </ol>
+</section>
