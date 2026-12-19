@@ -1,10 +1,10 @@
 <!--{"title": "演示", "section": "demos", "page": "demos",
-"lede": "UR7e 搭建网页编辑器中所设计结构的视频。每段真机视频都是一次录制的运行：软件一直更新到最终版本，因此这些演示展示的是系统能做什么，而不是成功的频率。系统性的数据来自仿真，见结果页。",
-"tags": [["真机", ["UR7e", "Hand-E", "腕部 RealSense"]], ["仿真", ["MuJoCo 孪生"]]],
-"toc": [["overview", "从设计到结构"], ["temple", "Temple"], ["presets", "较小的结构"], ["turn", "把平躺的积木立起来"], ["twin", "孪生中的预演"]]}-->
+"lede": "UR7e 搭建在网页编辑器中设计的结构，从空白设计到桌面上完成的结构。",
+"tags": [["硬件", ["UR7e", "Hand-E", "腕部 RealSense"]]],
+"toc": [["overview", "总览"], ["builds", "真机搭建"]]}-->
 
 <section id="overview">
-  <h2><span class="n">1</span>从设计到结构</h2>
+  <h2><span class="n">1</span>总览</h2>
   <p>用一段视频展示完整流程：在浏览器中设计结构，用从真实桌面扫描到的积木在数字孪生中预演，再由真机搭建。</p>
   <figure class="photo-slot video-slot">
     <div class="slot">视频待补：剪辑好的总览视频。在网页编辑器中设计结构、在孪生中预演、真机 UR7e 搭建，约 2 到 3 分钟。</div>
@@ -12,48 +12,21 @@
   </figure>
 </section>
 
-<section id="temple">
-  <h2><span class="n">2</span>Temple</h2>
-  <p>最大的预设结构：十块积木，两层，竖立的立柱承载平躺的横梁。上层立柱立在窄横梁上，深度中很难看清，因此它用到了<a href="../implementation/execution.html">执行与恢复</a>中的全部检查。</p>
-  <div class="table-wrap">
-    <table class="poses">
-      <thead><tr><th>结构</th><th>积木</th><th>运行</th></tr></thead>
-      <tbody><tr><td>Temple</td><td>10 块，两层竖立立柱与平躺横梁</td><td>真机，录制一次，完成</td></tr></tbody>
-    </table>
-  </div>
+<section id="builds">
+  <h2><span class="n">2</span>真机搭建</h2>
+  <p>Temple 是最大的预设结构：十块积木，两层，竖立的立柱承载平躺的横梁。</p>
   <figure class="photo-slot video-slot">
     <div class="slot">视频待补：真机从头到尾搭建 Temple，加速播放，最后展示完成的结构。</div>
-    <figcaption><b>视频 2-1</b>真机搭建的 Temple。</figcaption>
+    <figcaption><b>视频 2-1</b>Temple。</figcaption>
   </figure>
-</section>
-
-<section id="presets">
-  <h2><span class="n">3</span>较小的结构</h2>
-  <p>使用最终版本的软件，真机搭建了桥、门等较小的预设结构。这些视频最能看清每个动作：抓取前的近景、末段的减速接近，以及每次松开后的检查。</p>
-  <figure class="photo-slot video-slot">
-    <div class="slot">视频待补：真机用最终版软件搭建一个小型预设结构，例如桥（3 块）或带顶的门（4 块）。名称与块数待确认。</div>
-    <figcaption><b>视频 3-1</b>最终版软件搭建的小型结构。</figcaption>
-  </figure>
-  <figure class="photo-slot video-slot">
-    <div class="slot slot-short">可选视频：第二个小型结构，或同一结构的另一个角度。</div>
-    <figcaption><b>视频 3-2</b>第二个小型结构。</figcaption>
-  </figure>
-</section>
-
-<section id="turn">
-  <h2><span class="n">4</span>把平躺的积木立起来</h2>
-  <p>手中翻转用倾斜的手腕抓起平躺的积木，在搬运途中把它转成竖立。该功能已经实现并能在真机上运行，但没有在课堂展示的演示中使用，因为倾斜的手腕会让相机支架靠近腕部 1 号关节（<a href="../design/decisions.html#d4-3">设计取舍 4.3</a>）。</p>
-  <figure class="photo-slot video-slot">
-    <div class="slot">视频待补：用倾斜手腕抓起平躺的积木，并竖立放下。</div>
-    <figcaption><b>视频 4-1</b>在手中把平躺的积木转为竖立。</figcaption>
-  </figure>
-</section>
-
-<section id="twin">
-  <h2><span class="n">5</span>孪生中的预演</h2>
-  <p>每次真机搭建前，都用从真实桌面扫描到的积木在数字孪生中搭建同一设计（<a href="../implementation/simulation.html#rehearsal">仿真第 4 节</a>）。预演在网页界面中运行，并录制视频。</p>
-  <figure class="photo-slot video-slot">
-    <div class="slot">视频待补：网页界面中一次预演的录屏，孪生搭建设计，旁边显示每块积木的放置误差。</div>
-    <figcaption><b>视频 5-1</b>数字孪生中的一次预演。</figcaption>
-  </figure>
+  <div class="vgrid">
+    <figure class="photo-slot video-slot">
+      <div class="slot">视频待补：真机搭建的第二个结构。</div>
+      <figcaption><b>视频 2-2</b>结构名称待补。</figcaption>
+    </figure>
+    <figure class="photo-slot video-slot">
+      <div class="slot">视频待补：真机搭建的第三个结构。</div>
+      <figcaption><b>视频 2-3</b>结构名称待补。</figcaption>
+    </figure>
+  </div>
 </section>

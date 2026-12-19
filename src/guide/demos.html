@@ -1,59 +1,32 @@
 <!--{"title": "Demonstrations", "section": "demos", "page": "demos",
-"lede": "Videos of the UR7e building structures designed in the web editor. Each real-robot clip is a single recorded run: the software kept changing until its final version, so these demonstrations show what the system does, not how often it succeeds. Systematic numbers come from simulation and are reported on the Results page.",
-"tags": [["Real robot", ["UR7e", "Hand-E", "Wrist RealSense"]], ["Simulation", ["MuJoCo twin"]]],
-"toc": [["overview", "From design to structure"], ["temple", "Temple"], ["presets", "Smaller structures"], ["turn", "Standing a flat block upright"], ["twin", "Rehearsal in the twin"]]}-->
+"lede": "The UR7e building structures designed in the web editor, from a blank design to the finished structure on the table.",
+"tags": [["Hardware", ["UR7e", "Hand-E", "Wrist RealSense"]]],
+"toc": [["overview", "Overview"], ["builds", "Real-robot builds"]]}-->
 
 <section id="overview">
-  <h2><span class="n">1</span>From design to structure</h2>
-  <p>The whole workflow in one film: a structure is designed in the browser, rehearsed in the digital twin on the blocks scanned from the real table, and then built by the real robot.</p>
+  <h2><span class="n">1</span>Overview</h2>
+  <p>The whole workflow in one film: a structure is designed in the browser, rehearsed in the digital twin on the blocks scanned from the real table, and built by the real robot.</p>
   <figure class="photo-slot video-slot">
     <div class="slot">Video to be added: the edited overview film. Designing a structure in the web editor, the rehearsal in the twin, and the real UR7e building it, about 2 to 3 minutes.</div>
     <figcaption><b>Video 1-1.</b> From the browser editor to the finished structure.</figcaption>
   </figure>
 </section>
 
-<section id="temple">
-  <h2><span class="n">2</span>Temple</h2>
-  <p>The largest preset: ten blocks in two storeys, with upright posts carrying lying beams. It needs every check described in <a href="../implementation/execution.html">Execution &amp; Recovery</a>, since the upper posts stand on a narrow beam and are hard to see in depth.</p>
-  <div class="table-wrap">
-    <table class="poses">
-      <thead><tr><th>Structure</th><th>Blocks</th><th>Run</th></tr></thead>
-      <tbody><tr><td>Temple</td><td>10, upright posts and lying beams on two storeys</td><td>Real robot, one recorded run, completed</td></tr></tbody>
-    </table>
-  </div>
+<section id="builds">
+  <h2><span class="n">2</span>Real-robot builds</h2>
+  <p>Temple is the largest preset: ten blocks in two storeys, with upright posts carrying lying beams.</p>
   <figure class="photo-slot video-slot">
     <div class="slot">Video to be added: the real robot building Temple from start to finish, sped up, with the finished structure shown at the end.</div>
-    <figcaption><b>Video 2-1.</b> Temple built by the real robot.</figcaption>
+    <figcaption><b>Video 2-1.</b> Temple.</figcaption>
   </figure>
-</section>
-
-<section id="presets">
-  <h2><span class="n">3</span>Smaller structures</h2>
-  <p>With the final software version, smaller presets such as the bridge and the gate were built on the real robot. These clips show the individual moves most clearly: the close-up before each pick, the slow final approach and the check after each release.</p>
-  <figure class="photo-slot video-slot">
-    <div class="slot">Video to be added: a small preset built by the real robot with the final software, for example the Bridge (3 blocks) or the Gate with crest (4 blocks). Name and block count to be confirmed.</div>
-    <figcaption><b>Video 3-1.</b> A small structure built with the final software version.</figcaption>
-  </figure>
-  <figure class="photo-slot video-slot">
-    <div class="slot slot-short">Optional video: a second small structure, or the same one from another angle.</div>
-    <figcaption><b>Video 3-2.</b> A second small structure.</figcaption>
-  </figure>
-</section>
-
-<section id="turn">
-  <h2><span class="n">4</span>Standing a flat block upright</h2>
-  <p>The in-hand turn picks a lying block with a tilted wrist and turns it upright on the way to its target. It is implemented and works on the real robot, but was not part of the presentation demo, because the tilted wrist brings the camera bracket close to wrist 1 (<a href="../design/decisions.html#d4-3">Design Decisions 4.3</a>).</p>
-  <figure class="photo-slot video-slot">
-    <div class="slot">Video to be added: a flat block picked with a tilted wrist and set down upright.</div>
-    <figcaption><b>Video 4-1.</b> A lying block turned upright in the hand.</figcaption>
-  </figure>
-</section>
-
-<section id="twin">
-  <h2><span class="n">5</span>Rehearsal in the twin</h2>
-  <p>Before each real build, the same design is built in the digital twin from the blocks scanned on the real table (<a href="../implementation/simulation.html#rehearsal">Simulation 4</a>). The rehearsal runs in the web interface and records a video.</p>
-  <figure class="photo-slot video-slot">
-    <div class="slot">Video to be added: a screen recording of a rehearsal in the web interface, with the twin building the design and the per-block placement errors shown beside it.</div>
-    <figcaption><b>Video 5-1.</b> A rehearsal in the digital twin.</figcaption>
-  </figure>
+  <div class="vgrid">
+    <figure class="photo-slot video-slot">
+      <div class="slot">Video to be added: a second structure built by the real robot.</div>
+      <figcaption><b>Video 2-2.</b> Structure name to be added.</figcaption>
+    </figure>
+    <figure class="photo-slot video-slot">
+      <div class="slot">Video to be added: a third structure built by the real robot.</div>
+      <figcaption><b>Video 2-3.</b> Structure name to be added.</figcaption>
+    </figure>
+  </div>
 </section>
