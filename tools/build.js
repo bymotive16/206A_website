@@ -22,6 +22,7 @@ const SITE = "Domino Builder";
 const SECTIONS = [
   { id: "intro", name: "Introduction", pages: [{ id: "index", name: "Introduction", href: "index.html" }] },
   { id: "demos", name: "Demos", pages: [{ id: "demos", name: "Demonstrations", href: "guide/demos.html" }] },
+  { id: "guide", name: "User Guide", pages: [{ id: "user-guide", name: "User Guide", href: "guide/user-guide.html" }] },
   { id: "design", name: "Design", pages: [
     { id: "architecture", name: "System Architecture", href: "design/architecture.html" },
     { id: "hardware", name: "Hardware", href: "design/hardware.html" },
@@ -36,7 +37,6 @@ const SECTIONS = [
     { id: "results", name: "Results", href: "results/results.html" },
     { id: "challenges", name: "Challenges", href: "results/challenges.html" },
     { id: "future-work", name: "Future Work", href: "results/future-work.html" } ] },
-  { id: "guide", name: "User Guide", pages: [{ id: "user-guide", name: "User Guide", href: "guide/user-guide.html" }] },
   { id: "team", name: "Team", pages: [{ id: "team", name: "Team", href: "team.html" }] },
 ];
 // cache busting: browsers keep site.css for a while; a content hash in the URL forces a fresh copy

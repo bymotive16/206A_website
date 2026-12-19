@@ -1,6 +1,8 @@
 <!--{"title": "使用指南", "section": "guide", "page": "user-guide",
-"lede": "从浏览器中的设计到桌面上的结构。第一部分在任何电脑上都能运行，第二、三部分需要 UR7e。本页所有短片都是真实网页界面的录屏，由数字孪生代替机器人。",
+"lede": "从浏览器中的设计到桌面上的结构。第一部分在任何电脑上都能运行，第二、三部分需要 UR7e。",
 "toc": [["design", "设计与预演"], ["setup", "连接与标定"], ["build", "搭建"]]}-->
+
+<p class="notice-red">为了让教程画面清晰易懂，本页所有短片都是在数字孪生代替机器人的情况下录制的。每一步都以同样的方式在真实的 UR7e 上运行，使用同一个界面和同一套代码：这不是一个只做仿真的项目。</p>
 
 <section id="design">
   <h2><span class="n">1</span>设计与预演</h2>
@@ -14,7 +16,7 @@
   <p>在 <b>Design</b> 标签页中，先为下一块积木选择姿态，再点击平台或已有积木的顶面放置它。右侧的检查在每次修改后更新：确认结构在搭建的每个阶段都能站稳，列出搭建顺序和需要放到桌上的积木。</p>
   <figure class="clip">
     <video src="../../assets/guide/design.mp4" poster="../../assets/guide/design.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>短片 1-1</b>两块竖立的厚积木加一块平躺的薄积木，检查通过后切换到三维视角。</figcaption>
+    <figcaption><b>短片 1-1</b>两块竖立的厚积木加一块平躺的薄积木，检查通过后切换到三维视角。约 2 倍速。</figcaption>
   </figure>
   <dl class="opts">
     <dt>竖立、侧立、平躺</dt><dd>积木的三种姿态，分别对应按键 <kbd>U</kbd>、<kbd>S</kbd>、<kbd>F</kbd>。<kbd>R</kbd> 把下一块积木旋转 90°，<kbd>Del</kbd> 删除选中的积木。积木会吸附到 5 mm 网格以及相邻积木的边缘和中心；拖动可以移动已放置的积木。</dd>
@@ -26,12 +28,12 @@
   <p><b>Simulate this structure</b> 打开 <b>Simulate</b> 标签页。驱动真机的同一套感知、规划和执行代码在 MuJoCo 孪生中搭建该设计：扫描生成的积木，抓取、放置，并检查每次放置。结果列出每块积木的用时和放置误差。</p>
   <figure class="clip">
     <video src="../../assets/guide/simulate.mp4" poster="../../assets/guide/simulate.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>短片 1-2</b>孪生搭建该设计。小窗分别显示腕部相机和搭建区。</figcaption>
+    <figcaption><b>短片 1-2</b>孪生搭建该设计，约 18 倍速。小窗分别显示腕部相机和搭建区。</figcaption>
   </figure>
   <dl class="opts">
     <dt>生成积木数、布局种子</dt><dd>仿真桌面上积木的数量和位置。</dd>
     <dt>初始姿态</dt><dd>生成的积木开始时的摆放方式：混合、全部竖立、全部侧立、全部平躺，或按设计的姿态成排摆放并各多备一块。</dd>
-    <dt>抓取方式</dt><dd>允许的抓取方式，从仅直接抓取，到推倒后抓取、手中翻转、在桌上重新抓取和倾斜抓取。</dd>
+    <dt>抓取方式</dt><dd>允许哪些抓取方式。四个选项在第 3.3 步的<a href="#routes">抓取方式</a>中逐一解释；仿真比真机多出第四项。</dd>
     <dt>检查并纠正每次放置</dt><dd>每次松开后查看积木，放错时修复。关闭后机械臂放置所有积木而不查看。</dd>
   </dl>
 </section>
@@ -56,7 +58,7 @@
   <p>把标定板平放在搭建面上，纸外至少三边露出空桌面，使其位于相机下方 35 到 45 cm 的中央，输入黑色方块实测的边长，点击 <b>Calibrate camera</b>。机械臂从约十五个视角观察标定板，最后回到第一个视角。</p>
   <figure class="clip">
     <video src="../../assets/guide/calibrate.mp4" poster="../../assets/guide/calibrate.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>短片 2-2</b>相机标定，约五倍速。结果显示在按钮下方。</figcaption>
+    <figcaption><b>短片 2-2</b>相机标定，约 5 倍速。结果显示在按钮下方。</figcaption>
   </figure>
   <dl class="opts">
     <dt>标定板</dt><dd>任何 ArUco 或 AprilTag 标记都可以。本片使用 150 mm 的标定板；其他尺寸输入实测边长即可。</dd>
@@ -67,7 +69,7 @@
   <p>触碰标定把夹爪长度与相机测得的桌面高度对应起来，使积木在桌面上松开，而不是掉下去。每次相机标定后都要重做；标定板可以留在原处。</p>
   <figure class="clip">
     <video src="../../assets/guide/touch.mp4" poster="../../assets/guide/touch.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>短片 2-3</b>自动触碰：指尖接近桌面，并用腕部力传感器确认接触。</figcaption>
+    <figcaption><b>短片 2-3</b>自动触碰：指尖接近桌面，并用腕部力传感器确认接触。约 1.5 倍速。</figcaption>
   </figure>
   <dl class="opts">
     <dt>自动触碰</dt><dd>测量桌面、接近桌面，并用腕部力两次确认接触。</dd>
@@ -93,20 +95,30 @@
   <p>移走标定板，把积木放进供料区，彼此相隔约 8 cm，点击 <b>Scan the table</b>。扫描会把找到的积木与设计比较；缺少积木时，它会提示要补哪一块，或应允许哪种抓取方式。</p>
   <figure class="clip">
     <video src="../../assets/guide/scan.mp4" poster="../../assets/guide/scan.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>短片 3-1</b>扫描供料区和搭建板。</figcaption>
+    <figcaption><b>短片 3-1</b>扫描供料区和搭建板，约 1.5 倍速。</figcaption>
   </figure>
   <dl class="opts">
     <dt>积木怎么放</dt><dd>直接抓取时，每块积木按它在结构中的姿态摆放；Design 标签页列出了所需的积木。允许推倒时，竖立的积木也可以变成平躺的。</dd>
   </dl>
 
-  <h3 id="execute"><span class="sn">3.2</span>预演并执行</h3>
-  <p><b>Simulate with the scanned blocks</b> 先用刚扫描到的积木和实测的标定结果，在孪生中搭建该设计。只有这次预演成功后，<b>Execute on the robot</b> 才会开始真机搭建。</p>
+  <h3 id="rehearse"><span class="sn">3.2</span>用扫描到的积木预演</h3>
+  <p><b>Simulate with the scanned blocks</b> 用刚扫描到的积木，以及实测的标定、工作区和设置，在孪生中搭建该设计。预演与结构和设置绑定：其中任何一项改变，都要重新预演。如果 <b>Execute on the robot</b> 找不到与当前设置对应的成功预演，会询问是否仍然开始；此时真机运行会自己扫描桌面。</p>
+
+  <h3 id="execute"><span class="sn">3.3</span>在真机上执行</h3>
+  <p>连接真机后，点击 <b>Execute on the robot</b>，在最后确认（工作区内无人、一只手放在急停按钮上）后开始搭建。机械臂逐块抓取、放下，用相机检查，必要时修复，直到结构完成。</p>
   <figure class="clip" id="exec-fig">
     <video src="../../assets/guide/execute.mp4" poster="../../assets/guide/execute.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>短片 3-2</b>执行该设计，约八倍速。腕部相机找到每块积木，一块竖立的薄积木被推倒以用于平躺的目标，每次放置都经过检查。右侧面板中是搭建设置。</figcaption>
+    <figcaption><b>短片 3-3</b>执行该设计，约 8 倍速。腕部相机找到每块积木，一块竖立的薄积木被推倒以用于平躺的目标，每次放置都经过检查。右侧面板中是搭建设置。</figcaption>
   </figure>
+  <p class="opts-h" id="routes">抓取方式</p>
   <dl class="opts">
-    <dt>抓取方式</dt><dd>仅直接抓取，每块积木已按设计的姿态摆放；直接抓取或推倒后抓取，竖立的积木可被推倒以用于平躺的目标；或直接抓取、推倒与手中翻转，还能把倒下的积木重新立起来。</dd>
+    <dt>仅直接抓取</dt><dd>每块积木已按它在结构中的姿态摆在桌上，机械臂直接抓取并放置。最可靠，但积木必须摆得准确。</dd>
+    <dt>直接抓取或推倒</dt><dd>目标是平躺的积木时，可以先把一块竖立的积木推倒在空桌面上再抓。全程手腕保持竖直。</dd>
+    <dt>直接抓取、推倒或手中翻转</dt><dd>机械臂用倾斜的手腕抓起积木，在搬运途中把它转成需要的姿态，也能把倒下的积木重新立起来。倾斜的手腕会让相机支架更靠近腕部、桌面和积木，因此要谨慎使用。</dd>
+    <dt>全部（仅仿真）</dt><dd>此外还允许把积木放在桌上换一面重新抓取，以及倾斜抓取。</dd>
+  </dl>
+  <p class="opts-h">其他设置</p>
+  <dl class="opts">
     <dt>机器人速度</dt><dd>默认 60%。</dd>
     <dt>检查每块积木</dt><dd>默认开启：每次松开后由相机检查积木，必要时机械臂把它摆正。</dd>
     <dt>凭手感放下</dt><dd>下降每块积木，直到腕部力传感器感到支撑。自动触碰成功后再使用。</dd>

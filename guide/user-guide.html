@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=72f52dc1">
+<link rel="stylesheet" href="../assets/css/site.css?v=e80de2b4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,10 +15,12 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/demos.html">Demos</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../guide/user-guide.html" aria-current="page">User Guide</a><a href="../team.html">Team</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/demos.html">Demos</a><a href="../guide/user-guide.html" aria-current="page">User Guide</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<div class="tabs-gap"></div><header class="sec-head"><h1>User Guide</h1><p class="lede">From a design in the browser to a structure on the table. The first part runs on any computer; the second and third need the UR7e. All clips on this page are recordings of the real web interface, with the digital twin standing in for the robot.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#design">Design and rehearse</a></li><li><a href="#setup">Connect and calibrate</a></li><li><a href="#build">Build</a></li></ol></aside><article class="prose"><section id="design">
+<div class="tabs-gap"></div><header class="sec-head"><h1>User Guide</h1><p class="lede">From a design in the browser to a structure on the table. The first part runs on any computer; the second and third need the UR7e.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#design">Design and rehearse</a></li><li><a href="#setup">Connect and calibrate</a></li><li><a href="#build">Build</a></li></ol></aside><article class="prose"><p class="notice-red">To keep the clips easy to follow, every clip on this page was recorded with the digital twin standing in for the robot. Every step runs in the same way on the real UR7e, with the same interface and the same code: this is not a simulation-only project.</p>
+
+<section id="design">
   <h2><span class="n">1</span>Design and rehearse</h2>
 
   <h3 id="start"><span class="sn">1.1</span>Start the interface</h3>
@@ -30,7 +32,7 @@
   <p>In the <b>Design</b> tab, pick a pose for the next block, then click on the plate or on top of another block to place it. The check on the right updates after every change: it confirms that the structure stands at every stage of the build, lists the build order and the blocks to put on the table.</p>
   <figure class="clip">
     <video src="../assets/guide/design.mp4" poster="../assets/guide/design.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>Clip 1-1.</b> Two upright thick blocks and a flat thin block on top, checked as buildable, then viewed in 3D.</figcaption>
+    <figcaption><b>Clip 1-1.</b> Two upright thick blocks and a flat thin block on top, checked as buildable, then viewed in 3D. Sped up about 2×.</figcaption>
   </figure>
   <dl class="opts">
     <dt>Upright, On edge, Flat</dt><dd>The three poses a block can take. Keys <kbd>U</kbd>, <kbd>S</kbd> and <kbd>F</kbd> select them, <kbd>R</kbd> rotates the next block by 90°, <kbd>Del</kbd> removes the selected one. Blocks snap to a 5 mm grid and to the edges and centres of their neighbours; dragging moves a placed block.</dd>
@@ -42,12 +44,12 @@
   <p><b>Simulate this structure</b> opens the <b>Simulate</b> tab. The same perception, planning and execution code that drives the real arm then builds the design in the MuJoCo twin: it scans generated blocks, picks and places them, and checks each placement. The result lists every block with its time and placement error.</p>
   <figure class="clip">
     <video src="../assets/guide/simulate.mp4" poster="../assets/guide/simulate.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>Clip 1-2.</b> The twin builds the design. The insets show the wrist camera and the build area.</figcaption>
+    <figcaption><b>Clip 1-2.</b> The twin builds the design, sped up about 18×. The insets show the wrist camera and the build area.</figcaption>
   </figure>
   <dl class="opts">
     <dt>Generated blocks, Layout seed</dt><dd>How many blocks lie on the simulated table and where.</dd>
     <dt>Starting poses</dt><dd>How the generated blocks rest at the start: mixed, all standing, all on edge, all flat, or as in the design, in rows with one spare of each.</dd>
-    <dt>Pick routes</dt><dd>Which ways of picking a block are allowed, from direct picks only up to knocking a block over, turning it in the hand, re-grasping it on the table and angled picks.</dd>
+    <dt>Pick routes</dt><dd>Which ways of picking a block are allowed. The four choices are explained under <a href="#routes">Pick routes</a> in step 3.3; the simulation additionally offers the fourth.</dd>
     <dt>Check and correct each placement</dt><dd>Look at every block after releasing it and repair it if it landed wrong. Off, the arm places all blocks without looking.</dd>
   </dl>
 </section>
@@ -83,7 +85,7 @@
   <p>Touch-off ties the gripper length to the table height measured by the camera, so that blocks are released on the surface instead of being dropped. It has to be repeated after every camera calibration; the marker may stay where it is.</p>
   <figure class="clip">
     <video src="../assets/guide/touch.mp4" poster="../assets/guide/touch.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>Clip 2-3.</b> Auto touch: the fingertips approach the table and confirm contact with the wrist force sensor.</figcaption>
+    <figcaption><b>Clip 2-3.</b> Auto touch: the fingertips approach the table and confirm contact with the wrist force sensor. Sped up about 1.5×.</figcaption>
   </figure>
   <dl class="opts">
     <dt>Auto touch</dt><dd>Measures the table, approaches it and checks contact twice using the wrist force.</dd>
@@ -109,20 +111,30 @@
   <p>Remove the calibration marker, put the blocks into the supply area about 8 cm apart, and press <b>Scan the table</b>. The scan compares the blocks it finds with the design; if something is missing, it says which block to add or which pick route to allow.</p>
   <figure class="clip">
     <video src="../assets/guide/scan.mp4" poster="../assets/guide/scan.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>Clip 3-1.</b> Scanning the supply area and the build plate.</figcaption>
+    <figcaption><b>Clip 3-1.</b> Scanning the supply area and the build plate, sped up about 1.5×.</figcaption>
   </figure>
   <dl class="opts">
     <dt>Where to put the blocks</dt><dd>For direct picks, each block rests as it will in the structure; the Design tab lists the stock. With knock-over allowed, a standing block can also become a lying one.</dd>
   </dl>
 
-  <h3 id="execute"><span class="sn">3.2</span>Rehearse and execute</h3>
-  <p><b>Simulate with the scanned blocks</b> first builds the design in the twin from the blocks just scanned, with the measured calibration. Only after this rehearsal succeeds does <b>Execute on the robot</b> start the real build.</p>
+  <h3 id="rehearse"><span class="sn">3.2</span>Rehearse with the scanned blocks</h3>
+  <p><b>Simulate with the scanned blocks</b> builds the design in the twin from exactly the blocks just scanned, with the measured calibration, work areas and settings. The rehearsal is tied to the structure and settings: when one of them changes, it has to be run again. If <b>Execute on the robot</b> finds no successful rehearsal for the current settings, it asks whether to start anyway; the real run then scans the table itself.</p>
+
+  <h3 id="execute"><span class="sn">3.3</span>Execute on the robot</h3>
+  <p>With the real robot connected, <b>Execute on the robot</b> starts the build after a final confirmation: nobody inside the workspace, one hand on the emergency stop. The arm picks each block, sets it down, checks it with the camera and repairs it if needed, until the structure is complete.</p>
   <figure class="clip" id="exec-fig">
     <video src="../assets/guide/execute.mp4" poster="../assets/guide/execute.jpg" muted loop playsinline preload="none"></video>
-    <figcaption><b>Clip 3-2.</b> Executing the design, sped up about eight times. The wrist camera finds each block, a standing thin block is knocked over for the flat target, and every placement is checked. The settings are in the panel on the right.</figcaption>
+    <figcaption><b>Clip 3-3.</b> Executing the design, sped up about 8×. The wrist camera finds each block, a standing thin block is knocked over for the flat target, and every placement is checked. The settings are in the panel on the right.</figcaption>
   </figure>
+  <p class="opts-h" id="routes">Pick routes</p>
   <dl class="opts">
-    <dt>Pick routes</dt><dd>Direct only, where every block already rests as in the design; direct or knock-over, where a standing block can be pushed over for a lying target; or direct, knock-over and in-hand turn, which also stands fallen blocks back up.</dd>
+    <dt>Direct only</dt><dd>Every block already rests on the table as it will in the structure, and the arm picks and places it directly. The most reliable choice, but the blocks have to be laid out exactly.</dd>
+    <dt>Direct, or knock over</dt><dd>For a lying target, a standing block can be pushed over on a free patch of table first and then picked. The wrist stays vertical throughout.</dd>
+    <dt>Direct, knock over, or turn in the hand</dt><dd>The arm picks a block with a tilted wrist and turns it into the required pose on the way, which also stands fallen blocks back up. The tilted wrist brings the camera bracket closer to the wrist, the table and the blocks, so this route is used with care.</dd>
+    <dt>All (simulation only)</dt><dd>In addition, a block may be set down on the table and picked again from another side, and picked at an angle.</dd>
+  </dl>
+  <p class="opts-h">Other settings</p>
+  <dl class="opts">
     <dt>Robot speed</dt><dd>60 % by default.</dd>
     <dt>Check every block</dt><dd>On by default: the camera checks each block after release and the arm puts it right if needed.</dd>
     <dt>Set blocks down by feel</dt><dd>Lowers each block until the wrist force sensor feels support. Use it once Auto touch has worked.</dd>
@@ -130,17 +142,17 @@
     <dt>Lab data</dt><dd>After a failed scan or build, <b>Pack latest task</b> saves everything about it as a ZIP file.</dd>
   </dl>
 </section>
-</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../results/future-work.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../guide/demos.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
 <g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
 <path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
-<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Future Work</b><small>Results & Discussion · What we would do next</small></span></a><a class="pcard next" href="../team.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Demonstrations</b><small>Demos · Videos of designs built by the robot</small></span></a><a class="pcard next" href="../design/architecture.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
 <g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
 <path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
-<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>Team</b><small>Team · Who built what</small></span></a></nav>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>System Architecture</b><small>Design · Modules, data flow and the build timeline</small></span></a></nav>
 </main>
 <footer class="foot"><div class="foot-in">
 <div class="foot-top">

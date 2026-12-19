@@ -958,3 +958,6 @@ table.poses td { padding: 0.85rem 1.2rem; }
   background: #fff; font-family: var(--mono); font-size: 0.85em; text-align: center; line-height: 1.5; color: #1b1f25; }
 .prose section > h3 + p { margin-top: 0.4rem; }
 @media (max-width: 760px) { .prose dl.opts { grid-template-columns: 1fr; gap: 0.3rem; } .prose dl.opts dd { margin-bottom: 0.8rem; } }
+.prose p.notice-red { margin: 0 0 3.2rem; color: #b3261e; font-weight: 700; font-size: 1.12rem; line-height: 1.6; font-family: var(--sans); }
+.prose p.opts-h { margin: 2.4rem 0 0; font-family: var(--sans); font-weight: 700; font-size: 1.14rem; color: #1b1f25; }
+.prose p.opts-h + dl.opts { margin-top: 1rem; }

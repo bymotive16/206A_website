@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=72f52dc1">
+<link rel="stylesheet" href="../../assets/css/site.css?v=e80de2b4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/team.html">团队</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
 <nav class="tabs" aria-label="实现"><span class="tabs-sec">实现</span><a href="../../zh/implementation/calibration.html" aria-current="page">标定</a><a href="../../zh/implementation/perception.html">感知</a><a href="../../zh/implementation/planning.html">规划</a><a href="../../zh/implementation/simulation.html">仿真</a><a href="../../zh/implementation/execution.html">执行与恢复</a></nav><header class="sec-head"><h1>标定</h1><p class="lede">标定把相机、指尖、桌面和工作区域统一到机械臂基座坐标系中。每张桌子、每套硬件只需标定一次，全部在网页界面中完成，耗时几分钟。可选地，搭建区角上的小标记会在每次搭建过程中检查这一坐标系是否仍然成立。两种标记的尺寸都在网页界面中填写；本页采用 150&nbsp;mm 的课程标记与 50&nbsp;mm 的角标记模板。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0 tg-row"><dt>标记</dt><dd><span>150 mm 课程标记（可自定义）</span><span>50 mm 角标记（可自定义，可选）</span></dd></div><div class="tg tg1"><dt>传感器</dt><dd><span>腕部 RealSense</span><span>腕部力传感器</span></dd></div><div class="tg tg2"><dt>工具</dt><dd><span>OpenCV</span><span>NumPy</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">

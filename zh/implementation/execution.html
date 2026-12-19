@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=72f52dc1">
+<link rel="stylesheet" href="../../assets/css/site.css?v=e80de2b4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/team.html">团队</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/demos.html">演示</a><a href="../../zh/guide/user-guide.html">使用指南</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
 <nav class="tabs" aria-label="实现"><span class="tabs-sec">实现</span><a href="../../zh/implementation/calibration.html">标定</a><a href="../../zh/implementation/perception.html">感知</a><a href="../../zh/implementation/planning.html">规划</a><a href="../../zh/implementation/simulation.html">仿真</a><a href="../../zh/implementation/execution.html" aria-current="page">执行与恢复</a></nav><header class="sec-head"><h1>执行与恢复</h1><p class="lede">执行模块把搭建顺序逐块变成动作：抓起、搬运、放下，再查看结果。放偏的积木会在放下一块之前纠正，整个结构完成后还会再检查一次。仿真机器人与真机由同一套代码驱动。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>机器人</dt><dd><span>UR7e</span><span>Hand-E</span><span>腕部力传感器</span></dd></div><div class="tg tg1"><dt>检查</dt><dd><span>腕部深度视角</span><span>渲染对比</span></dd></div><div class="tg tg2"><dt>操作员</dt><dd><span>网页界面</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
