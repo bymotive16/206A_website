@@ -18,7 +18,7 @@
   <h2><span class="n">1</span>点云与桌面</h2>
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>一帧深度图，相机内参 \(K\)，拍摄时的相机位姿 \(T_{bc}\)</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>基座坐标系下的点云，桌面平面 \((\mathbf n, d)\)</p></div></div>
   <ul class="pts">
-    <li><b>反投影。</b>每个有效深度像素按针孔模型还原为相机坐标系中的点，再用手眼标定得到的位姿变换到机械臂基座坐标系（式 1-1）<a class="cite" href="#refs">[1]</a>。</li>
+    <li><b>反投影。</b>每个有效深度像素按针孔模型 <a class="cite" href="#refs">[1]</a> 还原为相机坐标系中的点，再用手眼标定得到的位姿变换到机械臂基座坐标系（式 1-1）。</li>
     <li><b>先找桌面高度。</b>桌面占据画面的大部分，因此点的高度直方图中最高的一格就是桌面所在高度，用它作为初值，可以排除积木和远处物体。</li>
     <li><b>再精确拟合平面。</b>在初值附近 ±12 mm 内取点做最小二乘平面拟合，然后只保留离平面 6 mm 以内的点重新拟合，共迭代 4 次（式 1-2）。</li>
   </ul>
@@ -113,7 +113,7 @@ for it in range(4):
     <ul class="pts">
       <li><b>PCA 求初值。</b>区域内各格子的主方向给出朝向；沿两个方向的 1.5 与 98.5 百分位给出范围，并重新确定中心，从而忽略零散的格子（式 4-1）。</li>
       <li><b>合理性检查。</b>区域的高度中位数须与姿态相符，范围每边最多比积木大 4&nbsp;mm，不能被图像边缘截断，且至少填满其外接矩形的 55%。</li>
-      <li><b>拟合已知尺寸的矩形。</b>立体深度会在每条边外多出几个像素，而 10&nbsp;mm 宽的面只有约 12 个像素，直接测量区域范围并不可靠。因此用已知尺寸、外加未知外扩量 \(f\) 的矩形去拟合边界点（式 4-2、4-3）。</li>
+      <li><b>拟合已知尺寸的矩形。</b>立体深度会在每条边外多出几个像素，而 10&nbsp;mm 宽的面只有约 12 个像素，直接测量区域范围并不可靠。因此用已知尺寸、外加未知外扩量 \(f\) 的矩形，用带 Huber 权重 <a class="cite" href="#refs">[2]</a> 的高斯-牛顿迭代 <a class="cite" href="#refs">[3]</a> 拟合边界点（式 4-2、4-3）。</li>
       <li><b>接近正方形的面。</b>顶面接近正方形时，例如厚积木立放（25&nbsp;×&nbsp;20&nbsp;mm），两种朝向都拟合一次，保留残差较小的结果。</li>
     </ul>
     <figure class="stage-fig">
@@ -134,7 +134,7 @@ for it in range(4):
   <div class="eq">
     <p class="eq-h"><span>式 4-3</span>带 Huber 权重的鲁棒高斯-牛顿拟合</p>
     <div class="eq-body">\[ \begin{gathered} \min_{\mathbf c,\, \psi,\, f} \sum_i w_i\, r_i^2, \qquad w_i = \begin{cases} 1, & |r_i| \le \delta \\ \delta / |r_i|, & |r_i| > \delta \end{cases} \\[0.8em] \Delta = -\left(J^\top W J\right)^{-1} J^\top W\, \mathbf r \end{gathered} \]</div>
-    <dl class="eq-legend"><div><dt>\(\delta\)</dt><dd>1.5&nbsp;mm，更大的残差被降权 <a class="cite" href="#refs">[2]</a></dd></div><div><dt>\(J\)</dt><dd>\(\mathbf r\) 对 \((c_x, c_y, \psi, f)\) 的雅可比矩阵</dd></div><div><dt>\(W\)</dt><dd>对角权重矩阵；靠近角点的点权重乘以 0.2</dd></div><div><dt>\(\Delta\)</dt><dd>四个参数的更新量，最多迭代 12 次 <a class="cite" href="#refs">[3]</a></dd></div></dl>
+    <dl class="eq-legend"><div><dt>\(\delta\)</dt><dd>1.5&nbsp;mm，更大的残差被降权</dd></div><div><dt>\(J\)</dt><dd>\(\mathbf r\) 对 \((c_x, c_y, \psi, f)\) 的雅可比矩阵</dd></div><div><dt>\(W\)</dt><dd>对角权重矩阵；靠近角点的点权重乘以 0.2</dd></div><div><dt>\(\Delta\)</dt><dd>四个参数的更新量，最多迭代 12 次</dd></div></dl>
   </div>
   <details class="code">
     <summary><span>代码摘录</span><code>_fit_rect()</code><em>domino/perception.py</em></summary>
@@ -162,7 +162,7 @@ for it in range(4):
   <h2><span class="n">5</span>颜色补全边界</h2>
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>对齐的彩色图像，深度轮廓不完整的区域</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>补全后的顶面轮廓，每个仍需经原始深度验证</p></div></div>
   <ul class="pts">
-    <li><b>随图像自适应的边缘。</b>Canny 边缘检测的阈值按图像自身的噪声水平确定，因此同一套代码适用于不同颜色的耗材和光照（式 5-1）<a class="cite" href="#refs">[4]</a>。</li>
+    <li><b>随图像自适应的边缘。</b>Canny 边缘检测 <a class="cite" href="#refs">[4]</a> 的阈值按图像自身的噪声水平确定，因此同一套代码适用于不同颜色的耗材和光照（式 5-1）。</li>
     <li><b>候选顶面。</b>闭合的四边形轮廓作为候选顶面。高光或低对比度的侧面使轮廓断开时，改为在 Lab 颜色空间中做漫水填充，种子点取在深度显示为凸起的区域内。</li>
     <li><b>颜色只作相对证据。</b>颜色只在同一张图像内比较：未测到深度的像素是否属于同一个面，以及一个类型不确定的顶面是否与同一帧中已测出厚度的顶面相似（式 5-2）。颜色不与积木类型对应。</li>
     <li><b>最终仍由深度决定。</b>由颜色得到的轮廓，只有在原始深度支持其高度和周围区域时才被接受。</li>

@@ -18,7 +18,7 @@
   <h2><span class="n">1</span>Point cloud and table</h2>
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Depth image, intrinsics \(K\), camera pose \(T_{bc}\) at capture</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Point cloud in the robot base frame, table plane \((\mathbf n, d)\)</p></div></div>
   <ul class="pts">
-    <li><b>Back-projection.</b> Every valid depth pixel is lifted to a 3-D point with the pinhole model and transformed into the robot base frame using the pose from hand-eye calibration (Eq. 1-1) <a class="cite" href="#refs">[1]</a>.</li>
+    <li><b>Back-projection.</b> Every valid depth pixel is lifted to a 3-D point with the pinhole model <a class="cite" href="#refs">[1]</a> and transformed into the robot base frame using the pose from hand-eye calibration (Eq. 1-1).</li>
     <li><b>Table height first.</b> The table fills most of the image, so the tallest bin of the height histogram gives its height. This initial value excludes blocks and distant objects.</li>
     <li><b>Then a precise plane.</b> Points within ±12&nbsp;mm of that height are fitted by least squares; the fit is repeated with only the points within 6&nbsp;mm of the current plane, four times in total (Eq. 1-2).</li>
   </ul>
@@ -113,7 +113,7 @@ for it in range(4):
     <ul class="pts">
       <li><b>Initial guess by PCA.</b> The principal axis of the region's cells gives the heading; the 1.5th and 98.5th percentiles along both axes give the extent and re-centre the box, ignoring stray cells (Eq. 4-1).</li>
       <li><b>Plausibility checks.</b> The region's median height must match the pose, its extent may exceed the block by at most 4&nbsp;mm per side, it must not be cut by the image border, and it must fill at least 55% of its bounding box.</li>
-      <li><b>Fit of a known rectangle.</b> Stereo depth spreads a few pixels over every edge, and a 10&nbsp;mm face is only about 12 pixels wide, so measuring the region's extent is unreliable. Instead, a rectangle of the known size, grown by an unknown rim \(f\), is fitted to the boundary points (Eq. 4-2, 4-3).</li>
+      <li><b>Fit of a known rectangle.</b> Stereo depth spreads a few pixels over every edge, and a 10&nbsp;mm face is only about 12 pixels wide, so measuring the region's extent is unreliable. Instead, a rectangle of the known size, grown by an unknown rim \(f\), is fitted to the boundary points by Gauss–Newton iterations <a class="cite" href="#refs">[3]</a> with Huber weights <a class="cite" href="#refs">[2]</a> (Eq. 4-2, 4-3).</li>
       <li><b>Square-ish faces.</b> When the top is nearly square, as for an upright thick block (25&nbsp;×&nbsp;20&nbsp;mm), both orientations are fitted and the one with the smaller residual is kept.</li>
     </ul>
     <figure class="stage-fig">
@@ -134,7 +134,7 @@ for it in range(4):
   <div class="eq">
     <p class="eq-h"><span>Eq. 4-3</span>Robust Gauss–Newton fit with Huber weights</p>
     <div class="eq-body">\[ \begin{gathered} \min_{\mathbf c,\, \psi,\, f} \sum_i w_i\, r_i^2, \qquad w_i = \begin{cases} 1, & |r_i| \le \delta \\ \delta / |r_i|, & |r_i| > \delta \end{cases} \\[0.8em] \Delta = -\left(J^\top W J\right)^{-1} J^\top W\, \mathbf r \end{gathered} \]</div>
-    <dl class="eq-legend"><div><dt>\(\delta\)</dt><dd>1.5&nbsp;mm; larger residuals are down-weighted <a class="cite" href="#refs">[2]</a></dd></div><div><dt>\(J\)</dt><dd>Jacobian of \(\mathbf r\) with respect to \((c_x, c_y, \psi, f)\)</dd></div><div><dt>\(W\)</dt><dd>diagonal weights; points near a corner get 0.2 of their weight</dd></div><div><dt>\(\Delta\)</dt><dd>update of the four parameters, at most 12 iterations <a class="cite" href="#refs">[3]</a></dd></div></dl>
+    <dl class="eq-legend"><div><dt>\(\delta\)</dt><dd>1.5&nbsp;mm; larger residuals are down-weighted</dd></div><div><dt>\(J\)</dt><dd>Jacobian of \(\mathbf r\) with respect to \((c_x, c_y, \psi, f)\)</dd></div><div><dt>\(W\)</dt><dd>diagonal weights; points near a corner get 0.2 of their weight</dd></div><div><dt>\(\Delta\)</dt><dd>update of the four parameters, at most 12 iterations</dd></div></dl>
   </div>
   <details class="code">
     <summary><span>Code excerpt</span><code>_fit_rect()</code><em>domino/perception.py</em></summary>
@@ -162,7 +162,7 @@ for it in range(4):
   <h2><span class="n">5</span>Colour edges</h2>
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Aligned colour image, regions whose depth outline is incomplete</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Completed top outlines, each still checked against raw depth</p></div></div>
   <ul class="pts">
-    <li><b>Edges adapted to the image.</b> Canny edges are computed with thresholds scaled to the image's own noise level, so the same code works for different filament colours and lighting (Eq. 5-1) <a class="cite" href="#refs">[4]</a>.</li>
+    <li><b>Edges adapted to the image.</b> Canny edges <a class="cite" href="#refs">[4]</a> are computed with thresholds scaled to the image's own noise level, so the same code works for different filament colours and lighting (Eq. 5-1).</li>
     <li><b>Candidate faces.</b> Closed four-sided contours are taken as candidate top faces. Where a highlight or a low-contrast side face breaks a contour, faces are grown instead by flood fill in Lab colour space, seeded inside regions that depth shows to be raised.</li>
     <li><b>Colour as relative evidence.</b> Colours are only compared within one image: whether an unmeasured pixel belongs to the same face, and whether an ambiguous top matches tops whose thickness was measured in the same frame (Eq. 5-2). No colour is mapped to a block type.</li>
     <li><b>Depth still decides.</b> An outline found in colour is accepted only when the raw depth supports its height and the area around it.</li>

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=caac707a">
+<link rel="stylesheet" href="../assets/css/site.css?v=a9ae36cd">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -102,7 +102,7 @@
   <h2><span class="n">3</span>Physics verification</h2>
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The build order and the target pose of every block</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Pass, or the first block at which an intermediate stage collapses</p></div></div>
   <ul class="pts">
-    <li><b>Every intermediate stage.</b> Blocks are added one at a time, in build order, to a MuJoCo world that contains only the table, and the scene is simulated for 0.6&nbsp;s after each addition <a class="cite" href="#refs">[5]</a>.</li>
+    <li><b>Every intermediate stage.</b> Blocks are added one at a time, in build order, to a MuJoCo <a class="cite" href="#refs">[5]</a> world that contains only the table, and the scene is simulated for 0.6&nbsp;s after each addition.</li>
     <li><b>Failure criterion.</b> A stage fails when any block has moved more than 3&nbsp;mm or rotated more than 4° from its target.</li>
     <li><b>Robust to placement error.</b> The check is repeated with every block deliberately misplaced by 2.5&nbsp;mm along <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> and both diagonals, alternating in sign from one support level to the next (Eq. 3-1). A design that only fails here is reported as delicate.</li>
   </ul>
@@ -185,10 +185,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Start and goal configurations, or a straight tool path near the table</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A collision-free joint trajectory with velocities, within joint limits</p></div></div>
   <ul class="pts">
     <li><b>Straight line first.</b> If the straight joint-space segment from start to goal is free, it is used directly.</li>
-    <li><b>Otherwise RRT-Connect.</b> Two trees grow from start and goal and try to connect greedily <a class="cite" href="#refs">[2]</a>. 70% of the samples are drawn from the box spanned by start and goal, enlarged by 0.8&nbsp;rad. Distances use joint weights that favour moving the wrist over the shoulder (Eq. 6-1).</li>
-    <li><b>Shortcutting.</b> The path is shortened by 150 rounds of joining two random points on it whenever the straight segment between them is free <a class="cite" href="#refs">[3]</a>.</li>
+    <li><b>Otherwise RRT-Connect <a class="cite" href="#refs">[2]</a>.</b> Two trees grow from start and goal and try to connect greedily. 70% of the samples are drawn from the box spanned by start and goal, enlarged by 0.8&nbsp;rad. Distances use joint weights that favour moving the wrist over the shoulder (Eq. 6-1).</li>
+    <li><b>Shortcutting <a class="cite" href="#refs">[3]</a>.</b> The path is shortened by 150 rounds of joining two random points on it whenever the straight segment between them is free.</li>
     <li><b>Straight tool paths near the scene.</b> Approaches and departures near the table and the blocks follow straight lines of the tool in 4&nbsp;mm steps, tracked with the closed-form solution; a jump between solution branches rejects the segment.</li>
-    <li><b>Timing.</b> A forward pass limits acceleration and a backward pass limits deceleration along the path, under joint velocity and acceleration limits and an optional tool speed cap (Eq. 6-2) <a class="cite" href="#refs">[4]</a>. The resulting controller interpolation is checked for collisions once more.</li>
+    <li><b>Timing.</b> Following the forward and backward integration of time-optimal path parameterisation <a class="cite" href="#refs">[4]</a>, a forward pass limits acceleration and a backward pass limits deceleration along the path, under joint velocity and acceleration limits and an optional tool speed cap (Eq. 6-2). The resulting controller interpolation is checked for collisions once more.</li>
     <li><b>Whole cycle first.</b> Every segment of a pick and place is planned before the arm moves, with a 60&nbsp;s limit per planning step; see <a href="../design/decisions.html#d1-3">Design Decisions 1.3</a>.</li>
   </ul>
   <div class="eq">

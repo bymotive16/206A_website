@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=caac707a">
+<link rel="stylesheet" href="../../assets/css/site.css?v=a9ae36cd">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -102,7 +102,7 @@
   <h2><span class="n">3</span>物理验证</h2>
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>搭建顺序及每块积木的目标位姿</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>通过；或中间阶段首次倒塌时对应的积木</p></div></div>
   <ul class="pts">
-    <li><b>检查每个中间阶段。</b>按搭建顺序逐块加入只含桌面的 MuJoCo 场景，每加入一块后仿真 0.6&nbsp;s <a class="cite" href="#refs">[5]</a>。</li>
+    <li><b>检查每个中间阶段。</b>按搭建顺序逐块加入只含桌面的 MuJoCo <a class="cite" href="#refs">[5]</a> 场景，每加入一块后仿真 0.6&nbsp;s。</li>
     <li><b>失败判据。</b>任一积木相对目标位置平移超过 3&nbsp;mm 或转动超过 4°，即判定该阶段失败。</li>
     <li><b>对放置误差的鲁棒性。</b>将每块积木分别沿 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span></span></span></span> 及两条对角线方向故意偏移 2.5&nbsp;mm，相邻支撑层的偏移方向交替相反，再重复上述检查（式 3-1）。仅在此项中失败的设计被标记为“脆弱”。</li>
   </ul>
@@ -185,10 +185,10 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>起点与终点构型，或桌面附近的工具直线路径</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>满足关节限制、带速度的无碰撞关节轨迹</p></div></div>
   <ul class="pts">
     <li><b>优先尝试直线。</b>若起点到终点的关节空间直线段无碰撞，则直接采用。</li>
-    <li><b>否则使用 RRT-Connect。</b>从起点和终点各生长一棵树，并以贪心方式尝试连接 <a class="cite" href="#refs">[2]</a>。70% 的采样点取自起点与终点张成、并向外扩展 0.8&nbsp;rad 的区域。距离采用加权度量，使腕部关节的运动代价低于肩部（式 6-1）。</li>
-    <li><b>捷径优化。</b>进行 150 轮迭代：在路径上随机取两点，若两点间直线段无碰撞，则以该线段替换原路径 <a class="cite" href="#refs">[3]</a>。</li>
+    <li><b>否则使用 RRT-Connect <a class="cite" href="#refs">[2]</a>。</b>从起点和终点各生长一棵树，并以贪心方式尝试连接。70% 的采样点取自起点与终点张成、并向外扩展 0.8&nbsp;rad 的区域。距离采用加权度量，使腕部关节的运动代价低于肩部（式 6-1）。</li>
+    <li><b>捷径优化 <a class="cite" href="#refs">[3]</a>。</b>进行 150 轮迭代：在路径上随机取两点，若两点间直线段无碰撞，则以该线段替换原路径。</li>
     <li><b>靠近场景时走工具直线。</b>在桌面和积木附近的接近与撤离，工具沿直线以 4&nbsp;mm 步长移动，用解析解跟踪；一旦出现解分支跳变，该线段即被拒绝。</li>
-    <li><b>时间参数化。</b>沿路径先正向限制加速度，再反向限制减速度，约束为关节速度、加速度上限及可选的工具速度上限（式 6-2）<a class="cite" href="#refs">[4]</a>。控制器插值后的轨迹会再进行一次碰撞检查。</li>
+    <li><b>时间参数化。</b>借鉴时间最优路径参数化中正反向积分的思路 <a class="cite" href="#refs">[4]</a>，沿路径先正向限制加速度，再反向限制减速度，约束为关节速度、加速度上限及可选的工具速度上限（式 6-2）。控制器插值后的轨迹会再进行一次碰撞检查。</li>
     <li><b>先规划整个循环。</b>一次抓取放置的所有运动段在机械臂启动前全部规划完毕，每一步规划限时 60&nbsp;s，见<a href="../design/decisions.html#d1-3">设计决策 1.3</a>。</li>
   </ul>
   <div class="eq">
