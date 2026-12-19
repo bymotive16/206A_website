@@ -1,6 +1,6 @@
 <!--{"title": "Calibration", "section": "implementation", "page": "calibration",
-"lede": "Calibration expresses the camera, the fingertips, the table and the work areas in the robot base frame. It runs once per table and hardware, from the web interface, and takes a few minutes. During every build a small marker at a corner of the build area checks that this frame still holds.",
-"tags": [["Markers", ["Course marker", "50 mm corner marker"]], ["Sensors", ["Wrist RealSense", "Wrist force"]], ["Tools", ["OpenCV", "NumPy"]]],
+"lede": "Calibration expresses the camera, the fingertips, the table and the work areas in the robot base frame. It runs once per table and hardware, from the web interface, and takes a few minutes. Optionally, a small marker at a corner of the build area checks during every build that this frame still holds. Both marker sizes are entered in the web interface; this page uses the 150&nbsp;mm course marker and the 50&nbsp;mm corner template.",
+"tags": [["Markers", ["150 mm course marker (customisable)", "50 mm corner marker (customisable, optional)"], "row"], ["Sensors", ["Wrist RealSense", "Wrist force"]], ["Tools", ["OpenCV", "NumPy"]]],
 "toc": [["handeye", "Hand-eye calibration"], ["depth", "Depth scale and table plane"], ["touch", "Fingertip touch-off"], ["areas", "Work areas"], ["corner", "Corner marker check"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
@@ -12,7 +12,7 @@
     <li><a href="#touch"><span class="pn">3</span><b>Touch-off</b><small>True fingertip length</small></a></li>
     <li><a href="#areas"><span class="pn">4</span><b>Work areas</b><small>Supply and build areas</small></a></li>
   </ol>
-  <p class="pipe-group">During every build</p>
+  <p class="pipe-group">During every build, if enabled</p>
   <ol class="pipe noimg four">
     <li><a href="#corner"><span class="pn">5</span><b>Corner marker check</b><small>Has the build area moved?</small></a></li>
   </ol>
@@ -20,7 +20,7 @@
 
 <section id="handeye">
   <h2><span class="n">1</span>Hand-eye calibration</h2>
-  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>A marker lying on the table (the course marker, 150&nbsp;mm by default; its side is set in the web interface), seen from about 15 wrist poses, and the joint angles of each pose</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Camera pose in the flange frame \(X\), marker pose in the base frame \(B\), and the marker side measured by the arm</p></div></div>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The 150&nbsp;mm course marker lying on the table (any square ArUco or AprilTag marker works; its side is entered in the web interface), seen from about 15 wrist poses, and the joint angles of each pose</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Camera pose in the flange frame \(X\), marker pose in the base frame \(B\), and the marker side measured by the arm</p></div></div>
   <figure class="photo">
     <img src="../assets/img/lab_calibration.jpg" alt="Hand-eye calibration in the lab">
     <figcaption><b>Figure 1-1.</b> Hand-eye calibration in the lab. The wrist camera looks at the course marker on the table; the monitor shows its image.</figcaption>
@@ -127,9 +127,10 @@
 
 <section id="corner">
   <h2><span class="n">5</span>Corner marker check</h2>
-  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Views of the 50&nbsp;mm marker (ID&nbsp;23) at a corner of the build area</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Build frame confirmed, corrected before the build starts, or a stop that asks the operator</p></div></div>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Views of the 50&nbsp;mm corner marker (ID&nbsp;23) near a corner of the build area; its measured edge is entered in the web interface</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Build frame confirmed, corrected before the build starts, or a stop that asks the operator</p></div></div>
   <ul class="pts">
-    <li><b>Registration.</b> After the build area is set, the marker is observed from two wrist headings 60° apart. Its pose relative to the build area is stored only if the two measurements agree (table below); two headings are required because an error in one view's orientation shows up as a different shift in the other.</li>
+    <li><b>Optional, with two modes.</b> The check is switched on in the web interface by registering a marker, and off with one button. The marker can either track a build area that has already been saved, or define the build area itself from a marker fixed at a chosen corner. The operator chooses the corner and enters the measured black edge.</li>
+    <li><b>Registration.</b> The marker is observed from two wrist headings 60° apart. Its pose relative to the build area is stored only if the two measurements agree (table below); two headings are required because an error in one view's orientation shows up as a different shift in the other.</li>
     <li><b>Checks on every measurement.</b> Exactly one unobstructed marker with the registered ID; at least 70% valid depth on it; every side within 2&nbsp;mm of its measured length; flush with the surrounding table, so a marker resting on a block is rejected; and lying flat within 8°.</li>
     <li><b>Before the build.</b> On an empty build area, a drift confirmed from two headings and within the correction limits moves the build frame. Larger drift is reported and the build does not start.</li>
     <li><b>During the build.</b> Each placement check, made with the arm empty and still, looks at the marker again. Once the build has started the build frame is never moved: if the marker disagrees, the run stops and asks the operator. If the marker cannot be seen, the build continues and the placement is checked with depth alone.</li>

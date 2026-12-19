@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=99727701">
+<link rel="stylesheet" href="../assets/css/site.css?v=ded7b99f">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -19,11 +19,31 @@
 </div></header>
 <main id="main">
 <nav class="tabs" aria-label="Guide & Demos"><span class="tabs-sec">Guide & Demos</span><a href="../guide/user-guide.html">User Guide</a><a href="../guide/demos.html" aria-current="page">Demonstrations</a></nav><header class="sec-head"><h1>Demonstrations</h1></header><div class="doc"><div></div><article class="prose"><div class="todo"><p class="todo-h">This page is being written. Planned content:</p><ul><li>Real-robot builds with video</li><li>Simulated builds of harder structures</li></ul></div>
-</article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../guide/user-guide.html"><span>Previous</span><b>User Guide</b></a><a class="next" href="../design/architecture.html"><span>Next</span><b>System Architecture</b></a></nav>
+</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../guide/user-guide.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>User Guide</b><small>Setting up the cell and running a build</small></span></a><a class="pcard next" href="../design/architecture.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>System Architecture</b><small>Design · Modules, data flow and the build timeline</small></span></a></nav>
 </main>
 <footer class="foot"><div class="foot-in">
 <span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
 <a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
 </div></footer>
+<script>
+// highlight the section being read in the sidebar
+(function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var secs=Object.keys(map).map(function(id){return document.getElementById(id);});
+function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
+function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
+var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
+document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+</script>
 </body>
 </html>

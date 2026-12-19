@@ -7,8 +7,8 @@ function tagsHtml(tags, zh) {
   if (!tags) return "";
   const aria = zh ? "本页涉及的工具" : "Tools used on this page";
   if (!Array.isArray(tags[0])) return `<ul class="tags flat" aria-label="${aria}">${tags.map(t => `<li>${t}</li>`).join("")}</ul>`;
-  return `<dl class="tags grouped" aria-label="${aria}">` + tags.map(([g, items], k) =>
-    `<div class="tg tg${k}"><dt>${g}</dt><dd>${items.map(t => `<span>${t}</span>`).join("")}</dd></div>`).join("") + `</dl>`;
+  return `<dl class="tags grouped" aria-label="${aria}">` + tags.map(([g, items, opt], k) =>
+    `<div class="tg tg${k}${opt === "row" ? " tg-row" : ""}"><dt>${g}</dt><dd>${items.map(t => `<span>${t}</span>`).join("")}</dd></div>`).join("") + `</dl>`;
 }
 
 const fs = require("fs");
@@ -51,6 +51,32 @@ const ZH = { "Introduction": "项目介绍", "Guide & Demos": "使用与演示",
   "Execution & Recovery": "执行与恢复", "Results & Discussion": "结果与讨论", "Results": "结果", "Challenges": "困难与解决",
   "Future Work": "未来工作", "Team": "团队" };
 
+// one line per page for the previous / next cards
+const BLURB = {
+  "index": ["Project overview and the built structures", "项目概览与搭建成果"],
+  "user-guide": ["Setting up the cell and running a build", "布置工作单元并运行一次搭建"],
+  "demos": ["Videos of designs built by the robot", "机器人搭建设计的视频"],
+  "architecture": ["Modules, data flow and the build timeline", "模块、数据流与搭建流程"],
+  "hardware": ["Arm, gripper, camera, blocks and markers", "机械臂、夹爪、相机、积木与标记"],
+  "decisions": ["The trade-offs behind each design choice", "每项设计选择背后的取舍"],
+  "calibration": ["Camera, fingertips, table and work areas", "相机、指尖、桌面与工作区域"],
+  "perception": ["Finding every block in one RGB-D frame", "从一帧 RGB-D 图像中找出每块积木"],
+  "planning": ["Build order, inverse kinematics and paths", "搭建顺序、逆运动学与路径"],
+  "simulation": ["The digital twin, rehearsals and batch tests", "数字孪生、预演与批量测试"],
+  "execution": ["Placing, checking and repairing", "放置、检查与修复"],
+  "results": ["What the system achieved, in numbers", "系统实际达到的效果"],
+  "challenges": ["Problems met and how they were solved", "遇到的问题与解决方法"],
+  "future-work": ["What we would do next", "下一步的工作"],
+  "team": ["Who built what", "成员与分工"],
+};
+// a small block character for the cards: an upright block with eyes, wobbling on its base, beside a flat block
+const critter = side => `<svg class="critter ${side}" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="${side === "next" ? 4 : 36}" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="${side === "next" ? 34 : 6}" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="${side === "next" ? 41 : 13}" cy="20" r="2.4"/><circle cx="${side === "next" ? 49 : 21}" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M${side === "next" ? 42 : 14} 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M${side === "next" ? 33 : 5} 53.5 h24" /></svg>`;
+
 const mark = `<svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>`;
 
 function math(html) {
@@ -80,9 +106,14 @@ function build(file) {
     : "";
   const i = ORDER.findIndex(p => p.id === meta.page && p.section.id === sec.id);
   const prev = ORDER[i - 1], next = ORDER[i + 1];
-  const pager = meta.home ? "" : `<nav class="pager" aria-label="Previous and next page">` +
-    (prev ? `<a class="prev" href="${href(prev.href)}"><span>${zh ? "上一页" : "Previous"}</span><b>${L(prev.name)}</b></a>` : "") +
-    (next ? `<a class="next" href="${href(next.href)}"><span>${zh ? "下一页" : "Next"}</span><b>${L(next.name)}</b></a>` : "") + `</nav>`;
+  const card = (p, side) => {
+    const b = BLURB[p.id] ? BLURB[p.id][zh ? 1 : 0] : "";
+    const label = side === "next" ? (zh ? "下一页" : "Next") : (zh ? "上一页" : "Previous");
+    const where = p.section.id !== sec.id ? `${L(p.section.name)} · ` : "";
+    return `<a class="pcard ${side}" href="${href(p.href)}">${critter(side)}<span class="pc-text"><span class="pc-label">${label}</span><b>${L(p.name)}</b><small>${where}${b}</small></span></a>`;
+  };
+  const pager = meta.home ? "" : `<nav class="pager" aria-label="${zh ? "上一页与下一页" : "Previous and next page"}">` +
+    (prev ? card(prev, "prev") : "<span></span>") + (next ? card(next, "next") : "") + `</nav>`;
 
   let main;
   if (meta.home) {
@@ -90,7 +121,13 @@ function build(file) {
   } else {
     // sub-page tabs come first, so the page title reads as the selected tab
     const head = `${tabs || `<div class="tabs-gap"></div>`}<header class="sec-head"><h1>${meta.title}</h1>${meta.lede ? `<p class="lede">${meta.lede}</p>` : ""}${tagsHtml(meta.tags, zh)}</header>`;
-    const toc = meta.toc ? `<aside class="toc" aria-label="On this page"><p>${zh ? "本页内容" : "On this page"}</p><ol>${meta.toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("")}</ol></aside>` : "<div></div>";
+    const k = sec.pages.findIndex(p => p.id === meta.page);
+    const sp = sec.pages[k - 1], sn = sec.pages[k + 1];
+    const where = sec.pages.length > 1 ? `<div class="where">
+<span class="wh-sec">${L(sec.name)} <em>${k + 1} / ${sec.pages.length}</em></span>
+<div class="wh-row"><details class="wh-pick"><summary>${L(sec.pages[k].name)}</summary><ol>${sec.pages.map((p, j) => `<li><a href="${href(p.href)}"${j === k ? ' aria-current="page"' : ""}><i>${j + 1}</i>${L(p.name)}</a></li>`).join("")}</ol></details>
+<span class="wh-step">${sp ? `<a href="${href(sp.href)}" title="${L(sp.name)}" aria-label="${L(sp.name)}">‹</a>` : `<span>‹</span>`}${sn ? `<a href="${href(sn.href)}" title="${L(sn.name)}" aria-label="${L(sn.name)}">›</a>` : `<span>›</span>`}</span></div></div>` : "";
+    const toc = meta.toc ? `<aside class="toc" aria-label="On this page">${where}<p>${zh ? "本页内容" : "On this page"}</p><ol>${meta.toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("")}</ol></aside>` : "<div></div>";
     main = `${head}<div class="doc">${toc}<article class="prose">${body}</article></div>${pager}`;
   }
 
@@ -123,6 +160,16 @@ ${main}
 <span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
 <a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
 </div></footer>
+<script>
+// highlight the section being read in the sidebar
+(function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var secs=Object.keys(map).map(function(id){return document.getElementById(id);});
+function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
+function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
+var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
+document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+</script>
 </body>
 </html>
 `;

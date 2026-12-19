@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=99727701">
+<link rel="stylesheet" href="../assets/css/site.css?v=ded7b99f">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,10 @@
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/user-guide.html">Guide & Demos</a><a href="../design/architecture.html" aria-current="page">Design</a><a href="../implementation/calibration.html">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Design"><span class="tabs-sec">Design</span><a href="../design/architecture.html">System Architecture</a><a href="../design/hardware.html">Hardware</a><a href="../design/decisions.html" aria-current="page">Design Decisions</a></nav><header class="sec-head"><h1>Design Decisions</h1><p class="lede">The main design decisions in the system. Each entry states the problem, the candidate approaches, the design we adopted, and its rationale and cost.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#system">System structure</a></li><li><a href="#calibration">Calibration</a></li><li><a href="#perception">Perception</a></li><li><a href="#placing">Grasping and placement</a></li><li><a href="#checking">Verification and repair</a></li></ol></aside><article class="prose"><section class="glance" aria-label="Summary of decisions">
+<nav class="tabs" aria-label="Design"><span class="tabs-sec">Design</span><a href="../design/architecture.html">System Architecture</a><a href="../design/hardware.html">Hardware</a><a href="../design/decisions.html" aria-current="page">Design Decisions</a></nav><header class="sec-head"><h1>Design Decisions</h1><p class="lede">The main design decisions in the system. Each entry states the problem, the candidate approaches, the design we adopted, and its rationale and cost.</p></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
+<span class="wh-sec">Design <em>3 / 3</em></span>
+<div class="wh-row"><details class="wh-pick"><summary>Design Decisions</summary><ol><li><a href="../design/architecture.html"><i>1</i>System Architecture</a></li><li><a href="../design/hardware.html"><i>2</i>Hardware</a></li><li><a href="../design/decisions.html" aria-current="page"><i>3</i>Design Decisions</a></li></ol></details>
+<span class="wh-step"><a href="../design/hardware.html" title="Hardware" aria-label="Hardware">‹</a><span>›</span></span></div></div><p>On this page</p><ol><li><a href="#system">System structure</a></li><li><a href="#calibration">Calibration</a></li><li><a href="#perception">Perception</a></li><li><a href="#placing">Grasping and placement</a></li><li><a href="#checking">Verification and repair</a></li></ol></aside><article class="prose"><section class="glance" aria-label="Summary of decisions">
   <h2>At a glance</h2>
   <ol>
     <li><a href="#d1-1"><span class="g-n">1.1</span><span class="g-q">Motion planning</span><span class="g-a">Planning in the MuJoCo scene model</span></a></li>
@@ -292,11 +295,31 @@
     </div>
   </div>
 </section>
-</article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../design/hardware.html"><span>Previous</span><b>Hardware</b></a><a class="next" href="../implementation/calibration.html"><span>Next</span><b>Calibration</b></a></nav>
+</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../design/hardware.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Hardware</b><small>Arm, gripper, camera, blocks and markers</small></span></a><a class="pcard next" href="../implementation/calibration.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>Calibration</b><small>Implementation · Camera, fingertips, table and work areas</small></span></a></nav>
 </main>
 <footer class="foot"><div class="foot-in">
 <span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
 <a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
 </div></footer>
+<script>
+// highlight the section being read in the sidebar
+(function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var secs=Object.keys(map).map(function(id){return document.getElementById(id);});
+function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
+function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
+var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
+document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+</script>
 </body>
 </html>

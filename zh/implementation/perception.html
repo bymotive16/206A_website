@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../../assets/css/site.css?v=99727701">
+<link rel="stylesheet" href="../../assets/css/site.css?v=ded7b99f">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,10 @@
 <nav class="nav" aria-label="Sections"><a href="../../zh/index.html">项目介绍</a><a href="../../zh/guide/user-guide.html">使用与演示</a><a href="../../zh/design/architecture.html">系统设计</a><a href="../../zh/implementation/calibration.html" aria-current="page">实现</a><a href="../../zh/results/results.html">结果与讨论</a><a href="../../zh/team.html">团队</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="实现"><span class="tabs-sec">实现</span><a href="../../zh/implementation/calibration.html">标定</a><a href="../../zh/implementation/perception.html" aria-current="page">感知</a><a href="../../zh/implementation/planning.html">规划</a><a href="../../zh/implementation/simulation.html">仿真</a><a href="../../zh/implementation/execution.html">执行与恢复</a></nav><header class="sec-head"><h1>感知</h1><p class="lede">感知模块从一帧 RGB-D 图像中找出每块积木的类型、姿态、位置和朝向。整个过程是几何方法：先拟合桌面，再生成高度图，按高度分层，最后用已知尺寸的矩形拟合轮廓。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>输入</dt><dd><span>RGB-D 图像</span><span>相机位姿</span></dd></div><div class="tg tg1"><dt>工具</dt><dd><span>NumPy</span><span>OpenCV</span></dd></div><div class="tg tg2"><dt>输出</dt><dd><span>积木类型与位姿</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#table">点云与桌面</a></li><li><a href="#hmap">高度图</a></li><li><a href="#layers">按高度分层</a></li><li><a href="#rect">矩形拟合</a></li><li><a href="#colour">颜色补全边界</a></li><li><a href="#views">多视角确认</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
+<nav class="tabs" aria-label="实现"><span class="tabs-sec">实现</span><a href="../../zh/implementation/calibration.html">标定</a><a href="../../zh/implementation/perception.html" aria-current="page">感知</a><a href="../../zh/implementation/planning.html">规划</a><a href="../../zh/implementation/simulation.html">仿真</a><a href="../../zh/implementation/execution.html">执行与恢复</a></nav><header class="sec-head"><h1>感知</h1><p class="lede">感知模块从一帧 RGB-D 图像中找出每块积木的类型、姿态、位置和朝向。整个过程是几何方法：先拟合桌面，再生成高度图，按高度分层，最后用已知尺寸的矩形拟合轮廓。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>输入</dt><dd><span>RGB-D 图像</span><span>相机位姿</span></dd></div><div class="tg tg1"><dt>工具</dt><dd><span>NumPy</span><span>OpenCV</span></dd></div><div class="tg tg2"><dt>输出</dt><dd><span>积木类型与位姿</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
+<span class="wh-sec">实现 <em>2 / 5</em></span>
+<div class="wh-row"><details class="wh-pick"><summary>感知</summary><ol><li><a href="../../zh/implementation/calibration.html"><i>1</i>标定</a></li><li><a href="../../zh/implementation/perception.html" aria-current="page"><i>2</i>感知</a></li><li><a href="../../zh/implementation/planning.html"><i>3</i>规划</a></li><li><a href="../../zh/implementation/simulation.html"><i>4</i>仿真</a></li><li><a href="../../zh/implementation/execution.html"><i>5</i>执行与恢复</a></li></ol></details>
+<span class="wh-step"><a href="../../zh/implementation/calibration.html" title="标定" aria-label="标定">‹</a><a href="../../zh/implementation/planning.html" title="规划" aria-label="规划">›</a></span></div></div><p>本页内容</p><ol><li><a href="#table">点云与桌面</a></li><li><a href="#hmap">高度图</a></li><li><a href="#layers">按高度分层</a></li><li><a href="#rect">矩形拟合</a></li><li><a href="#colour">颜色补全边界</a></li><li><a href="#views">多视角确认</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
   <h2>流程总览</h2>
   <ol class="pipe">
     <li><a href="#table"><img src="../../assets/img/perception/depth.png" alt="深度图"><span class="pn">1</span><b>点云与桌面</b><small>深度 → 点云，拟合桌面平面</small></a></li>
@@ -232,11 +235,31 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v0 v585 h43z"/></svg></span></span></
     <li>Canny, J. (1986). <em>A computational approach to edge detection</em>. <span class="rv">IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-8(6), 679–698.</span> <a class="rl" href="https://doi.org/10.1109/TPAMI.1986.4767851">doi.org/10.1109/TPAMI.1986.4767851</a></li>
   </ol>
 </section>
-</article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../../zh/implementation/calibration.html"><span>上一页</span><b>标定</b></a><a class="next" href="../../zh/implementation/planning.html"><span>下一页</span><b>规划</b></a></nav>
+</article></div><nav class="pager" aria-label="上一页与下一页"><a class="pcard prev" href="../../zh/implementation/calibration.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">上一页</span><b>标定</b><small>相机、指尖、桌面与工作区域</small></span></a><a class="pcard next" href="../../zh/implementation/planning.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">下一页</span><b>规划</b><small>搭建顺序、逆运动学与路径</small></span></a></nav>
 </main>
 <footer class="foot"><div class="foot-in">
 <span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
 <a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
 </div></footer>
+<script>
+// highlight the section being read in the sidebar
+(function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var secs=Object.keys(map).map(function(id){return document.getElementById(id);});
+function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
+function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
+var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
+document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+</script>
 </body>
 </html>

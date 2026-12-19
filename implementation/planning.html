@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=99727701">
+<link rel="stylesheet" href="../assets/css/site.css?v=ded7b99f">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,7 +18,10 @@
 <nav class="nav" aria-label="Sections"><a href="../index.html">Introduction</a><a href="../guide/user-guide.html">Guide & Demos</a><a href="../design/architecture.html">Design</a><a href="../implementation/calibration.html" aria-current="page">Implementation</a><a href="../results/results.html">Results & Discussion</a><a href="../team.html">Team</a></nav>
 </div></header>
 <main id="main">
-<nav class="tabs" aria-label="Implementation"><span class="tabs-sec">Implementation</span><a href="../implementation/calibration.html">Calibration</a><a href="../implementation/perception.html">Perception</a><a href="../implementation/planning.html" aria-current="page">Planning</a><a href="../implementation/simulation.html">Simulation</a><a href="../implementation/execution.html">Execution & Recovery</a></nav><header class="sec-head"><h1>Planning</h1><p class="lede">Planning answers two questions. Before the arm moves: can the design be built, and in which order? For every motion: which joint angles reach the target, and which collision-free, time-parameterised trajectory gets there? All of it runs on one MuJoCo model of the scene.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Assembly</dt><dd><span>Design rules</span><span>Build-order search</span><span>Physics check</span></dd></div><div class="tg tg1"><dt>Motion</dt><dd><span>Closed-form IK</span><span>Collision checking</span><span>RRT-Connect</span></dd></div><div class="tg tg2"><dt>Model</dt><dd><span>MuJoCo</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><p>On this page</p><ol><li><a href="#rules">Design rules</a></li><li><a href="#order">Build-order search</a></li><li><a href="#physics">Physics verification</a></li><li><a href="#ik">Inverse kinematics</a></li><li><a href="#collision">Collision checking</a></li><li><a href="#motion">Paths and timing</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
+<nav class="tabs" aria-label="Implementation"><span class="tabs-sec">Implementation</span><a href="../implementation/calibration.html">Calibration</a><a href="../implementation/perception.html">Perception</a><a href="../implementation/planning.html" aria-current="page">Planning</a><a href="../implementation/simulation.html">Simulation</a><a href="../implementation/execution.html">Execution & Recovery</a></nav><header class="sec-head"><h1>Planning</h1><p class="lede">Planning answers two questions. Before the arm moves: can the design be built, and in which order? For every motion: which joint angles reach the target, and which collision-free, time-parameterised trajectory gets there? All of it runs on one MuJoCo model of the scene.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Assembly</dt><dd><span>Design rules</span><span>Build-order search</span><span>Physics check</span></dd></div><div class="tg tg1"><dt>Motion</dt><dd><span>Closed-form IK</span><span>Collision checking</span><span>RRT-Connect</span></dd></div><div class="tg tg2"><dt>Model</dt><dd><span>MuJoCo</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
+<span class="wh-sec">Implementation <em>3 / 5</em></span>
+<div class="wh-row"><details class="wh-pick"><summary>Planning</summary><ol><li><a href="../implementation/calibration.html"><i>1</i>Calibration</a></li><li><a href="../implementation/perception.html"><i>2</i>Perception</a></li><li><a href="../implementation/planning.html" aria-current="page"><i>3</i>Planning</a></li><li><a href="../implementation/simulation.html"><i>4</i>Simulation</a></li><li><a href="../implementation/execution.html"><i>5</i>Execution & Recovery</a></li></ol></details>
+<span class="wh-step"><a href="../implementation/perception.html" title="Perception" aria-label="Perception">‹</a><a href="../implementation/simulation.html" title="Simulation" aria-label="Simulation">›</a></span></div></div><p>On this page</p><ol><li><a href="#rules">Design rules</a></li><li><a href="#order">Build-order search</a></li><li><a href="#physics">Physics verification</a></li><li><a href="#ik">Inverse kinematics</a></li><li><a href="#collision">Collision checking</a></li><li><a href="#motion">Paths and timing</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
   <h2>Pipeline</h2>
   <p class="pipe-group">Assembly planning, once per design</p>
   <ol class="pipe noimg">
@@ -232,11 +235,31 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     <li>Todorov, E., Erez, T., Tassa, Y. (2012). <em>MuJoCo: A physics engine for model-based control</em>. <span class="rv">Proc. IEEE/RSJ Int. Conf. Intelligent Robots and Systems (IROS), 5026–5033.</span> <a class="rl" href="https://ieeexplore.ieee.org/document/6386109">ieeexplore.ieee.org/document/6386109</a></li>
   </ol>
 </section>
-</article></div><nav class="pager" aria-label="Previous and next page"><a class="prev" href="../implementation/perception.html"><span>Previous</span><b>Perception</b></a><a class="next" href="../implementation/simulation.html"><span>Next</span><b>Simulation</b></a></nav>
+</article></div><nav class="pager" aria-label="Previous and next page"><a class="pcard prev" href="../implementation/perception.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="13" cy="20" r="2.4"/><circle cx="21" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M14 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M5 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Previous</span><b>Perception</b><small>Finding every block in one RGB-D frame</small></span></a><a class="pcard next" href="../implementation/simulation.html"><svg class="critter next" viewBox="0 0 64 56" aria-hidden="true">
+<rect class="cr-flat" x="4" y="42" width="24" height="10" rx="2.5"/>
+<g class="cr-body"><g class="cr-hop"><rect x="34" y="6" width="22" height="46" rx="4"/>
+<g class="cr-eyes"><circle cx="41" cy="20" r="2.4"/><circle cx="49" cy="20" r="2.4"/></g>
+<path class="cr-mouth" d="M42 27 q3 2.6 6 0" fill="none"/></g></g>
+<path class="cr-shadow" d="M33 53.5 h24" /></svg><span class="pc-text"><span class="pc-label">Next</span><b>Simulation</b><small>The digital twin, rehearsals and batch tests</small></span></a></nav>
 </main>
 <footer class="foot"><div class="foot-in">
 <span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
 <a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
 </div></footer>
+<script>
+// highlight the section being read in the sidebar
+(function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
+var map={};links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)map[el.id]=a;});
+var secs=Object.keys(map).map(function(id){return document.getElementById(id);});
+function set(id){links.forEach(function(a){a.classList.toggle('on',a===map[id]);});}
+function pick(){var y=window.innerHeight*0.3,cur=secs[0].id;secs.forEach(function(s){if(s.getBoundingClientRect().top<y)cur=s.id;});set(cur);}
+var t=0;window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(function(){t=0;pick();});}},{passive:true});pick();
+document.addEventListener('click',function(e){var d=document.querySelector('.wh-pick[open]');if(d&&!d.contains(e.target))d.removeAttribute('open');});})();
+</script>
 </body>
 </html>
