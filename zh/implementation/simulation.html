@@ -21,11 +21,11 @@
 <nav class="tabs" aria-label="实现"><span class="tabs-sec">实现</span><a href="../../zh/implementation/calibration.html">标定</a><a href="../../zh/implementation/perception.html">感知</a><a href="../../zh/implementation/planning.html">规划</a><a href="../../zh/implementation/simulation.html" aria-current="page">仿真</a><a href="../../zh/implementation/execution.html">执行与恢复</a></nav><header class="sec-head"><h1>仿真</h1><p class="lede">工作单元的 MuJoCo 模型与真机运行同一套程序：相同的感知、规划与执行代码，通过相同的机器人接口。每次真机搭建前，都先在这一数字孪生中、用从真实桌面扫描到的积木预演；批量测试则在多个设计上检验系统在标定误差与传感器噪声下的表现。</p><dl class="tags grouped" aria-label="本页涉及的工具"><div class="tg tg0"><dt>模型</dt><dd><span>MuJoCo</span><span>UR7e</span><span>Hand-E</span></dd></div><div class="tg tg1"><dt>传感器</dt><dd><span>渲染 RGB-D</span><span>接触力</span></dd></div><div class="tg tg2"><dt>用途</dt><dd><span>预演</span><span>批量测试</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
 <span class="wh-sec">实现 <em>4 / 5</em></span>
 <div class="wh-row"><details class="wh-pick"><summary>仿真</summary><ol><li><a href="../../zh/implementation/calibration.html"><i>1</i>标定</a></li><li><a href="../../zh/implementation/perception.html"><i>2</i>感知</a></li><li><a href="../../zh/implementation/planning.html"><i>3</i>规划</a></li><li><a href="../../zh/implementation/simulation.html" aria-current="page"><i>4</i>仿真</a></li><li><a href="../../zh/implementation/execution.html"><i>5</i>执行与恢复</a></li></ol></details>
-<span class="wh-step"><a href="../../zh/implementation/planning.html" title="规划" aria-label="规划">‹</a><a href="../../zh/implementation/execution.html" title="执行与恢复" aria-label="执行与恢复">›</a></span></div></div><p>本页内容</p><ol><li><a href="#worlds">同一模型的三个场景</a></li><li><a href="#physics">孪生中的物理</a></li><li><a href="#camera">仿真深度相机</a></li><li><a href="#rehearsal">真机搭建前的预演</a></li><li><a href="#batch">批量测试</a></li><li><a href="#mismatch">无需真机的测试</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="本页概览">
+<span class="wh-step"><a href="../../zh/implementation/planning.html" title="规划" aria-label="规划">‹</a><a href="../../zh/implementation/execution.html" title="执行与恢复" aria-label="执行与恢复">›</a></span></div></div><p>本页内容</p><ol><li><a href="#worlds">同一套几何的三种用途</a></li><li><a href="#physics">孪生中的物理</a></li><li><a href="#camera">仿真深度相机</a></li><li><a href="#rehearsal">真机搭建前的预演</a></li><li><a href="#batch">批量测试</a></li><li><a href="#mismatch">无需真机的测试</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="本页概览">
   <h2>本页概览</h2>
   <p class="pipe-group">构建孪生</p>
   <ol class="pipe noimg">
-    <li><a href="#worlds"><span class="pn">1</span><b>同一模型，三个场景</b><small>物理、规划、仅夹爪</small></a></li>
+    <li><a href="#worlds"><span class="pn">1</span><b>同一套几何，三种用途</b><small>物理、规划、仅夹爪</small></a></li>
     <li><a href="#physics"><span class="pn">2</span><b>物理</b><small>执行器、接触、腕部力</small></a></li>
     <li><a href="#camera"><span class="pn">3</span><b>深度相机</b><small>双目伪影与噪声</small></a></li>
   </ol>
@@ -41,19 +41,21 @@
 </section>
 
 <section id="worlds">
-  <h2><span class="n">1</span>同一模型的三个场景</h2>
-  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>机械臂、夹爪与相机支架的尺寸，积木类型，桌面</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>由同一描述生成的三个 MuJoCo 模型 <a class="cite" href="#refs">[1]</a></p></div></div>
+  <h2><span class="n">1</span>同一套几何的三种用途</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>机械臂、夹爪与相机支架的尺寸，积木类型，桌面</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>由同一描述生成的三个 MuJoCo 模型 <a class="cite" href="#refs">[1]</a>，各自承担不同任务</p></div></div>
   <ul class="pts">
-    <li><b>同一个构建函数。</b>一个函数组装 UR7e、带手指的 Hand-E、相机支架、桌面与积木，并生成同一几何的三个版本。因此对任何部件的修改，例如实测的支架尺寸，都会同时作用于仿真、规划与抓取检查。</li>
+    <li><b>一个构建函数，而非三份模型。</b>同一个函数 <code>scene.build()</code> 根据同一份配置组装 UR7e、带手指的 Hand-E、相机支架、桌面与积木，由参数 <code>mode</code> 决定返回哪个版本。三者几何完全一致，因此对任何部件的修改，例如实测的支架尺寸，都会同时作用于仿真、规划与抓取检查。</li>
+    <li><b>为何把真值与认知分开。</b>在仿真中，物理模型记录积木的真实位置；规划模型记录机器人通过相机认为的位置。若规划器直接使用物理模型，它在仿真中就能看到真实位姿，感知误差永远不会暴露。而真机上根本没有物理模型，因此无论仿真还是真机，规划器都只能依据认知工作。</li>
+    <li><b>为何单独使用夹爪。</b>搜索搭建顺序时，要数百次地判断手指在闭合、完全张开和撤离时是否会碰到已放置的积木。若带上整条机械臂，每次检查都要先求逆运动学；自由浮动的夹爪几毫秒即可给出结果，机械臂的可达性与碰撞留给之后的运动规划检查。</li>
     <li><b>世界坐标系。</b>所有模型的世界坐标系都是机器人的 <code>base_link</code>，位姿在孪生、规划器与真机之间传递时无需转换。</li>
   </ul>
   <div class="table-wrap">
     <table class="poses">
-      <thead><tr><th>场景</th><th>包含内容</th><th>用途</th></tr></thead>
+      <thead><tr><th>模型</th><th>代表</th><th>包含内容</th><th>用途</th></tr></thead>
       <tbody>
-        <tr><td>物理场景</td><td>带执行器的机械臂、夹爪、作为自由刚体的积木、渲染相机</td><td>仿真机器人：预演与批量测试</td></tr>
-        <tr><td>规划场景</td><td>按关节角摆放的机械臂、夹爪与支架；按估计位姿摆放的积木；不含动力学</td><td>仿真机器人<em>与</em>真机共用的碰撞检测（<a href="planning.html#collision">规划第 5 节</a>）</td></tr>
-        <tr><td>夹爪场景</td><td>自由浮动的夹爪与积木，不含机械臂</td><td>毫秒级的抓取与搭建顺序检查（<a href="planning.html#order">规划第 2 节</a>）</td></tr>
+        <tr><td>物理模型</td><td>真实世界，仅在仿真中</td><td>带执行器的机械臂、夹爪、作为自由刚体的积木、渲染相机</td><td>仿真机器人：预演与批量测试</td></tr>
+        <tr><td>规划模型</td><td>机器人的认知</td><td>按关节角摆放的机械臂、夹爪与支架；按估计位姿摆放的积木；不含动力学</td><td>仿真机器人<em>与</em>真机共用的碰撞检测（<a href="planning.html#collision">规划第 5 节</a>）</td></tr>
+        <tr><td>夹爪模型</td><td>快速可行性检查</td><td>自由浮动的夹爪与积木，不含机械臂</td><td>毫秒级的抓取与搭建顺序检查（<a href="planning.html#order">规划第 2 节</a>）</td></tr>
       </tbody>
     </table>
   </div>

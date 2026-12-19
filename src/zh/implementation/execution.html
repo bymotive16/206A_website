@@ -1,7 +1,7 @@
 <!--{"title": "执行与恢复", "section": "implementation", "page": "execution",
 "lede": "执行模块把搭建顺序逐块变成动作：抓起、搬运、放下，再查看结果。放偏的积木会在放下一块之前纠正，整个结构完成后还会再检查一次。仿真机器人与真机由同一套代码驱动。",
 "tags": [["机器人", ["UR7e", "Hand-E", "腕部力传感器"]], ["检查", ["腕部深度视角", "渲染对比"]], ["操作员", ["网页界面"]]],
-"toc": [["cycle", "抓取放置循环"], ["release", "放下积木"], ["check", "检查每次放置"], ["graded", "无法判定的检查"], ["repair", "修复"], ["final", "最终检查"]]}-->
+"toc": [["cycle", "抓取放置循环"], ["release", "放下积木"], ["check", "检查每次放置"], ["graded", "无法判定的检查"], ["repair", "修复"], ["accumulate", "防止误差累积"], ["final", "最终检查"]]}-->
 
 <section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
   <h2>流程总览</h2>
@@ -12,10 +12,11 @@
     <li><a href="#check"><span class="pn">3</span><b>检查</b><small>多个腕部视角一致</small></a></li>
     <li><a href="#repair"><span class="pn">4</span><b>修复</b><small>最多重试两次</small></a></li>
   </ol>
-  <p class="pipe-group">检查无法判定时，以及搭建结束时</p>
+  <p class="pipe-group">贯穿整个搭建</p>
   <ol class="pipe noimg four">
     <li><a href="#graded"><span class="pn">5</span><b>分级处理</b><small>继续、询问或避让</small></a></li>
-    <li><a href="#final"><span class="pn">6</span><b>最终检查</b><small>整个结构再看一次</small></a></li>
+    <li><a href="#accumulate"><span class="pn">6</span><b>防止误差累积</b><small>目标固定，每步重新测量</small></a></li>
+    <li><a href="#final"><span class="pn">7</span><b>最终检查</b><small>整个结构再看一次</small></a></li>
   </ol>
 </section>
 
@@ -28,9 +29,9 @@
   </figure>
   <ul class="pts">
     <li><b>选择积木。</b>选出所需类型的积木区积木。抓取前，腕部相机对其拍摄近景，只有与总览一致时才接受其位姿（<a href="perception.html#views">感知第 6 节</a>）。</li>
-    <li><b>先规划整个循环。</b>接近、抓取、抬起、搬运、下降、松开与撤离，全部在机械臂启动前完成规划与碰撞检查（<a href="planning.html#motion">规划第 6 节</a>）。循环中任何一段不可行的候选积木或抓取，都会在不触碰任何物体的情况下被舍弃。</li>
+    <li><b>先规划整个循环。</b>整个循环在机械臂启动前规划完毕，见<a href="../design/architecture.html#precompute">系统架构 2.4</a>与<a href="planning.html#motion">规划第 6 节</a>。</li>
     <li><b>抓取。</b>实验室夹爪只能完全张开或闭合，因此每次抓取都从 50&nbsp;mm 张开开始，闭合到接触为止。夹爪会报告是否夹住物体，闭合后和搬运后各检查一次。</li>
-    <li><b>真机上的抓取路线。</b>直接抓取：站立的积木从上方抓起，按原姿态放下。推倒后抓取：先在空桌面上把积木推倒，再平躺抓起。网页界面在真机上还提供手中翻转，但我们的演示只使用了前两种，见<a href="../design/decisions.html#d4-3">设计取舍 4.3</a>。</li>
+    <li><b>真机上的抓取路线。</b>直接抓取：站立的积木从上方抓起，按原姿态放下。推倒后抓取：先在空桌面上把积木推倒，再平躺抓起。手中翻转同样已经实现，并可在网页界面中为真机启用；由于相机支架的物理限制，我们的演示没有使用它，见<a href="../design/decisions.html#d4-3">设计取舍 4.3</a>。</li>
   </ul>
   <p class="why-h">网页界面中的运行设置</p>
   <div class="table-wrap">
@@ -139,8 +140,42 @@
   <ul class="chips"><li>每步重试 2 次</li><li>超过 5&nbsp;mm 或 7° 时修复</li><li>一致性 3.5&nbsp;mm 与 4°</li></ul>
 </section>
 
+<section id="accumulate">
+  <h2><span class="n">6</span>防止误差累积</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>每块已放置积木的实测位姿、角标记、每一步的新观测</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>在搭建坐标系中固定不变的目标，使一块积木的误差不会变成下一块的误差</p></div></div>
+  <ul class="pts">
+    <li><b>为何重要。</b>若每块积木都相对前一块放置，每块 2&nbsp;mm 的误差会沿一排或沿一座塔不断叠加。因此每块积木都重新测量，并瞄准各自的设计位姿。</li>
+    <li><b>绝对目标。</b>每个目标都是设计在搭建坐标系中给出的固定位姿。一块偏了 3&nbsp;mm 的积木会更新规划场景，后续运动会避开它，但不会移动之后积木的目标。</li>
+    <li><b>只在必要时跟随相邻积木。</b>需要相互接触时，新积木与相邻积木的实测位置保持小间隙，但额外偏移被限制在远小于 5&nbsp;mm 验收限值的预算内（式 6-1），偏移不会沿一排增长。</li>
+    <li><b>重新测量，而非沿用记忆。</b>每一步都从新的观测开始：抓取前对积木区积木拍近景，受扰动后重新观察积木区，每次放置都检查角标记。搭建开始后搭建坐标系固定不变，漂移只报告、不跟随（<a href="calibration.html#corner">标定第 5 节</a>）。</li>
+    <li><b>修正会失效。</b>重试中学到的拖偏补偿只用于该积木，之后即清除；支撑高度只在各支撑一致时才使用（第 2 节）。因此一次异常的松开不会影响后续搭建。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 6-1</span>与接触相邻积木的间隙</p>
+    <div class="eq-body">\[ \begin{gathered} o_a = \max\!\left(0,\ \mathbf s_j^\top \mathbf a\right), \qquad m_a = \max\!\left(\min(g,\ 1.5\ \text{mm}),\ \min(g,\ \beta - o_a)\right) \\[0.8em] \beta = \frac{0.75 \times 5\ \text{mm}}{\sqrt{k}}, \qquad \mathbf d = \sum_a \mathbf a \cdot \left(o_a + m_a\right) \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathbf a\)</dt><dd>从相邻积木指向新积木的方向</dd></div><div><dt>\(\mathbf s_j\)</dt><dd>相邻积木 \(j\) 相对其目标的实测偏移</dd></div><div><dt>\(g\)</dt><dd>与接触相邻积木的设计间隙，2&nbsp;mm</dd></div><div><dt>\(\beta, k\)</dt><dd>偏移预算，以及接触方向的数量（1 或 2）</dd></div><div><dt>\(\mathbf d\)</dt><dd>新积木松开位置的平移量</dd></div></dl>
+  </div>
+  <details class="code">
+    <summary><span>代码节选</span><code>touch_shift()</code><em>domino/executor.py</em></summary>
+<pre><code>def touch_shift(self, step: A.Step) -&gt; np.ndarray:
+    """Leave a positive gap to measured neighbours without accumulating unnecessary error along a row."""
+    disp = np.zeros(3)
+    gap = self.mo["touch_gap"]
+    if not step.touch:
+        return disp
+    axes = 1 if all(abs(a @ step.touch[0][0]) &gt; 0.99 for a, _ in step.touch) else 2
+    budget = 0.75 * self.mo["check_tol"] / np.sqrt(axes)
+    for a, j in step.touch:
+        occupied = max(0.0, float(self.shift.get(j, np.zeros(3)) @ a))
+        margin = max(min(gap, 0.0015), min(gap, budget - occupied))
+        need = occupied + margin
+        disp += a * max(0.0, need - float(disp @ a))
+    return disp</code></pre>
+  </details>
+</section>
+
 <section id="final">
-  <h2><span class="n">6</span>最终检查</h2>
+  <h2><span class="n">7</span>最终检查</h2>
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>完成的结构</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>逐块的报告，以及最多一次修正</p></div></div>
   <ul class="pts">
     <li><b>整个结构再看一次。</b>每块积木松开时都检查过，但之后的搬运仍可能碰到它。结束时相机观察整个结构，把每块积木与其目标比较。</li>

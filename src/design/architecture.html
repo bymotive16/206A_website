@@ -39,8 +39,8 @@
     <li><span class="blk thin">1</span><h4>Choose a block</h4><p class="out">Which block, and how to pick it</p><p>The system first decides which resting pose in the stock suits the target best, then chooses one block in that pose.</p></li>
     <li><span class="blk thin">2</span><h4>Close-up</h4><p class="out">A more accurate pose of that block</p><p>The camera takes one image from about 33 cm directly above the block, then the arm goes straight in to grasp it, <a href="#views">see 2.3</a>.</p></li>
     <li><span class="blk thin">3</span><h4>Plan the cycle</h4><p class="out">A full trajectory from pick to release</p><p>Every motion is planned and collision-checked before the arm moves, <a href="#precompute">see 2.4</a>.</p></li>
-    <li><span class="blk thin">4</span><h4>Execute</h4><p class="out">The block at its target</p><p>The arm slows down near the support and opens the gripper about 1&nbsp;mm above it; an unexpected contact during the approach stops the motion, <a href="decisions.html#d4-2">see Design Decisions 4.2</a>.</p></li>
-    <li><span class="blk thin">5</span><h4>Check placement</h4><p class="out">In place, shifted, fallen or missing</p><p>Errors above 5 mm or 7° are corrected. A placed block is only moved again when at least two camera views agree that it is wrong.</p></li>
+    <li><span class="blk thin">4</span><h4>Execute</h4><p class="out">The block at its target</p><p>The arm slows down near the support and opens the gripper about 1&nbsp;mm above it; an unexpected contact during the approach stops the motion, details in <a href="../implementation/execution.html#release">Execution &amp; Recovery 2</a>.</p></li>
+    <li><span class="blk thin">5</span><h4>Check placement</h4><p class="out">In place, shifted, fallen or missing</p><p>Errors above 5 mm or 7° are corrected. A placed block is only moved again when at least two camera views agree that it is wrong; details in <a href="../implementation/execution.html#check">Execution &amp; Recovery 3</a>.</p></li>
   </ol>
 
   <h3 id="views"><span class="sn">2.3</span>Camera views during a scan</h3>

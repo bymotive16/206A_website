@@ -21,11 +21,11 @@
 <nav class="tabs" aria-label="Implementation"><span class="tabs-sec">Implementation</span><a href="../implementation/calibration.html">Calibration</a><a href="../implementation/perception.html">Perception</a><a href="../implementation/planning.html">Planning</a><a href="../implementation/simulation.html" aria-current="page">Simulation</a><a href="../implementation/execution.html">Execution & Recovery</a></nav><header class="sec-head"><h1>Simulation</h1><p class="lede">A MuJoCo model of the work cell runs the same program as the real robot: the same perception, planning and execution code, behind the same robot interface. Before every real build the design is rehearsed in this twin on the blocks scanned from the real table, and batch runs over many designs test the system under calibration errors and sensor noise.</p><dl class="tags grouped" aria-label="Tools used on this page"><div class="tg tg0"><dt>Model</dt><dd><span>MuJoCo</span><span>UR7e</span><span>Hand-E</span></dd></div><div class="tg tg1"><dt>Sensors</dt><dd><span>Rendered RGB-D</span><span>Contact force</span></dd></div><div class="tg tg2"><dt>Use</dt><dd><span>Rehearsal</span><span>Batch tests</span></dd></div></dl></header><div class="doc"><aside class="toc" aria-label="On this page"><div class="where">
 <span class="wh-sec">Implementation <em>4 / 5</em></span>
 <div class="wh-row"><details class="wh-pick"><summary>Simulation</summary><ol><li><a href="../implementation/calibration.html"><i>1</i>Calibration</a></li><li><a href="../implementation/perception.html"><i>2</i>Perception</a></li><li><a href="../implementation/planning.html"><i>3</i>Planning</a></li><li><a href="../implementation/simulation.html" aria-current="page"><i>4</i>Simulation</a></li><li><a href="../implementation/execution.html"><i>5</i>Execution & Recovery</a></li></ol></details>
-<span class="wh-step"><a href="../implementation/planning.html" title="Planning" aria-label="Planning">‹</a><a href="../implementation/execution.html" title="Execution & Recovery" aria-label="Execution & Recovery">›</a></span></div></div><p>On this page</p><ol><li><a href="#worlds">One model, three worlds</a></li><li><a href="#physics">Physics of the twin</a></li><li><a href="#camera">Simulated depth camera</a></li><li><a href="#rehearsal">Rehearsal before every real build</a></li><li><a href="#batch">Batch tests</a></li><li><a href="#mismatch">Testing without the robot</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="Overview">
+<span class="wh-step"><a href="../implementation/planning.html" title="Planning" aria-label="Planning">‹</a><a href="../implementation/execution.html" title="Execution & Recovery" aria-label="Execution & Recovery">›</a></span></div></div><p>On this page</p><ol><li><a href="#worlds">One geometry, three uses</a></li><li><a href="#physics">Physics of the twin</a></li><li><a href="#camera">Simulated depth camera</a></li><li><a href="#rehearsal">Rehearsal before every real build</a></li><li><a href="#batch">Batch tests</a></li><li><a href="#mismatch">Testing without the robot</a></li></ol></aside><article class="prose"><section id="pipeline" class="glance pipe-wrap" aria-label="Overview">
   <h2>Overview</h2>
   <p class="pipe-group">Building the twin</p>
   <ol class="pipe noimg">
-    <li><a href="#worlds"><span class="pn">1</span><b>One model, three worlds</b><small>Physics, planning, gripper only</small></a></li>
+    <li><a href="#worlds"><span class="pn">1</span><b>One geometry, three uses</b><small>Physics, planning, gripper only</small></a></li>
     <li><a href="#physics"><span class="pn">2</span><b>Physics</b><small>Actuators, contacts, wrist force</small></a></li>
     <li><a href="#camera"><span class="pn">3</span><b>Depth camera</b><small>Stereo artefacts and noise</small></a></li>
   </ol>
@@ -41,19 +41,21 @@
 </section>
 
 <section id="worlds">
-  <h2><span class="n">1</span>One model, three worlds</h2>
-  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Arm, gripper and camera bracket dimensions, the block types, the table</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Three MuJoCo models built from the same description <a class="cite" href="#refs">[1]</a></p></div></div>
+  <h2><span class="n">1</span>One geometry, three uses</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Arm, gripper and camera bracket dimensions, the block types, the table</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Three MuJoCo models <a class="cite" href="#refs">[1]</a> generated from the same description, each for a different job</p></div></div>
   <ul class="pts">
-    <li><b>One builder.</b> A single function assembles the UR7e, the Hand-E with its fingers, the camera bracket, the table and the blocks, and produces three variants of the same geometry. A change to any part, such as the measured bracket, therefore reaches simulation, planning and grasp checks at once.</li>
+    <li><b>One builder, not three models.</b> A single function, <code>scene.build()</code>, assembles the UR7e, the Hand-E with its fingers, the camera bracket, the table and the blocks from one configuration. A <code>mode</code> argument decides which variant it returns. All three share the same geometry, so a change to any part, such as the measured bracket, reaches simulation, planning and grasp checks at once.</li>
+    <li><b>Why the truth and the belief are kept apart.</b> In simulation, the physics model holds where the blocks really are; the planning model holds where the robot believes they are, from its camera. If the planner used the physics model, it would see the true poses in simulation and perception errors would never show. On the real robot there is no physics model at all, so the planner must work from its belief in both cases.</li>
+    <li><b>Why a gripper on its own.</b> The build-order search asks, hundreds of times, whether the fingers can close, open fully and retreat around a block without touching the blocks already placed. With the whole arm each check would first need inverse kinematics; a free-flying gripper answers in milliseconds, and the arm is checked later by the motion planner.</li>
     <li><b>World frame.</b> The world frame of every model is the robot's <code>base_link</code>, so poses move between the twin, the planner and the real robot without conversion.</li>
   </ul>
   <div class="table-wrap">
     <table class="poses">
-      <thead><tr><th>World</th><th>What it contains</th><th>Used for</th></tr></thead>
+      <thead><tr><th>Model</th><th>Represents</th><th>What it contains</th><th>Used for</th></tr></thead>
       <tbody>
-        <tr><td>Physics world</td><td>Arm with actuators, gripper, blocks as free bodies, rendered camera</td><td>The simulated robot: rehearsals and batch tests</td></tr>
-        <tr><td>Planning world</td><td>Arm, gripper and bracket placed by the joint angles; blocks at their estimated poses; no dynamics</td><td>Collision checking for the simulated <em>and</em> the real robot (<a href="planning.html#collision">Planning 5</a>)</td></tr>
-        <tr><td>Gripper world</td><td>A free-flying gripper and the blocks, no arm</td><td>Grasp and build-order checks in milliseconds (<a href="planning.html#order">Planning 2</a>)</td></tr>
+        <tr><td>Physics</td><td>The real world, in simulation only</td><td>Arm with actuators, gripper, blocks as free bodies, rendered camera</td><td>The simulated robot: rehearsals and batch tests</td></tr>
+        <tr><td>Planning</td><td>The robot's belief</td><td>Arm, gripper and bracket placed by the joint angles; blocks at their estimated poses; no dynamics</td><td>Collision checking for the simulated <em>and</em> the real robot (<a href="planning.html#collision">Planning 5</a>)</td></tr>
+        <tr><td>Gripper</td><td>A quick feasibility test</td><td>A free-flying gripper and the blocks, no arm</td><td>Grasp and build-order checks in milliseconds (<a href="planning.html#order">Planning 2</a>)</td></tr>
       </tbody>
     </table>
   </div>

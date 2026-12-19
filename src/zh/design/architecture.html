@@ -39,8 +39,8 @@
     <li><span class="blk thin">1</span><h4>选积木和取法</h4><p class="out">用哪一块，怎么拿</p><p>先看库存里哪种姿态的积木最合适，再在其中挑具体的一块。</p></li>
     <li><span class="blk thin">2</span><h4>抓取前特写</h4><p class="out">这块积木更准确的位姿</p><p>相机移到积木正上方约 33 cm 拍一张，确认位置后直接下去夹，<a href="#views">见 2.3</a>。</p></li>
     <li><span class="blk thin">3</span><h4>规划整个循环</h4><p class="out">抓取到放下的完整轨迹</p><p>每一段运动都在执行前规划好并检查碰撞，<a href="#precompute">见 2.4</a>。</p></li>
-    <li><span class="blk thin">4</span><h4>执行</h4><p class="out">积木放到目标位置</p><p>接近支撑面时减速，在其上方约 1 mm 处松开夹爪；接近过程中若测到意外接触则立即停止，<a href="decisions.html#d4-2">见设计取舍 4.2</a>。</p></li>
-    <li><span class="blk thin">5</span><h4>放置检查</h4><p class="out">在位、偏移、倒下或缺失</p><p>偏差超过 5 mm 或 7° 时修正；至少两个视角结论一致才会移动已放的积木。</p></li>
+    <li><span class="blk thin">4</span><h4>执行</h4><p class="out">积木放到目标位置</p><p>接近支撑面时减速，在其上方约 1 mm 处松开夹爪；接近过程中若测到意外接触则立即停止，细节见<a href="../implementation/execution.html#release">执行与恢复第 2 节</a>。</p></li>
+    <li><span class="blk thin">5</span><h4>放置检查</h4><p class="out">在位、偏移、倒下或缺失</p><p>偏差超过 5 mm 或 7° 时修正；至少两个视角结论一致才会移动已放的积木；细节见<a href="../implementation/execution.html#check">执行与恢复第 3 节</a>。</p></li>
   </ol>
 
   <h3 id="views"><span class="sn">2.3</span>扫描时的相机视角</h3>
