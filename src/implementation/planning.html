@@ -38,6 +38,10 @@
     <li><b>Loads from the top down.</b> The mass of every block and the mass-weighted position of the load above it are accumulated from the top of the structure downwards, so each block is checked with everything it carries.</li>
     <li><b>Margin to the edge.</b> A centre of mass within 1&nbsp;mm of the edge of the support polygon counts as unstable; a small positive margin is reported as marginal.</li>
   </ul>
+  <figure class="photo-slot">
+    <div class="slot">Screenshot to be added: the editor with a design that breaks R5, the unstable block highlighted with its message</div>
+    <figcaption><b>Figure 1-1.</b> A design rejected by rule R5.</figcaption>
+  </figure>
   <div class="eq">
     <p class="eq-h"><span>Eq. 1-1</span>Static stability of block \(i\)</p>
     <div class="eq-body">\[ \mathbf p_i = \frac{\sum_{k \in A(i)} m_k\, \mathbf x_k}{\sum_{k \in A(i)} m_k}, \qquad \operatorname{dist}\!\left(\mathbf p_i,\ \partial \mathcal H_i\right) \ge 1\ \text{mm}, \quad \mathbf p_i \in \mathcal H_i \]</div>
@@ -55,6 +59,10 @@
     <li><b>Free-flying gripper.</b> These checks use the same MuJoCo collision model as the motion planner, but on a gripper without an arm, so no inverse kinematics is needed and the search takes milliseconds.</li>
     <li><b>Order of trial.</b> Candidates are tried lowest first and, at equal height, with the largest finger clearance first. States from which no complete order exists are memoised and never expanded again.</li>
   </ul>
+  <figure class="photo-slot">
+    <div class="slot">Figure to be added: the Temple design with every block numbered in build order and the chosen grasp drawn on it</div>
+    <figcaption><b>Figure 2-1.</b> Build order found by the search.</figcaption>
+  </figure>
   <div class="eq">
     <p class="eq-h"><span>Eq. 2-1</span>Blocks that may be placed next</p>
     <div class="eq-body">\[ C(S) = \left\{\, i \notin S \;:\; \operatorname{supp}(i) \subseteq S,\ \ \operatorname{above}(i) \cap S = \varnothing,\ \ \mathcal G(i, S) \neq \varnothing \,\right\} \]</div>
@@ -91,6 +99,10 @@
     <li><b>Failure criterion.</b> A stage fails when any block has moved more than 3&nbsp;mm or rotated more than 4° from its target.</li>
     <li><b>Robust to placement error.</b> The check is repeated with every block deliberately misplaced by 2.5&nbsp;mm along \(x\), \(y\) and both diagonals, alternating in sign from one support level to the next (Eq. 3-1). A design that only fails here is reported as delicate.</li>
   </ul>
+  <figure class="photo-slot">
+    <div class="slot">Figure to be added: one delicate design in simulation, standing with exact placement and collapsing with 2.5&nbsp;mm misplacement</div>
+    <figcaption><b>Figure 3-1.</b> Robustness check on a delicate design.</figcaption>
+  </figure>
   <div class="eq">
     <p class="eq-h"><span>Eq. 3-1</span>Adversarial misplacement of block \(i\)</p>
     <div class="eq-body">\[ \boldsymbol\delta_i = (-1)^{\ell(i)}\ \tau\, \mathbf u, \qquad \mathbf u \in \left\{ \hat{\mathbf x},\ \hat{\mathbf y},\ \tfrac{1}{\sqrt2}(\hat{\mathbf x} + \hat{\mathbf y}),\ \tfrac{1}{\sqrt2}(\hat{\mathbf x} - \hat{\mathbf y}) \right\}, \qquad \tau = 2.5\ \text{mm} \]</div>
@@ -107,6 +119,10 @@
     <li><b>Verified solutions.</b> Each solution is passed through forward kinematics and kept only if it reproduces the target to within \(10^{-6}\).</li>
     <li><b>Choosing one.</b> Every joint is shifted by multiples of \(2\pi\) to lie nearest the current configuration; solutions outside the joint limits, more than a set window away from the elbow-up seed posture, or with the elbow folded beyond 155° are discarded.</li>
   </ul>
+  <figure class="photo-slot">
+    <div class="slot">Figure to be added: the eight joint solutions for one grasp pose, overlaid, with the selected one highlighted</div>
+    <figcaption><b>Figure 4-1.</b> Closed-form solutions for one target.</figcaption>
+  </figure>
   <div class="eq">
     <p class="eq-h"><span>Eq. 4-1</span>Shoulder, wrist and elbow angles</p>
     <div class="eq-body">\[ \begin{gathered} \theta_1 = \phi \pm \arccos\!\frac{d_4}{r} + \frac{\pi}{2}, \qquad \theta_5 = \pm \arccos\!\frac{p_x \sin\theta_1 - p_y \cos\theta_1 - d_4}{d_6} \\[0.8em] \theta_3 = \pm \arccos\!\frac{\|\mathbf p_{13}\|^2 - a_2^2 - a_3^2}{2\, a_2 a_3} \end{gathered} \]</div>
@@ -124,6 +140,10 @@
     <li><b>Clearances by part.</b> Each pair has its own required distance: wider margins for the camera bracket, a small one for the fingertips near the block being grasped (table below).</li>
     <li><b>Along a segment.</b> A straight joint-space segment is checked at steps of at most 0.01&nbsp;rad, starting from its far end and middle so that blocked segments fail early.</li>
   </ul>
+  <figure class="photo-slot">
+    <div class="slot">Figure to be added: collision geometry of the arm, gripper and camera bracket, with the clearance zones shaded</div>
+    <figcaption><b>Figure 5-1.</b> Collision model used by the planner.</figcaption>
+  </figure>
   <div class="eq">
     <p class="eq-h"><span>Eq. 5-1</span>Free configuration</p>
     <div class="eq-body">\[ \begin{gathered} \operatorname{free}(\mathbf q) \iff \min_{(a, b)}\ d_{ab}(\mathbf q) \ge c_{ab} \\[0.8em] \text{pair } (a, b) \text{ skipped if } \ \|\mathbf o_a - \mathbf o_b\| - \rho_a - \rho_b \ge c_{ab} \end{gathered} \]</div>
@@ -164,6 +184,10 @@
     <div class="eq-body">\[ \begin{gathered} \text{forward:}\quad v_{i+1} \leftarrow \min\!\left(v_{i+1},\ \sqrt{v_i^2 + 2\,a_i\,\Delta s_i}\right) \\[0.8em] \text{backward:}\quad v_i \leftarrow \min\!\left(v_i,\ \sqrt{v_{i+1}^2 + 2\,a_i\,\Delta s_i}\right) \end{gathered} \]</div>
     <dl class="eq-legend"><div><dt>\(v_i\)</dt><dd>path speed at node \(i\), first capped by joint velocity limits and path curvature; zero at both ends</dd></div><div><dt>\(a_i\)</dt><dd>acceleration bound from the joint acceleration limits</dd></div><div><dt>\(\Delta s_i\)</dt><dd>arc length between nodes \(i\) and \(i+1\)</dd></div></dl>
   </div>
+  <figure class="photo-slot">
+    <div class="slot slot-short">Plot to be added: joint angles and path speed over one pick-and-place cycle after retiming</div>
+    <figcaption><b>Figure 6-1.</b> Timed trajectory of one cycle.</figcaption>
+  </figure>
   <ul class="chips"><li>RRT step 0.25&nbsp;rad</li><li>Up to 4000 iterations</li><li>150 shortcut rounds</li><li>Edge check every 0.01&nbsp;rad</li></ul>
 </section>
 
