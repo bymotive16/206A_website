@@ -903,3 +903,33 @@ table.poses td { padding: 0.85rem 1.2rem; }
 .prose .vgrid figure { margin: 0; }
 .prose .vgrid figure.video-slot .slot { padding: 1.4rem 1.6rem; font-size: 0.98rem; }
 @media (max-width: 760px) { .prose .vgrid { grid-template-columns: 1fr; } }
+/* ---------- wide footer ---------- */
+.foot { margin-top: 2rem; border-top: none; background: #12241c; color: #c9d6cf; font-family: var(--sans); font-size: 1rem;
+  box-shadow: inset 0 5px 0 #d0891c, inset 0 10px 0 #2e8a60; }
+.foot-in { position: relative; max-width: var(--page); margin: 0 auto; padding: 4.5rem 1.5rem 2.2rem; display: block; }
+.foot-top { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 2.5rem 3rem; padding-bottom: 3.6rem; }
+.fmark { display: inline-flex; align-items: center; gap: 0.7rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.35rem; }
+.fmark svg { width: 34px; height: 24px; }
+.fmark svg rect:first-child { fill: #e6b45a; stroke: #0b1611; }
+.fmark svg rect:last-child { fill: #6cc29a; stroke: #0b1611; }
+.fbrand p { margin: 1rem 0 1.6rem; max-width: 23rem; line-height: 1.6; color: #b4c4bb; font-family: var(--serif); font-size: 1.06rem; }
+.fgh { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.72rem 1.25rem; border-radius: 999px; background: #e6b45a; color: #1d1405;
+  font-weight: 700; text-decoration: none; transition: background .15s; }
+.fgh:hover { background: #f1c66f; }
+.fgh svg { width: 19px; height: 19px; }
+.foot .fcol h3 { margin: 0.35rem 0 1.1rem; font-family: var(--sans); font-size: 1.05rem; font-weight: 700; color: #f0c46a; letter-spacing: 0; }
+.foot .fcol ul { list-style: none; margin: 0; padding: 0; }
+.foot .fcol li { margin: 0 0 0.6rem; color: #d6e1db; line-height: 1.45; }
+.foot-dom { position: absolute; right: 1.5rem; bottom: 4.6rem; width: 230px; height: auto; opacity: .9; }
+.foot-dom rect { fill: none; stroke: #4f7a66; stroke-width: 1.6; }
+.foot-dom rect.lead { fill: #e6b45a; stroke: #e6b45a; }
+.foot-dom .eye { fill: #1d1405; } .foot-dom .mouth { fill: none; stroke: #1d1405; stroke-width: 1.4; stroke-linecap: round; }
+.foot-dom line { stroke: #4f7a66; stroke-width: 1.5; }
+.foot-bot { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1.5rem;
+  border-top: 1px solid #2c4639; color: #9fb4a9; font-size: 0.98rem; }
+.fnames { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; color: #e2ebe6; font-family: var(--serif); font-style: italic; font-size: 1.04rem; }
+.foot a { color: inherit; }
+.foot a.fgh { color: #1d1405; }
+@media (max-width: 900px) { .foot-top { grid-template-columns: 1fr 1fr; } .fbrand { grid-column: 1 / -1; } .foot-dom { display: none; } }
+@media (max-width: 520px) { .foot-top { grid-template-columns: 1fr; } }
+.foot a.fmark { color: #fff; }

@@ -78,6 +78,39 @@ const critter = side => `<svg class="critter ${side}" viewBox="0 0 64 56" aria-h
 
 const mark = `<svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>`;
 
+
+// wide footer on every page
+const GH = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
+const TEAM = ["Xin Wen", "Peihao Li", "Zichao Liang", "Shane Guo", "Hao Jiang"];
+function dominoRow() {
+  // a row of blocks toppling to the right; the first one still stands and looks on
+  const blocks = [0, 0, 4, 12, 24, 40, 58, 72];
+  let x = 18, out = "";
+  blocks.forEach((a, i) => {
+    out += `<rect x="${x}" y="22" width="13" height="58" rx="2.5" transform="rotate(${a} ${x + 13} 80)" class="${i === 0 ? "lead" : ""}"/>`;
+    x += 30;
+  });
+  return `<svg class="foot-dom" viewBox="0 0 270 96" aria-hidden="true">${out}<circle cx="23" cy="40" r="1.8" class="eye"/><circle cx="28.5" cy="40" r="1.8" class="eye"/><path d="M22.5 46 q2.8 2.6 6 0" class="mouth"/><line x1="4" y1="80.75" x2="266" y2="80.75"/></svg>`;
+}
+function footer(zh, href) {
+  const T = zh
+    ? { tag: "一台 UR7e 机械臂，自主搭建用户在浏览器中设计的三维积木结构。", src: "GitHub 源代码", course: "课程", hw: "硬件", sw: "软件",
+        c: ["EECS 206A，2026 秋季", "第 24 组", "加州大学伯克利分校"], h: ["UR7e 机械臂", "Robotiq Hand-E 夹爪", "腕部 RealSense 深度相机", "3D 打印 PLA 积木"], uni: "加州大学伯克利分校" }
+    : { tag: "A UR7e arm that autonomously builds 3D block structures designed by its user in the browser.", src: "Source on GitHub", course: "Course", hw: "Hardware", sw: "Software",
+        c: ["EECS 206A, Fall 2026", "Team 24", "UC Berkeley"], h: ["UR7e arm", "Robotiq Hand-E gripper", "Wrist RealSense depth camera", "3D-printed PLA blocks"], uni: "University of California, Berkeley" };
+  const sw = ["Python", "MuJoCo", "OpenCV", "ROS 2", "FastAPI, three.js"];
+  const col = (h, items) => `<div class="fcol"><h3>${h}</h3><ul>${items.map(t => `<li>${t}</li>`).join("")}</ul></div>`;
+  return `<footer class="foot"><div class="foot-in">
+<div class="foot-top">
+<div class="fbrand"><a class="fmark" href="${href("index.html")}">${mark}<span>${SITE}</span></a><p>${T.tag}</p>
+<a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project">${GH}<span>${T.src}</span></a></div>
+${col(T.course, T.c)}${col(T.hw, T.h)}${col(T.sw, sw)}
+</div>
+${dominoRow()}
+<div class="foot-bot"><span>${T.uni}</span><span class="fnames">${TEAM.map(n => `<span>${n}</span>`).join("")}</span></div>
+</div></footer>`;
+}
+
 function math(html) {
   html = html.replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => katex.renderToString(t.trim(), { displayMode: true, throwOnError: true }));
   html = html.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => katex.renderToString(t.trim(), { displayMode: false, throwOnError: true }));
@@ -155,10 +188,7 @@ ${draft}
 <main id="main">
 ${main}
 </main>
-<footer class="foot"><div class="foot-in">
-<span>EECS 206A, Fall 2026, Team 24. University of California, Berkeley</span>
-<a href="https://github.com/Peihao2021/eecs206a-final-project">Code on GitHub</a>
-</div></footer>
+${footer(zh, href)}
 <script>
 // highlight the section being read in the sidebar
 (function(){var links=[].slice.call(document.querySelectorAll('.toc ol a[href^="#"]'));if(!links.length||!('IntersectionObserver' in window))return;
