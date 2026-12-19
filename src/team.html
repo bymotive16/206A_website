@@ -1,4 +1,4 @@
-<!--{"title": "Resources", "section": "team", "page": "team", "lede": "The code and slides of the project, the people who built it, and the tools it is built with.", "toc": [["links", "Code and slides"], ["team", "Team"], ["stack", "Tech stack"], ["layout", "Repository layout"]]}-->
+<!--{"title": "Resources", "section": "team", "page": "team", "lede": "The code and slides of the project, and the tools it is built with.", "toc": [["links", "Code and slides"], ["stack", "Tech stack"], ["layout", "Repository layout"]]}-->
 
 <section id="links">
   <h2><span class="n">1</span>Code and slides</h2>
@@ -8,18 +8,13 @@
   </div>
 </section>
 
-<section id="team">
-  <h2><span class="n">2</span>Team</h2>
-  <p>EECS 206A, Fall 2026, Team 24, University of California, Berkeley.</p>
-  <ul class="members"><li class="mem"><span class="av" aria-hidden="true">XW</span><b>Xin Wen</b><span class="role">Contributions to be added</span></li><li class="mem"><span class="av" aria-hidden="true">PL</span><b>Peihao Li</b><span class="role">Contributions to be added</span></li><li class="mem"><span class="av" aria-hidden="true">ZL</span><b>Zichao Liang</b><span class="role">Contributions to be added</span></li><li class="mem"><span class="av" aria-hidden="true">SG</span><b>Shane Guo</b><span class="role">Contributions to be added</span></li><li class="mem"><span class="av" aria-hidden="true">HJ</span><b>Hao Jiang</b><span class="role">Contributions to be added</span></li></ul>
-</section>
 
 <section id="stack">
-  <h2><span class="n">3</span>Tech stack</h2>
+  <h2><span class="n">2</span>Tech stack</h2>
   <div class="stack"><div class="sg sg0"><h3>Robot and hardware</h3><ul><li><b>UR7e</b><span>6-axis arm</span></li><li><b>Robotiq Hand-E</b><span>parallel gripper</span></li><li><b>Intel RealSense</b><span>wrist RGB-D camera</span></li><li><b>PLA blocks</b><span>3D-printed, 10 and 20 mm</span></li></ul></div><div class="sg sg1"><h3>Robot software</h3><ul><li><b>ROS 2</b><span>driver, trajectory controller, camera node</span></li><li><b>UR ROS 2 driver</b><span>scaled joint trajectory controller</span></li><li><b>realsense2_camera</b><span>colour and aligned depth images</span></li></ul></div><div class="sg sg2"><h3>Algorithms and simulation</h3><ul><li><b>Python · NumPy</b><span>all application code</span></li><li><b>OpenCV</b><span>ArUco, AprilTag, image processing</span></li><li><b>MuJoCo</b><span>physics twin and rendering</span></li></ul></div><div class="sg sg3"><h3>Interface</h3><ul><li><b>FastAPI · Uvicorn</b><span>web server and API</span></li><li><b>three.js</b><span>3D design editor</span></li><li><b>imageio-ffmpeg</b><span>video recording</span></li></ul></div></div>
 </section>
 
 <section id="layout">
-  <h2><span class="n">4</span>Repository layout</h2>
+  <h2><span class="n">3</span>Repository layout</h2>
   <ul class="tree"><li class="d0 dir"><code>eecs206a-final-project/</code><span>project root</span></li><li class="d1"><code>run.sh</code><span>one command: environment, web interface, self-test</span></li><li class="d1"><code>requirements.txt</code><span>Python dependencies</span></li><li class="d1 dir"><code>domino/</code><span>the application</span></li><li class="d2"><code>server.py</code><span>web server and API</span></li><li class="d2"><code>structure.py · generator.py</code><span>design rules, presets and random structures</span></li><li class="d2"><code>perception.py</code><span>block detection from RGB-D</span></li><li class="d2"><code>calibration.py · corner_marker.py</code><span>hand-eye, depth, touch-off and corner marker</span></li><li class="d2"><code>assembly.py · planner.py · world.py</code><span>build order, motion planning and collision checks</span></li><li class="d2"><code>kinematics.py · grasps.py</code><span>UR7e kinematics and Hand-E grasps</span></li><li class="d2"><code>executor.py · placement_model.py</code><span>execution, placement checks and repairs</span></li><li class="d2"><code>scene.py</code><span>MuJoCo models</span></li><li class="d2 dir"><code>backends/</code><span>twin and real robot interfaces</span></li><li class="d1 dir"><code>bridge/</code><span>the bridge that runs on the ROS 2 side</span></li><li class="d1 dir"><code>web/</code><span>browser interface</span></li><li class="d1 dir"><code>config/</code><span>parameters</span></li><li class="d1 dir"><code>assets/</code><span>meshes of the blocks and the arm</span></li><li class="d1 dir"><code>scripts/</code><span>self-test, batch tests, fake lab</span></li></ul>
 </section>

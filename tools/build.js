@@ -65,7 +65,7 @@ const BLURB = {
   "results": ["What the system does on the real robot and in the twin", "系统在真机和孪生中做到了什么"],
   "discussion": ["Challenges, limitations and next steps", "困难、局限与下一步"],
   "future-work": ["What we would do next", "下一步的工作"],
-  "team": ["Code, slides, team and tech stack", "代码、幻灯片、团队与技术栈"],
+  "team": ["Code, slides and tech stack", "代码、幻灯片与技术栈"],
 };
 // a small block character for the cards: an upright block with eyes, wobbling on its base, beside a flat block
 const critter = side => `<svg class="critter ${side}" viewBox="0 0 64 56" aria-hidden="true">

@@ -18,7 +18,7 @@
 <nav class="nav" aria-label="Sections"><a href="../zh/index.html">项目介绍</a><a href="../zh/guide/demos.html">演示</a><a href="../zh/guide/user-guide.html">使用指南</a><a href="../zh/design/architecture.html">系统设计</a><a href="../zh/implementation/calibration.html">实现</a><a href="../zh/results/results.html">结果与讨论</a><a href="../zh/team.html" aria-current="page">资源</a></nav>
 </div></header>
 <main id="main">
-<div class="tabs-gap"></div><header class="sec-head"><h1>资源</h1><p class="lede">项目的代码与幻灯片、团队成员，以及搭建这套系统所用的工具。</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#links">代码与幻灯片</a></li><li><a href="#team">团队</a></li><li><a href="#stack">技术栈</a></li><li><a href="#layout">代码结构</a></li></ol></aside><article class="prose"><section id="links">
+<div class="tabs-gap"></div><header class="sec-head"><h1>资源</h1><p class="lede">项目的代码与幻灯片，以及搭建这套系统所用的工具。</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#links">代码与幻灯片</a></li><li><a href="#stack">技术栈</a></li><li><a href="#layout">代码结构</a></li></ol></aside><article class="prose"><section id="links">
   <h2><span class="n">1</span>代码与幻灯片</h2>
   <div class="res-links">
     <a class="res-link gh" href="https://github.com/Peihao2021/eecs206a-final-project"><span class="res-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span><span class="res-tx"><b>GitHub 仓库</b><span>全部源代码：网页界面、感知、规划、执行器、MuJoCo 孪生和 ROS 2 桥接。</span><em>github.com/Peihao2021/eecs206a-final-project</em></span></a>
@@ -26,19 +26,14 @@
   </div>
 </section>
 
-<section id="team">
-  <h2><span class="n">2</span>团队</h2>
-  <p>EECS 206A，2026 秋季，第 24 组，加州大学伯克利分校。</p>
-  <ul class="members"><li class="mem"><span class="av" aria-hidden="true">XW</span><b>Xin Wen</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">PL</span><b>Peihao Li</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">ZL</span><b>Zichao Liang</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">SG</span><b>Shane Guo</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">HJ</span><b>Hao Jiang</b><span class="role">分工待补</span></li></ul>
-</section>
 
 <section id="stack">
-  <h2><span class="n">3</span>技术栈</h2>
+  <h2><span class="n">2</span>技术栈</h2>
   <div class="stack"><div class="sg sg0"><h3>机器人与硬件</h3><ul><li><b>UR7e</b><span>6 轴机械臂</span></li><li><b>Robotiq Hand-E</b><span>平行夹爪</span></li><li><b>Intel RealSense</b><span>腕部 RGB-D 相机</span></li><li><b>PLA 积木</b><span>3D 打印，10 mm 与 20 mm</span></li></ul></div><div class="sg sg1"><h3>机器人软件</h3><ul><li><b>ROS 2</b><span>驱动、轨迹控制器、相机节点</span></li><li><b>UR ROS 2 驱动</b><span>scaled joint trajectory controller</span></li><li><b>realsense2_camera</b><span>彩色与对齐的深度图像</span></li></ul></div><div class="sg sg2"><h3>算法与仿真</h3><ul><li><b>Python · NumPy</b><span>全部应用代码</span></li><li><b>OpenCV</b><span>ArUco、AprilTag、图像处理</span></li><li><b>MuJoCo</b><span>物理孪生与渲染</span></li></ul></div><div class="sg sg3"><h3>界面</h3><ul><li><b>FastAPI · Uvicorn</b><span>网页服务器与接口</span></li><li><b>three.js</b><span>三维设计编辑器</span></li><li><b>imageio-ffmpeg</b><span>录制视频</span></li></ul></div></div>
 </section>
 
 <section id="layout">
-  <h2><span class="n">4</span>代码结构</h2>
+  <h2><span class="n">3</span>代码结构</h2>
   <ul class="tree"><li class="d0 dir"><code>eecs206a-final-project/</code><span>项目根目录</span></li><li class="d1"><code>run.sh</code><span>一条命令：环境、网页界面、自检</span></li><li class="d1"><code>requirements.txt</code><span>Python 依赖</span></li><li class="d1 dir"><code>domino/</code><span>应用本体</span></li><li class="d2"><code>server.py</code><span>网页服务器与接口</span></li><li class="d2"><code>structure.py · generator.py</code><span>设计规则、预设与随机结构</span></li><li class="d2"><code>perception.py</code><span>由 RGB-D 识别积木</span></li><li class="d2"><code>calibration.py · corner_marker.py</code><span>手眼、深度、触碰与角落标记标定</span></li><li class="d2"><code>assembly.py · planner.py · world.py</code><span>搭建顺序、运动规划与碰撞检查</span></li><li class="d2"><code>kinematics.py · grasps.py</code><span>UR7e 运动学与 Hand-E 抓取</span></li><li class="d2"><code>executor.py · placement_model.py</code><span>执行、放置检查与修复</span></li><li class="d2"><code>scene.py</code><span>MuJoCo 模型</span></li><li class="d2 dir"><code>backends/</code><span>孪生与真机两种机器人接口</span></li><li class="d1 dir"><code>bridge/</code><span>在 ROS 2 一侧运行的桥接程序</span></li><li class="d1 dir"><code>web/</code><span>浏览器界面</span></li><li class="d1 dir"><code>config/</code><span>参数</span></li><li class="d1 dir"><code>assets/</code><span>积木与机械臂的网格</span></li><li class="d1 dir"><code>scripts/</code><span>自检、批量测试、fake lab</span></li></ul>
 </section>
 </article></div><nav class="pager" aria-label="上一页与下一页"><a class="pcard prev" href="../zh/results/discussion.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
