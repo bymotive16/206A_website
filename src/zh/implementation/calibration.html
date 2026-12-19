@@ -1,2 +1,159 @@
-<!--{"title": "标定", "section": "implementation", "page": "calibration"}-->
-<div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>手眼标定的鲁棒拟合</li><li>深度修正与指尖标定</li><li>搭建区标记的实时校核</li></ul></div>
+<!--{"title": "标定", "section": "implementation", "page": "calibration",
+"lede": "标定把相机、指尖、桌面和工作区域统一到机械臂基座坐标系中。每张桌子、每套硬件只需标定一次，全部在网页界面中完成，耗时几分钟。每次搭建过程中，搭建区角上的小标记会检查这一坐标系是否仍然成立。",
+"tags": [["标记", ["150 mm 课程标记", "50 mm 角标记"]], ["传感器", ["腕部 RealSense", "腕部力传感器"]], ["工具", ["OpenCV", "NumPy"]]],
+"toc": [["handeye", "手眼标定"], ["depth", "深度尺度与桌面平面"], ["touch", "指尖触碰标定"], ["areas", "工作区域"], ["corner", "角标记检查"]]}-->
+
+<section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
+  <h2>流程总览</h2>
+  <p class="pipe-group">每张桌子、每套硬件一次</p>
+  <ol class="pipe noimg four">
+    <li><a href="#handeye"><span class="pn">1</span><b>手眼标定</b><small>相机在手腕上的位姿</small></a></li>
+    <li><a href="#depth"><span class="pn">2</span><b>深度与桌面</b><small>深度尺度、桌面平面</small></a></li>
+    <li><a href="#touch"><span class="pn">3</span><b>触碰标定</b><small>指尖的真实长度</small></a></li>
+    <li><a href="#areas"><span class="pn">4</span><b>工作区域</b><small>积木区与搭建区</small></a></li>
+  </ol>
+  <p class="pipe-group">每次搭建过程中</p>
+  <ol class="pipe noimg four">
+    <li><a href="#corner"><span class="pn">5</span><b>角标记检查</b><small>搭建区是否移动</small></a></li>
+  </ol>
+</section>
+
+<section id="handeye">
+  <h2><span class="n">1</span>手眼标定</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>平放在桌面上的 150&nbsp;mm 课程标记，从约 15 个手腕位姿拍摄的图像，以及各位姿的关节角</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>相机在法兰坐标系中的位姿 \(X\)、标记在基座坐标系中的位姿 \(B\)，以及由机械臂测得的标记边长</p></div></div>
+  <figure class="photo">
+    <img src="../../assets/img/lab_calibration.jpg" alt="实验室中的手眼标定">
+    <figcaption><b>图 1-1</b>实验室中的手眼标定。腕部相机对准桌面上的课程标记，显示器上是相机图像。</figcaption>
+  </figure>
+  <ul class="pts">
+    <li><b>标记角点与位姿。</b>标记按 ArUco 方块 <a class="cite" href="#refs">[1]</a> 检测，角点精确到亚像素。每张图像中的位姿由 IPPE <a class="cite" href="#refs">[2]</a> 求出；近乎正对的方块存在两个有效位姿，用方块内部深度测得的平面法向选出正确的一个。</li>
+    <li><b>自动选取约十五个视角。</b>机械臂从标记上方出发，先做八次小幅手腕转动（绕工具轴 ±22°，绕另外两轴 8–9°），再移动到标记周围的六个视角，倾角 14–27°，距离不同，相机滚转最大 ±45°。若某些视角丢失标记，最多用三个备用视角替补。</li>
+    <li><b>粗略估计。</b>起始视角与手腕转动给出手眼方程 <a class="cite" href="#refs">[3]</a> 的初始解（式 1-1）。依次尝试 OpenCV 中的四种解析解法，保留标记位姿最一致的一个；每个视角还会被单独剔除一次，避免某一视角的平面位姿取错而影响结果。该估计用于规划标记周围的六个视角。</li>
+    <li><b>联合优化。</b>随后对全部视角的角点重投影误差做 Levenberg–Marquardt 优化 <a class="cite" href="#refs">[4]</a>（式 1-2），并使用 Huber 权重 <a class="cite" href="#refs">[5]</a>：受反光、打印纸不够平整或机械臂轻微下垂影响的角点权重降低，但不丢弃任何视角。</li>
+    <li><b>由机械臂测量标记。</b>标记边长作为第十三个未知量。机械臂移动相机的距离是已知的，输入错误的边长无法用任何相机位姿解释，因此优化结果给出与机械臂运动一致的边长。界面中边长可以留空，此时由深度提供初值。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 1-1</span>视角 \(i\) 的手眼关系</p>
+    <div class="eq-body">\[ B = T_{bf,i}\; X\; T_{ct,i} \quad \text{对每个视角 } i, \qquad \sigma_B = \sqrt{\tfrac{1}{N} \textstyle\sum_i \left\| \mathbf t\!\left(T_{bf,i} X T_{ct,i}\right) - \mathbf t(B) \right\|^2} \]</div>
+    <dl class="eq-legend"><div><dt>\(T_{bf,i}\)</dt><dd>法兰在基座坐标系中的位姿，由关节角求得</dd></div><div><dt>\(T_{ct,i}\)</dt><dd>标记在相机坐标系中的位姿，由图像求得</dd></div><div><dt>\(X\)</dt><dd>相机在法兰坐标系中的位姿，即待求量</dd></div><div><dt>\(\sigma_B\)</dt><dd>各视角求得的标记位置的离散程度；保留离散最小的解法</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>式 1-2</span>全部视角的鲁棒拟合</p>
+    <div class="eq-body">\[ \begin{gathered} \min_{X,\, B,\, s}\ \sum_i \sum_{k=1}^{4} w_{ik} \left\| \pi\!\left(K,\ (T_{bf,i} X)^{-1} B\, s\, \mathbf o_k\right) - \mathbf u_{ik} \right\|^2 \\[0.8em] w_{ik} = \min\!\left(1,\ \frac{\delta}{e_{ik}}\right), \qquad \delta = 2\ \text{px} \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathbf o_k\)</dt><dd>标记坐标系中单位正方形的第 \(k\) 个角点</dd></div><div><dt>\(s\)</dt><dd>标记边长</dd></div><div><dt>\(\mathbf u_{ik}\)</dt><dd>视角 \(i\) 中检测到的第 \(k\) 个角点</dd></div><div><dt>\(\pi, K\)</dt><dd>针孔投影与相机内参</dd></div><div><dt>\(e_{ik}\)</dt><dd>该角点的重投影误差；权重最多更新八轮</dd></div></dl>
+  </div>
+  <details class="code">
+    <summary><span>代码节选</span><code>robust_handeye()</code><em>domino/calibration.py</em></summary>
+<pre><code>for _ in range(8):                               # reweighting rounds
+    r = residual(p, w)
+    lam = 1e-3
+    for _ in range(50):                          # Levenberg-Marquardt
+        J = numerical_jacobian(residual, p, w)
+        H, gr = J.T @ J, J.T @ r
+        step = np.linalg.solve(H + lam * np.diag(np.diag(H) + 1e-12), -gr)
+        r2 = residual(p + step, w)
+        if r2 @ r2 &lt; r @ r:
+            p, r, lam = p + step, r2, lam * 0.3
+        else:
+            lam *= 10
+    errors = np.linalg.norm(model(p) - corners, axis=2)
+    new_w = np.minimum(1.0, huber / np.maximum(errors, 1e-9))
+    if np.max(abs(new_w - w)) &lt; 1e-3:
+        break
+    w = new_w</code></pre>
+  </details>
+  <p class="why-h">验收检查</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>检查项</th><th>限值</th><th>不通过说明</th></tr></thead>
+      <tbody>
+        <tr><td>角点误差中位数</td><td>5&nbsp;px</td><td>各视角相互矛盾</td></tr>
+        <tr><td>远离拟合的角点</td><td>全部角点的 20%</td><td>整组视角不一致：标记或相机发生了移动</td></tr>
+        <tr><td>结束时重看起始视角</td><td>除机械臂自身回位误差外 2&nbsp;px</td><td>标定过程中有物体滑动</td></tr>
+        <tr><td>相机位置与朝向</td><td>距法兰 30&nbsp;cm 以内，光轴与工具轴夹角 60° 以内</td><td>结果在物理上不合理</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="depth">
+  <h2><span class="n">2</span>深度尺度与桌面平面</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>每个标定视角中标记处的原始深度，起始视角的深度图</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>必要时的深度修正 \((k_1, k_2)\)，以及基座坐标系中的桌面平面</p></div></div>
+  <ul class="pts">
+    <li><b>为何要检查深度。</b>出厂标定发生漂移的双目相机，深度会出现比例误差，或出现随距离平方增长的视差偏移误差。感知中的所有高度都会继承这一误差。</li>
+    <li><b>由几何得到参考值。</b>每个视角中，标记两个对角角点的距离已知为 \(s\sqrt2\)。将深度测得的对角线中点按这一距离重新缩放，即得到与深度尺度无关的标记中心真实距离，再与同一点的原始深度比较。</li>
+    <li><b>修正模型。</b>先拟合纯比例 \(k_1\)；只有当各视角的深度跨度超过 10&nbsp;cm、且二次项能使残差降低至少 30% 时，才加入二次项 \(k_2\)（式 2-1）。仅当修正在工作距离范围内改变深度 2&nbsp;mm 及以上时才启用，且至少需要六个视角测到标记。</li>
+    <li><b>桌面平面。</b>按<a href="perception.html#table">感知第 1 节</a>的方法，用起始视角的深度图拟合桌面平面。若可见的空桌面太少，则改用标记平面；桌面与标记相差超过 4&nbsp;mm 时给出提示，这通常说明打印纸没有放平。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 2-1</span>深度修正</p>
+    <div class="eq-body">\[ \hat z = k_1 z + k_2 z^2, \qquad \min_{k_1, k_2}\ \sum_j \left(k_1 z_j + k_2 z_j^2 - z_j^\ast\right)^2 + \lambda k_2^2 \]</div>
+    <dl class="eq-legend"><div><dt>\(z_j\)</dt><dd>视角 \(j\) 中标记中心处的原始深度</dd></div><div><dt>\(z_j^\ast\)</dt><dd>由标记几何得到的同一点距离</dd></div><div><dt>\(\lambda\)</dt><dd>二次项上的小阻尼，取视角数的 \(10^{-4}\) 倍</dd></div></dl>
+  </div>
+  <ul class="chips"><li>至少 6 个视角</li><li>跨度超过 10&nbsp;cm 才加二次项</li><li>偏差达 2&nbsp;mm 才修正</li></ul>
+</section>
+
+<section id="touch">
+  <h2><span class="n">3</span>指尖触碰标定</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>桌面上的一点、深度图、腕部力信号</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>法兰到指尖的真实长度 \(L\)</p></div></div>
+  <ul class="pts">
+    <li><b>按搭建时的方式测量表面。</b>相机从搭建时使用的同一扫描高度测量选定点的桌面高度，机械臂再将指尖移到其上方 5&nbsp;cm，工具竖直朝下。</li>
+    <li><b>两次触碰。</b>指尖以 5&nbsp;mm/s 下降，直到腕部力变化达到 8&nbsp;N，后退 3&nbsp;mm，再以 1&nbsp;mm/s 第二次触碰。两次接触的位置须相差 1.5&nbsp;mm 以内；若在预期表面以下 35&nbsp;mm 内没有接触，则停止搜索，不做任何修改。</li>
+    <li><b>误差相互抵消。</b>夹爪长度等于接触时的法兰高度减去相机测得的表面高度（式 3-1）。抓取与放置使用的正是这两个量，因此残余的深度误差会相互抵消，而不是叠加。没有力信号时，也可以手动点动指尖下降。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 3-1</span>由接触求夹爪长度</p>
+    <div class="eq-body">\[ L = z_f(\mathbf q_c) - z_s, \qquad \Delta L = L - \left(L_{\text{body}} + L_{\text{finger}}\right) \]</div>
+    <dl class="eq-legend"><div><dt>\(z_f(\mathbf q_c)\)</dt><dd>慢速接触时的法兰高度，由关节角求得</dd></div><div><dt>\(z_s\)</dt><dd>相机测得的表面高度</dd></div><div><dt>\(\Delta L\)</dt><dd>相对夹爪与手指名义长度的修正量</dd></div></dl>
+  </div>
+  <ul class="chips"><li>搜索 5&nbsp;mm/s</li><li>确认 1&nbsp;mm/s</li><li>力变化 8&nbsp;N</li><li>一致性 1.5&nbsp;mm</li></ul>
+</section>
+
+<section id="areas">
+  <h2><span class="n">4</span>工作区域</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>网页界面中在相机图像上的点击</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>积木区与搭建区在基座坐标系中的中心与朝向</p></div></div>
+  <ul class="pts">
+    <li><b>从点击到桌面。</b>经过点击像素的射线与桌面平面求交（式 4-1）。这两个区域不是物理区域，见<a href="../design/hardware.html#cell">硬件第 1 节</a>。</li>
+    <li><b>默认位置。</b>不点击时，两个区域放在相机注视点的两侧，相距 38&nbsp;cm，中间留出约 11&nbsp;cm 的空桌面用于推倒积木。</li>
+    <li><b>可达性检查。</b>对每个区域的四个角，分别在桌面以上 1&nbsp;cm 和 20&nbsp;cm、工具朝下的位姿下检查，报告没有逆运动学解的位姿。</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>式 4-1</span>像素到桌面点</p>
+    <div class="eq-body">\[ \mathbf r = R_{bc} \begin{bmatrix} (u - c_x)/f_x \\ (v - c_y)/f_y \\ 1 \end{bmatrix}, \qquad \mathbf p = \mathbf o - \frac{\mathbf n^\top \mathbf o + d}{\mathbf n^\top \mathbf r}\, \mathbf r \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathbf o, R_{bc}\)</dt><dd>相机在基座坐标系中的位置与姿态</dd></div><div><dt>\(\mathbf n, d\)</dt><dd>桌面平面</dd></div><div><dt>\(\mathbf p\)</dt><dd>点击对应的桌面点</dd></div></dl>
+  </div>
+</section>
+
+<section id="corner">
+  <h2><span class="n">5</span>角标记检查</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>搭建区一角处 50&nbsp;mm 标记（ID&nbsp;23）的图像</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>确认搭建坐标系、在搭建开始前修正，或停止并请操作员处理</p></div></div>
+  <ul class="pts">
+    <li><b>注册。</b>设定搭建区后，从两个相差 60° 的手腕朝向观察标记。只有两次测量一致（见下表）时，才记录标记相对搭建区的位姿；需要两个朝向，是因为单个视角中的朝向误差在另一视角中会表现为不同的平移。</li>
+    <li><b>每次测量的检查。</b>恰好一个未被遮挡、ID 与注册一致的标记；标记上至少 70% 的像素有有效深度；每条边与实测边长相差 2&nbsp;mm 以内；与周围桌面齐平，放在积木上的标记会被拒绝；平放倾斜不超过 8°。</li>
+    <li><b>搭建开始前。</b>在空的搭建区上，若两个朝向确认存在漂移且在修正限值内，则移动搭建坐标系；漂移更大时给出提示，不开始搭建。</li>
+    <li><b>搭建过程中。</b>每次放置检查都在机械臂空载且静止时重新观察标记。搭建开始后搭建坐标系不再移动：若标记不一致，运行停止并请操作员处理。若看不到标记，搭建继续，放置结果仅用深度检查。</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th></th><th>两个视角一致</th><th>搭建前允许修正</th></tr></thead>
+      <tbody>
+        <tr><td>搭建区角点的最大位移</td><td>1.8&nbsp;mm</td><td>5&nbsp;mm</td></tr>
+        <tr><td>朝向</td><td>0.4°</td><td>1°</td></tr>
+        <tr><td>高度</td><td>2&nbsp;mm</td><td>2&nbsp;mm</td></tr>
+        <tr><td>倾斜</td><td>1.5°</td><td>1.5°</td></tr>
+        <tr><td>两个手腕朝向的夹角</td><td colspan="2">27° 至 153°</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="refs" class="refs-sec">
+  <h2 class="refs-h">参考文献</h2>
+  <ol class="refs">
+    <li>Garrido-Jurado, S., Muñoz-Salinas, R., Madrid-Cuevas, F. J., Marín-Jiménez, M. J. (2014). <em>Automatic generation and detection of highly reliable fiducial markers under occlusion</em>. <span class="rv">Pattern Recognition, 47(6), 2280–2292.</span> <a class="rl" href="https://doi.org/10.1016/j.patcog.2014.01.005">doi.org/10.1016/j.patcog.2014.01.005</a></li>
+    <li>Collins, T., Bartoli, A. (2014). <em>Infinitesimal plane-based pose estimation</em>. <span class="rv">International Journal of Computer Vision, 109(3), 252–286.</span> <a class="rl" href="https://doi.org/10.1007/s11263-014-0725-5">doi.org/10.1007/s11263-014-0725-5</a></li>
+    <li>Tsai, R. Y., Lenz, R. K. (1989). <em>A new technique for fully autonomous and efficient 3D robotics hand/eye calibration</em>. <span class="rv">IEEE Transactions on Robotics and Automation, 5(3), 345–358.</span> <a class="rl" href="https://doi.org/10.1109/70.34770">doi.org/10.1109/70.34770</a></li>
+    <li>Marquardt, D. W. (1963). <em>An algorithm for least-squares estimation of nonlinear parameters</em>. <span class="rv">Journal of the Society for Industrial and Applied Mathematics, 11(2), 431–441.</span> <a class="rl" href="https://doi.org/10.1137/0111030">doi.org/10.1137/0111030</a></li>
+    <li>Huber, P. J. (1964). <em>Robust estimation of a location parameter</em>. <span class="rv">The Annals of Mathematical Statistics, 35(1), 73–101.</span> <a class="rl" href="https://doi.org/10.1214/aoms/1177703732">doi.org/10.1214/aoms/1177703732</a></li>
+  </ol>
+</section>

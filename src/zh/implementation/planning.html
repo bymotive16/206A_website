@@ -38,10 +38,6 @@
     <li><b>自上而下累计载荷。</b>从结构顶层向下逐层累计每块积木的质量及其上方载荷的质量加权位置，因此每块积木都按其实际承载进行检查。</li>
     <li><b>距边缘的裕量。</b>重心距支撑多边形边缘不足 1&nbsp;mm 即判为不稳定；裕量为正但较小时，标记为临界稳定。</li>
   </ul>
-  <figure class="photo-slot">
-    <div class="slot">截图待补：编辑器中一个违反 R5 的设计，不稳定的积木高亮并附提示信息</div>
-    <figcaption><b>图 1-1</b>违反规则 R5 而被拒绝的设计。</figcaption>
-  </figure>
   <div class="eq">
     <p class="eq-h"><span>式 1-1</span>积木 \(i\) 的静力稳定条件</p>
     <div class="eq-body">\[ \mathbf p_i = \frac{\sum_{k \in A(i)} m_k\, \mathbf x_k}{\sum_{k \in A(i)} m_k}, \qquad \operatorname{dist}\!\left(\mathbf p_i,\ \partial \mathcal H_i\right) \ge 1\ \text{mm}, \quad \mathbf p_i \in \mathcal H_i \]</div>
@@ -59,10 +55,6 @@
     <li><b>自由浮动夹爪。</b>这些检查使用与运动规划相同的 MuJoCo 碰撞模型，但只考虑不带机械臂的夹爪，因此无需求解逆运动学，搜索耗时为毫秒级。</li>
     <li><b>候选顺序。</b>候选积木按高度从低到高尝试；高度相同时，优先尝试手指间隙最大的积木。无法完成的状态会被记录，不再重复展开。</li>
   </ul>
-  <figure class="photo-slot">
-    <div class="slot">图待补：Temple 设计，每块积木按搭建顺序编号，并画出所选抓取</div>
-    <figcaption><b>图 2-1</b>搜索得到的搭建顺序。</figcaption>
-  </figure>
   <div class="eq">
     <p class="eq-h"><span>式 2-1</span>可作为下一块放置的积木</p>
     <div class="eq-body">\[ C(S) = \left\{\, i \notin S \;:\; \operatorname{supp}(i) \subseteq S,\ \ \operatorname{above}(i) \cap S = \varnothing,\ \ \mathcal G(i, S) \neq \varnothing \,\right\} \]</div>
@@ -99,10 +91,6 @@
     <li><b>失败判据。</b>任一积木相对目标位置平移超过 3&nbsp;mm 或转动超过 4°，即判定该阶段失败。</li>
     <li><b>对放置误差的鲁棒性。</b>将每块积木分别沿 \(x\)、\(y\) 及两条对角线方向故意偏移 2.5&nbsp;mm，相邻支撑层的偏移方向交替相反，再重复上述检查（式 3-1）。仅在此项中失败的设计被标记为“脆弱”。</li>
   </ul>
-  <figure class="photo-slot">
-    <div class="slot">图待补：同一个脆弱设计的仿真，精确放置时保持稳定，偏移 2.5&nbsp;mm 时倒塌</div>
-    <figcaption><b>图 3-1</b>脆弱设计的鲁棒性检查。</figcaption>
-  </figure>
   <div class="eq">
     <p class="eq-h"><span>式 3-1</span>积木 \(i\) 的对抗性放置偏移</p>
     <div class="eq-body">\[ \boldsymbol\delta_i = (-1)^{\ell(i)}\ \tau\, \mathbf u, \qquad \mathbf u \in \left\{ \hat{\mathbf x},\ \hat{\mathbf y},\ \tfrac{1}{\sqrt2}(\hat{\mathbf x} + \hat{\mathbf y}),\ \tfrac{1}{\sqrt2}(\hat{\mathbf x} - \hat{\mathbf y}) \right\}, \qquad \tau = 2.5\ \text{mm} \]</div>
@@ -119,10 +107,6 @@
     <li><b>逐一验证。</b>每组解代入正运动学，仅保留与目标误差小于 \(10^{-6}\) 的解。</li>
     <li><b>选取一组解。</b>每个关节按 \(2\pi\) 的整数倍平移到最接近当前构型的位置；超出关节限位、偏离肘部朝上的参考姿态过远，或肘部折叠超过 155° 的解被舍弃。</li>
   </ul>
-  <figure class="photo-slot">
-    <div class="slot">图待补：同一抓取位姿的八组关节解叠加显示，所选解高亮</div>
-    <figcaption><b>图 4-1</b>同一目标的解析解。</figcaption>
-  </figure>
   <div class="eq">
     <p class="eq-h"><span>式 4-1</span>肩部、腕部与肘部关节角</p>
     <div class="eq-body">\[ \begin{gathered} \theta_1 = \phi \pm \arccos\!\frac{d_4}{r} + \frac{\pi}{2}, \qquad \theta_5 = \pm \arccos\!\frac{p_x \sin\theta_1 - p_y \cos\theta_1 - d_4}{d_6} \\[0.8em] \theta_3 = \pm \arccos\!\frac{\|\mathbf p_{13}\|^2 - a_2^2 - a_3^2}{2\, a_2 a_3} \end{gathered} \]</div>
@@ -140,10 +124,6 @@
     <li><b>按部件设定间隙。</b>每一对部件有各自的最小距离：相机支架的裕量较大，抓取时手指与目标积木的裕量较小（见下表）。</li>
     <li><b>沿线段检测。</b>关节空间中的直线段以不超过 0.01&nbsp;rad 的步长检查，先查终点和中点附近，使被阻挡的线段尽早判定失败。</li>
   </ul>
-  <figure class="photo-slot">
-    <div class="slot">图待补：机械臂、夹爪与相机支架的碰撞几何体，阴影表示间隙范围</div>
-    <figcaption><b>图 5-1</b>规划器使用的碰撞模型。</figcaption>
-  </figure>
   <div class="eq">
     <p class="eq-h"><span>式 5-1</span>无碰撞构型</p>
     <div class="eq-body">\[ \begin{gathered} \operatorname{free}(\mathbf q) \iff \min_{(a, b)}\ d_{ab}(\mathbf q) \ge c_{ab} \\[0.8em] \text{若 } \ \|\mathbf o_a - \mathbf o_b\| - \rho_a - \rho_b \ge c_{ab}\text{，则跳过该对} \end{gathered} \]</div>
@@ -184,10 +164,6 @@
     <div class="eq-body">\[ \begin{gathered} \text{正向：}\quad v_{i+1} \leftarrow \min\!\left(v_{i+1},\ \sqrt{v_i^2 + 2\,a_i\,\Delta s_i}\right) \\[0.8em] \text{反向：}\quad v_i \leftarrow \min\!\left(v_i,\ \sqrt{v_{i+1}^2 + 2\,a_i\,\Delta s_i}\right) \end{gathered} \]</div>
     <dl class="eq-legend"><div><dt>\(v_i\)</dt><dd>节点 \(i\) 处的路径速度，先由关节速度上限与路径曲率限定，两端为零</dd></div><div><dt>\(a_i\)</dt><dd>由关节加速度上限得到的加速度界</dd></div><div><dt>\(\Delta s_i\)</dt><dd>节点 \(i\) 与 \(i+1\) 之间的弧长</dd></div></dl>
   </div>
-  <figure class="photo-slot">
-    <div class="slot slot-short">曲线待补：重定时后一次抓取放置循环中的关节角与路径速度</div>
-    <figcaption><b>图 6-1</b>一次循环的带时间轨迹。</figcaption>
-  </figure>
   <ul class="chips"><li>RRT 步长 0.25&nbsp;rad</li><li>最多 4000 次迭代</li><li>150 轮捷径优化</li><li>线段检查步长 0.01&nbsp;rad</li></ul>
 </section>
 
