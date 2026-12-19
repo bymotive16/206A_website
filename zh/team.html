@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>团队 · Domino Builder</title>
+<title>资源 · Domino Builder</title>
 <meta name="claude:search" content="Draft project website for a Berkeley robotics course project in which a UR7e arm builds user-designed structures from 3D-printed blocks. Light, academic page with a 3D build animation, method pages with equations, figures and code excerpts.">
 <meta name="color-scheme" content="light">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
-<link rel="stylesheet" href="../assets/css/site.css?v=a1b9c508">
+<link rel="stylesheet" href="../assets/css/site.css?v=d3286faf">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,10 +15,32 @@
 <header class="bar"><div class="bar-in">
 <a class="mark" href="../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg>Domino Builder</a>
 <button class="nav-toggle" aria-expanded="false" onclick="var b=this.closest('.bar');b.classList.toggle('open');this.setAttribute('aria-expanded',b.classList.contains('open'))">Menu</button>
-<nav class="nav" aria-label="Sections"><a href="../zh/index.html">项目介绍</a><a href="../zh/guide/demos.html">演示</a><a href="../zh/guide/user-guide.html">使用指南</a><a href="../zh/design/architecture.html">系统设计</a><a href="../zh/implementation/calibration.html">实现</a><a href="../zh/results/results.html">结果与讨论</a><a href="../zh/team.html" aria-current="page">团队</a></nav>
+<nav class="nav" aria-label="Sections"><a href="../zh/index.html">项目介绍</a><a href="../zh/guide/demos.html">演示</a><a href="../zh/guide/user-guide.html">使用指南</a><a href="../zh/design/architecture.html">系统设计</a><a href="../zh/implementation/calibration.html">实现</a><a href="../zh/results/results.html">结果与讨论</a><a href="../zh/team.html" aria-current="page">资源</a></nav>
 </div></header>
 <main id="main">
-<div class="tabs-gap"></div><header class="sec-head"><h1>团队</h1></header><div class="doc"><div></div><article class="prose"><div class="todo"><p class="todo-h">本页正在编写，计划包括：</p><ul><li>成员与分工</li></ul></div>
+<div class="tabs-gap"></div><header class="sec-head"><h1>资源</h1><p class="lede">项目的代码与幻灯片、团队成员，以及搭建这套系统所用的工具。</p></header><div class="doc"><aside class="toc" aria-label="On this page"><p>本页内容</p><ol><li><a href="#links">代码与幻灯片</a></li><li><a href="#team">团队</a></li><li><a href="#stack">技术栈</a></li><li><a href="#layout">代码结构</a></li></ol></aside><article class="prose"><section id="links">
+  <h2><span class="n">1</span>代码与幻灯片</h2>
+  <div class="res-links">
+    <a class="res-link gh" href="https://github.com/Peihao2021/eecs206a-final-project"><span class="res-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span><span class="res-tx"><b>GitHub 仓库</b><span>全部源代码：网页界面、感知、规划、执行器、MuJoCo 孪生和 ROS 2 桥接。</span><em>github.com/Peihao2021/eecs206a-final-project</em></span></a>
+    <a class="res-link sl" href="https://docs.google.com/presentation/d/1HzLck7ue9y0aoOLHT7sSyxPL6AGrdpIKsBgimwWdt_E"><span class="res-ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M7 8h6M7 11h10"/></svg></span><span class="res-tx"><b>期末展示幻灯片</b><span>课堂展示：问题、系统、实现与演示。</span><em>Google Slides</em></span></a>
+  </div>
+</section>
+
+<section id="team">
+  <h2><span class="n">2</span>团队</h2>
+  <p>EECS 206A，2026 秋季，第 24 组，加州大学伯克利分校。</p>
+  <ul class="members"><li class="mem"><span class="av" aria-hidden="true">XW</span><b>Xin Wen</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">PL</span><b>Peihao Li</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">ZL</span><b>Zichao Liang</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">SG</span><b>Shane Guo</b><span class="role">分工待补</span></li><li class="mem"><span class="av" aria-hidden="true">HJ</span><b>Hao Jiang</b><span class="role">分工待补</span></li></ul>
+</section>
+
+<section id="stack">
+  <h2><span class="n">3</span>技术栈</h2>
+  <div class="stack"><div class="sg sg0"><h3>机器人与硬件</h3><ul><li><b>UR7e</b><span>6 轴机械臂</span></li><li><b>Robotiq Hand-E</b><span>平行夹爪</span></li><li><b>Intel RealSense</b><span>腕部 RGB-D 相机</span></li><li><b>PLA 积木</b><span>3D 打印，10 mm 与 20 mm</span></li></ul></div><div class="sg sg1"><h3>机器人软件</h3><ul><li><b>ROS 2</b><span>驱动、轨迹控制器、相机节点</span></li><li><b>UR ROS 2 驱动</b><span>scaled joint trajectory controller</span></li><li><b>realsense2_camera</b><span>彩色与对齐的深度图像</span></li></ul></div><div class="sg sg2"><h3>算法与仿真</h3><ul><li><b>Python · NumPy</b><span>全部应用代码</span></li><li><b>OpenCV</b><span>ArUco、AprilTag、图像处理</span></li><li><b>MuJoCo</b><span>物理孪生与渲染</span></li></ul></div><div class="sg sg3"><h3>界面</h3><ul><li><b>FastAPI · Uvicorn</b><span>网页服务器与接口</span></li><li><b>three.js</b><span>三维设计编辑器</span></li><li><b>imageio-ffmpeg</b><span>录制视频</span></li></ul></div></div>
+</section>
+
+<section id="layout">
+  <h2><span class="n">4</span>代码结构</h2>
+  <ul class="tree"><li class="d0 dir"><code>eecs206a-final-project/</code><span>项目根目录</span></li><li class="d1"><code>run.sh</code><span>一条命令：环境、网页界面、自检</span></li><li class="d1"><code>requirements.txt</code><span>Python 依赖</span></li><li class="d1 dir"><code>domino/</code><span>应用本体</span></li><li class="d2"><code>server.py</code><span>网页服务器与接口</span></li><li class="d2"><code>structure.py · generator.py</code><span>设计规则、预设与随机结构</span></li><li class="d2"><code>perception.py</code><span>由 RGB-D 识别积木</span></li><li class="d2"><code>calibration.py · corner_marker.py</code><span>手眼、深度、触碰与角落标记标定</span></li><li class="d2"><code>assembly.py · planner.py · world.py</code><span>搭建顺序、运动规划与碰撞检查</span></li><li class="d2"><code>kinematics.py · grasps.py</code><span>UR7e 运动学与 Hand-E 抓取</span></li><li class="d2"><code>executor.py · placement_model.py</code><span>执行、放置检查与修复</span></li><li class="d2"><code>scene.py</code><span>MuJoCo 模型</span></li><li class="d2 dir"><code>backends/</code><span>孪生与真机两种机器人接口</span></li><li class="d1 dir"><code>bridge/</code><span>在 ROS 2 一侧运行的桥接程序</span></li><li class="d1 dir"><code>web/</code><span>浏览器界面</span></li><li class="d1 dir"><code>config/</code><span>参数</span></li><li class="d1 dir"><code>assets/</code><span>积木与机械臂的网格</span></li><li class="d1 dir"><code>scripts/</code><span>自检、批量测试、fake lab</span></li></ul>
+</section>
 </article></div><nav class="pager" aria-label="上一页与下一页"><a class="pcard prev" href="../zh/results/discussion.html"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>
 <g class="cr-body"><g class="cr-hop"><rect x="6" y="6" width="22" height="46" rx="4"/>
@@ -30,7 +52,7 @@
 <div class="foot-top">
 <div class="fbrand"><a class="fmark" href="../zh/index.html"><svg viewBox="0 0 26 18" aria-hidden="true"><rect x="0.75" y="0.75" width="7" height="16.5" fill="#9a9ea5" stroke="#1b1d21" stroke-width="1.5"/><rect x="9.5" y="6" width="15.75" height="5.5" fill="#b7865f" stroke="#1b1d21" stroke-width="1.5"/></svg><span>Domino Builder</span></a><p>一台 UR7e 机械臂，自主搭建用户在浏览器中设计的三维积木结构。</p>
 <a class="fgh" href="https://github.com/Peihao2021/eecs206a-final-project"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub 源代码</span></a></div>
-<nav class="fcol"><h3>项目</h3><ul><li><a href="../zh/index.html">项目介绍</a></li><li><a href="../zh/guide/demos.html">演示</a></li><li><a href="../zh/guide/user-guide.html">使用指南</a></li><li><a href="../zh/team.html">团队</a></li></ul></nav><nav class="fcol"><h3>系统设计</h3><ul><li><a href="../zh/design/architecture.html">系统架构</a></li><li><a href="../zh/design/hardware.html">硬件</a></li><li><a href="../zh/design/decisions.html">设计取舍</a></li></ul></nav><nav class="fcol"><h3>实现</h3><ul><li><a href="../zh/implementation/calibration.html">标定</a></li><li><a href="../zh/implementation/perception.html">感知</a></li><li><a href="../zh/implementation/planning.html">规划</a></li><li><a href="../zh/implementation/simulation.html">仿真</a></li><li><a href="../zh/implementation/execution.html">执行与恢复</a></li></ul></nav><nav class="fcol"><h3>结果与讨论</h3><ul><li><a href="../zh/results/results.html">结果</a></li><li><a href="../zh/results/discussion.html">讨论</a></li></ul></nav>
+<nav class="fcol"><h3>项目</h3><ul><li><a href="../zh/index.html">项目介绍</a></li><li><a href="../zh/guide/demos.html">演示</a></li><li><a href="../zh/guide/user-guide.html">使用指南</a></li><li><a href="../zh/team.html">资源</a></li></ul></nav><nav class="fcol"><h3>系统设计</h3><ul><li><a href="../zh/design/architecture.html">系统架构</a></li><li><a href="../zh/design/hardware.html">硬件</a></li><li><a href="../zh/design/decisions.html">设计取舍</a></li></ul></nav><nav class="fcol"><h3>实现</h3><ul><li><a href="../zh/implementation/calibration.html">标定</a></li><li><a href="../zh/implementation/perception.html">感知</a></li><li><a href="../zh/implementation/planning.html">规划</a></li><li><a href="../zh/implementation/simulation.html">仿真</a></li><li><a href="../zh/implementation/execution.html">执行与恢复</a></li></ul></nav><nav class="fcol"><h3>结果与讨论</h3><ul><li><a href="../zh/results/results.html">结果</a></li><li><a href="../zh/results/discussion.html">讨论</a></li></ul></nav>
 </div>
 <div class="foot-bot"><div class="fcourse"><svg class="critter prev" viewBox="0 0 64 56" aria-hidden="true">
 <rect class="cr-flat" x="36" y="42" width="24" height="10" rx="2.5"/>

@@ -36,7 +36,7 @@ const SECTIONS = [
   { id: "results", name: "Results & Discussion", pages: [
     { id: "results", name: "Results", href: "results/results.html" },
     { id: "discussion", name: "Discussion", href: "results/discussion.html" } ] },
-  { id: "team", name: "Team", pages: [{ id: "team", name: "Team", href: "team.html" }] },
+  { id: "team", name: "Resources", pages: [{ id: "team", name: "Resources", href: "team.html" }] },
 ];
 // cache busting: browsers keep site.css for a while; a content hash in the URL forces a fresh copy
 const crypto = require("crypto");
@@ -47,7 +47,7 @@ const ZH = { "Introduction": "项目介绍", "Demos": "演示", "User Guide": "�
   "Design": "系统设计", "System Architecture": "系统架构", "Hardware": "硬件", "Design Decisions": "设计取舍",
   "Implementation": "实现", "Calibration": "标定", "Perception": "感知", "Planning": "规划", "Simulation": "仿真",
   "Execution & Recovery": "执行与恢复", "Results & Discussion": "结果与讨论", "Results": "结果", "Discussion": "讨论", "Challenges": "困难与解决",
-  "Future Work": "未来工作", "Team": "团队" };
+  "Future Work": "未来工作", "Team": "团队", "Resources": "资源" };
 
 // one line per page for the previous / next cards
 const BLURB = {
@@ -65,7 +65,7 @@ const BLURB = {
   "results": ["What the system does on the real robot and in the twin", "系统在真机和孪生中做到了什么"],
   "discussion": ["Challenges, limitations and next steps", "困难、局限与下一步"],
   "future-work": ["What we would do next", "下一步的工作"],
-  "team": ["Who built what", "成员与分工"],
+  "team": ["Code, slides, team and tech stack", "代码、幻灯片、团队与技术栈"],
 };
 // a small block character for the cards: an upright block with eyes, wobbling on its base, beside a flat block
 const critter = side => `<svg class="critter ${side}" viewBox="0 0 64 56" aria-hidden="true">
