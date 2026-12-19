@@ -1,10 +1,10 @@
 <!--{"title": "仿真", "section": "implementation", "page": "simulation",
 "lede": "工作单元的 MuJoCo 模型与真机运行同一套程序：相同的感知、规划与执行代码，通过相同的机器人接口。每次真机搭建前，都先在这一数字孪生中、用从真实桌面扫描到的积木预演；批量测试则在多个设计上检验系统在标定误差与传感器噪声下的表现。",
 "tags": [["模型", ["MuJoCo", "UR7e", "Hand-E"]], ["传感器", ["渲染 RGB-D", "接触力"]], ["用途", ["预演", "批量测试"]]],
-"toc": [["worlds", "同一模型的三个场景"], ["physics", "孪生中的物理"], ["camera", "仿真深度相机"], ["mismatch", "无需真机的测试"], ["rehearsal", "真机搭建前的预演"], ["batch", "批量测试"]]}-->
+"toc": [["worlds", "同一模型的三个场景"], ["physics", "孪生中的物理"], ["camera", "仿真深度相机"], ["rehearsal", "真机搭建前的预演"], ["batch", "批量测试"], ["mismatch", "无需真机的测试"]]}-->
 
-<section id="pipeline" class="glance pipe-wrap" aria-label="流程总览">
-  <h2>流程总览</h2>
+<section id="pipeline" class="glance pipe-wrap" aria-label="本页概览">
+  <h2>本页概览</h2>
   <p class="pipe-group">构建孪生</p>
   <ol class="pipe noimg">
     <li><a href="#worlds"><span class="pn">1</span><b>同一模型，三个场景</b><small>物理、规划、仅夹爪</small></a></li>
@@ -13,9 +13,12 @@
   </ol>
   <p class="pipe-group">使用孪生</p>
   <ol class="pipe noimg">
-    <li><a href="#mismatch"><span class="pn">4</span><b>假实验室工位</b><small>测试真机流程</small></a></li>
-    <li><a href="#rehearsal"><span class="pn">5</span><b>预演</b><small>真机搭建的前提</small></a></li>
-    <li><a href="#batch"><span class="pn">6</span><b>批量测试</b><small>多个设计，含扰动</small></a></li>
+    <li><a href="#rehearsal"><span class="pn">4</span><b>预演</b><small>真机搭建的前提</small></a></li>
+    <li><a href="#batch"><span class="pn">5</span><b>批量测试</b><small>多个设计，含扰动</small></a></li>
+  </ol>
+  <p class="pipe-group">代替真机</p>
+  <ol class="pipe noimg">
+    <li><a href="#mismatch"><span class="pn">6</span><b>假实验室工位</b><small>无需真机测试整个系统</small></a></li>
   </ol>
 </section>
 
@@ -77,29 +80,8 @@
   </div>
 </section>
 
-<section id="mismatch">
-  <h2><span class="n">4</span>无需真机即可测试真机流程</h2>
-  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>经过设置的孪生：其真实的相机安装位姿、夹爪长度与桌面，与程序假定的不同</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>一个替代实验室工位的环境，可以运行每一步标定和完整搭建，并与已知真值对比</p></div></div>
-  <ul class="pts">
-    <li><b>为何需要。</b>正常预演（第 5 节）中，孪生直接按已保存的标定结果构建，程序的认知与仿真真值一致，因此在仿真中不会重新标定。这样的预演无法检验标定本身，也无法检验与实验室工位之间的 ROS&nbsp;2 连接。</li>
-    <li><b>假的实验室工位。</b>仓库中的测试程序 <code>scripts/fake_lab.py</code>，通过与实验室 UR7e 工位相同的 ROS&nbsp;2 话题、动作与服务对外提供孪生：关节状态、轨迹控制器、夹爪开合与相机图像流。网页界面连接它的方式与连接真机完全相同。</li>
-    <li><b>隐藏的真值。</b>在这个假工位中，相机与配置的安装位姿最多相差 3° 和 8&nbsp;mm，夹爪可以设得更长，桌面高度、桌面倾斜、深度尺度误差和角标记的偏移也都可以设置。因此操作员必须像在实验室一样完成手眼标定、触碰标定、工作区域与标记注册；该工位还会把积木的真实位姿和指尖间距写入文件，用于对比。</li>
-    <li><b>各种仿真分别用在哪里。</b>下表汇总了仿真真值何时与程序认知不同，以及是否需要标定。</li>
-  </ul>
-  <div class="table-wrap">
-    <table class="poses">
-      <thead><tr><th>使用场合</th><th>真值与认知</th><th>仿真中是否标定</th></tr></thead>
-      <tbody>
-        <tr><td>真机搭建前的预演（第 5 节）</td><td>相同：孪生使用已保存的标定与扫描到的桌面</td><td>不重新标定</td></tr>
-        <tr><td>假实验室工位（本节）</td><td>不同：安装位姿、夹爪、桌面，以及可选的深度尺度与标记</td><td>完整标定，与实验室相同</td></tr>
-        <tr><td>扰动模式下的批量测试（第 6 节）</td><td>略有不同：标定后残留的误差</td><td>不标定；检验系统对标定残差的鲁棒性</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
 <section id="rehearsal">
-  <h2><span class="n">5</span>真机搭建前的预演</h2>
+  <h2><span class="n">4</span>真机搭建前的预演</h2>
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>设计、真实桌面的扫描结果，以及为真机运行选定的设置</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>对这一具体情形的仿真搭建，以及开始真机运行的许可</p></div></div>
   <div class="stg">
     <ul class="pts">
@@ -109,22 +91,22 @@
     </ul>
     <figure class="stage-fig">
       <img src="../../assets/img/scene/scene_built.jpg" alt="在孪生中搭好的 Temple 设计">
-      <figcaption><b>图 5-1</b>Temple 设计在孪生中预演完成后的状态。</figcaption>
+      <figcaption><b>图 4-1</b>Temple 设计在孪生中预演完成后的状态。</figcaption>
     </figure>
   </div>
 </section>
 
 <section id="batch">
-  <h2><span class="n">6</span>批量测试</h2>
+  <h2><span class="n">5</span>批量测试</h2>
   <div class="io"><div class="io-b"><p class="io-l">输入</p><p>全部预设设计各两种积木摆放，外加 16 个随机生成的设计</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>每次运行的成败、最大放置误差与机械臂运动时间</p></div></div>
   <ul class="pts">
     <li><b>并行运行。</b>每次运行在独立进程中，从随机散放的积木搭建一个设计；同时运行十二个。</li>
     <li><b>随机设计。</b>生成器逐块生长设计，只保留满足<a href="planning.html#rules">规划第 1–2 节</a>中设计规则与夹爪检查的积木。</li>
-    <li><b>成功判据。</b>执行器完成运行，且每块积木与目标的偏差在 6&nbsp;mm 和 8° 以内（式 6-1），以物理场景中的真实位姿衡量。</li>
+    <li><b>成功判据。</b>执行器完成运行，且每块积木与目标的偏差在 6&nbsp;mm 和 8° 以内（式 5-1），以物理场景中的真实位姿衡量。</li>
     <li><b>扰动模式。</b>让机器人的认知与仿真真值之间的差异，接近标定后的真实单元（见下表）；每个因素也可以单独开启。结果见<a href="../results/results.html">结果</a>页。</li>
   </ul>
   <div class="eq">
-    <p class="eq-h"><span>式 6-1</span>一次运行的成功条件</p>
+    <p class="eq-h"><span>式 5-1</span>一次运行的成功条件</p>
     <div class="eq-body">\[ \forall k: \quad \left\| \mathbf p_k - \mathbf p_k^\ast \right\| < 6\ \text{mm} \quad \text{且} \quad \min_{S \in \mathcal S} \angle\!\left(R_k,\ R_k^\ast S\right) < 8^\circ \]</div>
     <dl class="eq-legend"><div><dt>\(\mathbf p_k, R_k\)</dt><dd>放在目标 \(k\) 处的积木的真实位姿</dd></div><div><dt>\(\mathbf p_k^\ast, R_k^\ast\)</dt><dd>目标位姿</dd></div><div><dt>\(\mathcal S\)</dt><dd>使长方体与自身重合的旋转</dd></div></dl>
   </div>
@@ -138,6 +120,27 @@
         <tr><td>深度噪声</td><td>名义噪声的三倍</td></tr>
         <tr><td>积木摩擦</td><td>0.30 至 0.55，而非 0.40</td></tr>
         <tr><td>桌面</td><td>沿随机方向倾斜 0.2° 至 0.9°</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="mismatch">
+  <h2><span class="n">6</span>不用真机测试整个系统</h2>
+  <div class="io"><div class="io-b"><p class="io-l">输入</p><p>经过设置的孪生：其真实的相机安装位姿、夹爪长度与桌面，与程序假定的不同</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">输出</p><p>一个替代实验室工位的环境，可以运行每一步标定和完整搭建，并与已知真值对比</p></div></div>
+  <ul class="pts">
+    <li><b>为何需要。</b>正常预演（第 4 节）中，孪生直接按已保存的标定结果构建，程序的认知与仿真真值一致，因此在仿真中不会重新标定。这样的预演无法检验标定本身，也无法检验与实验室工位之间的 ROS&nbsp;2 连接。</li>
+    <li><b>假的实验室工位。</b>仓库中的测试程序 <code>scripts/fake_lab.py</code>，通过与实验室 UR7e 工位相同的 ROS&nbsp;2 话题、动作与服务对外提供孪生：关节状态、轨迹控制器、夹爪开合与相机图像流。网页界面连接它的方式与连接真机完全相同。</li>
+    <li><b>隐藏的真值。</b>在这个假工位中，相机与配置的安装位姿最多相差 3° 和 8&nbsp;mm，夹爪可以设得更长，桌面高度、桌面倾斜、深度尺度误差和角标记的偏移也都可以设置。因此操作员必须像在实验室一样完成手眼标定、触碰标定、工作区域与标记注册；该工位还会把积木的真实位姿和指尖间距写入文件，用于对比。</li>
+    <li><b>各种仿真分别用在哪里。</b>下表汇总了仿真真值何时与程序认知不同，以及是否需要标定。</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>使用场合</th><th>真值与认知</th><th>仿真中是否标定</th></tr></thead>
+      <tbody>
+        <tr><td>真机搭建前的预演（第 4 节）</td><td>相同：孪生使用已保存的标定与扫描到的桌面</td><td>不重新标定</td></tr>
+        <tr><td>假实验室工位（本节）</td><td>不同：安装位姿、夹爪、桌面，以及可选的深度尺度与标记</td><td>完整标定，与实验室相同</td></tr>
+        <tr><td>扰动模式下的批量测试（第 5 节）</td><td>略有不同：标定后残留的误差</td><td>不标定；检验系统对标定残差的鲁棒性</td></tr>
       </tbody>
     </table>
   </div>

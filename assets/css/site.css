@@ -883,3 +883,11 @@ html[lang^="zh"] .prose ul.chips::before { content: "关键参数"; }
 .pager .pcard b { font-family: var(--serif); font-size: 1.6rem; font-weight: 650; line-height: 1.2; color: var(--ink); margin: 0.1rem 0 0.2rem; }
 .pager .pcard small { font-family: var(--sans); font-size: 0.97rem; color: #555b64; line-height: 1.45; }
 .pager .critter { width: 5.6rem; height: 4.9rem; }
+
+/* ---- table headers: readable, dark, set apart by a band, not by small grey type ---- */
+.table-wrap { padding: 0; overflow: hidden; background: #f7f8fa; }
+table.poses { width: 100%; border-collapse: collapse; }
+table.poses th { background: #e8ecf1; color: #1b1f25; font-family: var(--sans); font-size: 1.08rem; font-weight: 700; letter-spacing: 0;
+  padding: 0.95rem 1.2rem; border-bottom: 2px solid #c9d0d9; white-space: normal; }
+table.poses td { padding: 0.85rem 1.2rem; }
+.owned th { color: #1b1f25; font-size: 1.02rem; font-weight: 700; border-bottom: 2px solid #c9d0d9; }

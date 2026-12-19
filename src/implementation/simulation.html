@@ -1,10 +1,10 @@
 <!--{"title": "Simulation", "section": "implementation", "page": "simulation",
 "lede": "A MuJoCo model of the work cell runs the same program as the real robot: the same perception, planning and execution code, behind the same robot interface. Before every real build the design is rehearsed in this twin on the blocks scanned from the real table, and batch runs over many designs test the system under calibration errors and sensor noise.",
 "tags": [["Model", ["MuJoCo", "UR7e", "Hand-E"]], ["Sensors", ["Rendered RGB-D", "Contact force"]], ["Use", ["Rehearsal", "Batch tests"]]],
-"toc": [["worlds", "One model, three worlds"], ["physics", "Physics of the twin"], ["camera", "Simulated depth camera"], ["mismatch", "Testing without the robot"], ["rehearsal", "Rehearsal before every real build"], ["batch", "Batch tests"]]}-->
+"toc": [["worlds", "One model, three worlds"], ["physics", "Physics of the twin"], ["camera", "Simulated depth camera"], ["rehearsal", "Rehearsal before every real build"], ["batch", "Batch tests"], ["mismatch", "Testing without the robot"]]}-->
 
-<section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
-  <h2>Pipeline</h2>
+<section id="pipeline" class="glance pipe-wrap" aria-label="Overview">
+  <h2>Overview</h2>
   <p class="pipe-group">Building the twin</p>
   <ol class="pipe noimg">
     <li><a href="#worlds"><span class="pn">1</span><b>One model, three worlds</b><small>Physics, planning, gripper only</small></a></li>
@@ -13,9 +13,12 @@
   </ol>
   <p class="pipe-group">Using the twin</p>
   <ol class="pipe noimg">
-    <li><a href="#mismatch"><span class="pn">4</span><b>Fake lab station</b><small>Test the real-robot path</small></a></li>
-    <li><a href="#rehearsal"><span class="pn">5</span><b>Rehearsal</b><small>Required before a real build</small></a></li>
-    <li><a href="#batch"><span class="pn">6</span><b>Batch tests</b><small>Many designs, with stress</small></a></li>
+    <li><a href="#rehearsal"><span class="pn">4</span><b>Rehearsal</b><small>Required before a real build</small></a></li>
+    <li><a href="#batch"><span class="pn">5</span><b>Batch tests</b><small>Many designs, with stress</small></a></li>
+  </ol>
+  <p class="pipe-group">Standing in for the robot</p>
+  <ol class="pipe noimg">
+    <li><a href="#mismatch"><span class="pn">6</span><b>Fake lab station</b><small>The whole system, no robot</small></a></li>
   </ol>
 </section>
 
@@ -77,29 +80,8 @@
   </div>
 </section>
 
-<section id="mismatch">
-  <h2><span class="n">4</span>Testing the real-robot path without the robot</h2>
-  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The twin, configured so that its true camera mount, gripper length and table differ from what the program assumes</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A stand-in for the lab station on which every calibration step and the whole build can be run and compared with a known truth</p></div></div>
-  <ul class="pts">
-    <li><b>Why it is needed.</b> In the normal rehearsal (section 5) the twin is built from the saved calibration, so the program's belief and the simulated truth agree and calibration is never repeated in simulation. That rehearsal therefore cannot test calibration itself, nor the ROS&nbsp;2 connection to the lab station.</li>
-    <li><b>A fake lab station.</b> A test program in the repository, <code>scripts/fake_lab.py</code>, exposes the twin through the same ROS&nbsp;2 topics, action and service as the lab's UR7e station: joint states, the trajectory controller, the gripper toggle and the camera streams. The web interface connects to it exactly as it connects to the real robot.</li>
-    <li><b>A hidden truth.</b> In this fake station the camera is mounted up to 3° and 8&nbsp;mm away from the configured mount, the gripper can be made longer, and the table height, a table tilt, a depth-scale error and an offset of the corner marker can be set. The operator therefore has to run hand-eye calibration, touch-off, work areas and marker registration as in the lab, and the station writes the true block poses and gripper gap to a file for comparison.</li>
-    <li><b>Where each kind of simulation is used.</b> The table below summarises when the simulated truth differs from the program's belief and whether calibration is run.</li>
-  </ul>
-  <div class="table-wrap">
-    <table class="poses">
-      <thead><tr><th>Where</th><th>Truth versus belief</th><th>Calibration in simulation</th></tr></thead>
-      <tbody>
-        <tr><td>Rehearsal before a real build (section 5)</td><td>The same: the twin uses the saved calibration and the scanned table</td><td>Not repeated</td></tr>
-        <tr><td>Fake lab station (this section)</td><td>Different: mount, gripper, table, optionally depth scale and marker</td><td>Run in full, as in the lab</td></tr>
-        <tr><td>Batch tests in stress mode (section 6)</td><td>Slightly different: the residual errors left after a calibration</td><td>Not run; tests robustness to what calibration leaves behind</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
 <section id="rehearsal">
-  <h2><span class="n">5</span>Rehearsal before every real build</h2>
+  <h2><span class="n">4</span>Rehearsal before every real build</h2>
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The design, the scan of the real table, and the settings chosen for the real run</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A simulated build of exactly that situation, and permission to start the real run</p></div></div>
   <div class="stg">
     <ul class="pts">
@@ -109,22 +91,22 @@
     </ul>
     <figure class="stage-fig">
       <img src="../assets/img/scene/scene_built.jpg" alt="Temple design built in the twin">
-      <figcaption><b>Figure 5-1.</b> The Temple design after a rehearsal in the twin.</figcaption>
+      <figcaption><b>Figure 4-1.</b> The Temple design after a rehearsal in the twin.</figcaption>
     </figure>
   </div>
 </section>
 
 <section id="batch">
-  <h2><span class="n">6</span>Batch tests</h2>
+  <h2><span class="n">5</span>Batch tests</h2>
   <div class="io"><div class="io-b"><p class="io-l">Input</p><p>All preset designs with two supply layouts each, plus 16 randomly generated designs</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>For every run: success, the worst placement error and the robot motion time</p></div></div>
   <ul class="pts">
     <li><b>Parallel runs.</b> Each run builds one design from a randomly scattered supply in its own process; twelve run at a time.</li>
     <li><b>Random designs.</b> The generator grows a design block by block and keeps only blocks that satisfy the design rules and the gripper checks of <a href="planning.html#rules">Planning 1–2</a>.</li>
-    <li><b>Success criterion.</b> A run succeeds when the executor finishes and every block lies within 6&nbsp;mm and 8° of its target (Eq. 6-1), measured against the true poses in the physics world.</li>
+    <li><b>Success criterion.</b> A run succeeds when the executor finishes and every block lies within 6&nbsp;mm and 8° of its target (Eq. 5-1), measured against the true poses in the physics world.</li>
     <li><b>Stress mode.</b> The robot's belief is made to differ from the simulated truth the way a calibrated real cell does (table below); each factor can also be switched on alone. Results are reported on the <a href="../results/results.html">Results</a> page.</li>
   </ul>
   <div class="eq">
-    <p class="eq-h"><span>Eq. 6-1</span>Success of a run</p>
+    <p class="eq-h"><span>Eq. 5-1</span>Success of a run</p>
     <div class="eq-body">\[ \forall k: \quad \left\| \mathbf p_k - \mathbf p_k^\ast \right\| < 6\ \text{mm} \quad \text{and} \quad \min_{S \in \mathcal S} \angle\!\left(R_k,\ R_k^\ast S\right) < 8^\circ \]</div>
     <dl class="eq-legend"><div><dt>\(\mathbf p_k, R_k\)</dt><dd>true pose of the block placed at target \(k\)</dd></div><div><dt>\(\mathbf p_k^\ast, R_k^\ast\)</dt><dd>target pose</dd></div><div><dt>\(\mathcal S\)</dt><dd>rotations that map a box onto itself</dd></div></dl>
   </div>
@@ -138,6 +120,27 @@
         <tr><td>Depth noise</td><td>Three times the nominal noise</td></tr>
         <tr><td>Block friction</td><td>0.30 to 0.55 instead of 0.40</td></tr>
         <tr><td>Table</td><td>Tilted 0.2° to 0.9° in a random direction</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="mismatch">
+  <h2><span class="n">6</span>Testing the whole system without the robot</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The twin, configured so that its true camera mount, gripper length and table differ from what the program assumes</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A stand-in for the lab station on which every calibration step and the whole build can be run and compared with a known truth</p></div></div>
+  <ul class="pts">
+    <li><b>Why it is needed.</b> In the normal rehearsal (section 4) the twin is built from the saved calibration, so the program's belief and the simulated truth agree and calibration is never repeated in simulation. That rehearsal therefore cannot test calibration itself, nor the ROS&nbsp;2 connection to the lab station.</li>
+    <li><b>A fake lab station.</b> A test program in the repository, <code>scripts/fake_lab.py</code>, exposes the twin through the same ROS&nbsp;2 topics, action and service as the lab's UR7e station: joint states, the trajectory controller, the gripper toggle and the camera streams. The web interface connects to it exactly as it connects to the real robot.</li>
+    <li><b>A hidden truth.</b> In this fake station the camera is mounted up to 3° and 8&nbsp;mm away from the configured mount, the gripper can be made longer, and the table height, a table tilt, a depth-scale error and an offset of the corner marker can be set. The operator therefore has to run hand-eye calibration, touch-off, work areas and marker registration as in the lab, and the station writes the true block poses and gripper gap to a file for comparison.</li>
+    <li><b>Where each kind of simulation is used.</b> The table below summarises when the simulated truth differs from the program's belief and whether calibration is run.</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Where</th><th>Truth versus belief</th><th>Calibration in simulation</th></tr></thead>
+      <tbody>
+        <tr><td>Rehearsal before a real build (section 4)</td><td>The same: the twin uses the saved calibration and the scanned table</td><td>Not repeated</td></tr>
+        <tr><td>Fake lab station (this section)</td><td>Different: mount, gripper, table, optionally depth scale and marker</td><td>Run in full, as in the lab</td></tr>
+        <tr><td>Batch tests in stress mode (section 5)</td><td>Slightly different: the residual errors left after a calibration</td><td>Not run; tests robustness to what calibration leaves behind</td></tr>
       </tbody>
     </table>
   </div>
