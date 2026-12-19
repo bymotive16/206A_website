@@ -1,2 +1,150 @@
-<!--{"title": "Execution & Recovery", "section": "implementation", "page": "execution"}-->
-<div class="todo"><p class="todo-h">This page is being written. Planned content:</p><ul><li>Pick-and-place sequence and gentle release</li><li>Placement checks</li><li>Graded handling and repair</li></ul></div>
+<!--{"title": "Execution & Recovery", "section": "implementation", "page": "execution",
+"lede": "Execution turns the build order into motion, one block at a time: pick it up, carry it, set it down, and look at what happened. A block that ended up somewhere else is put right before the next one is placed, and the finished structure is checked once more at the end. The same code drives the simulated and the real robot.",
+"tags": [["Robot", ["UR7e", "Hand-E", "Wrist force"]], ["Checks", ["Wrist depth views", "Render and compare"]], ["Operator", ["Web interface"]]],
+"toc": [["cycle", "The pick-and-place cycle"], ["release", "Setting a block down"], ["check", "Checking each placement"], ["graded", "Inconclusive checks"], ["repair", "Repair"], ["final", "Final check"]]}-->
+
+<section id="pipeline" class="glance pipe-wrap" aria-label="Pipeline">
+  <h2>Pipeline</h2>
+  <p class="pipe-group">For every block</p>
+  <ol class="pipe noimg four">
+    <li><a href="#cycle"><span class="pn">1</span><b>Pick and carry</b><small>Whole cycle planned first</small></a></li>
+    <li><a href="#release"><span class="pn">2</span><b>Set down</b><small>Slow, close, against the drag</small></a></li>
+    <li><a href="#check"><span class="pn">3</span><b>Check</b><small>Agreeing wrist views</small></a></li>
+    <li><a href="#repair"><span class="pn">4</span><b>Repair</b><small>At most two retries</small></a></li>
+  </ol>
+  <p class="pipe-group">When a check cannot decide, and at the end</p>
+  <ol class="pipe noimg four">
+    <li><a href="#graded"><span class="pn">5</span><b>Graded response</b><small>Continue, ask, or keep clear</small></a></li>
+    <li><a href="#final"><span class="pn">6</span><b>Final check</b><small>The whole structure once more</small></a></li>
+  </ol>
+</section>
+
+<section id="cycle">
+  <h2><span class="n">1</span>The pick-and-place cycle</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The next step of the build order, the scanned supply blocks, the run settings from the web interface</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>The block released at its target, with every motion of the cycle planned before the arm moves</p></div></div>
+  <figure class="photo">
+    <img src="../assets/img/lab_build.jpg" alt="The arm carrying a block to the build area in the lab">
+    <figcaption><b>Figure 1-1.</b> A build in the lab. The supply blocks stand on the left; the arm carries one to the build area, where the corner marker lies.</figcaption>
+  </figure>
+  <ul class="pts">
+    <li><b>Choose a block.</b> A supply block of the required type is chosen. Before the pick, the wrist camera takes a close-up of it and its pose is accepted only if it agrees with the overview (<a href="perception.html#views">Perception 6</a>).</li>
+    <li><b>Plan the whole cycle first.</b> Approach, grasp, lift, carry, lower, release and retreat are all planned, with collision checks, before the arm moves (<a href="planning.html#motion">Planning 6</a>). A candidate block or grasp that fails anywhere in the cycle is discarded without touching anything.</li>
+    <li><b>Grasp.</b> The lab gripper can only open fully and close, so every grasp starts 50&nbsp;mm open and closes until contact. The gripper reports whether it holds something, which is checked after closing and again after the carry.</li>
+    <li><b>Routes on the real robot.</b> In a direct pick a standing block is picked from above and placed as it stands; in a knock-over it is first pushed over on free table and then picked lying flat. The web interface also offers an in-hand turn on the real robot, but our demonstrations used only the first two; see <a href="../design/decisions.html#d4-3">Design Decisions 4.3</a>.</li>
+  </ul>
+  <p class="why-h">Run settings chosen in the web interface</p>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Setting</th><th>What it changes</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Pick routes</td><td>Which ways a supply block may reach its pose: direct only; direct or knock-over; or direct, knock-over or in-hand turn</td><td>Direct only</td></tr>
+        <tr><td>Robot speed</td><td>Scales joint velocity and acceleration limits</td><td>60%</td></tr>
+        <tr><td>Check every block</td><td>Looks at the build area after each release (section 3)</td><td>On</td></tr>
+        <tr><td>Set blocks down by feel</td><td>Releases when the wrist force sensor feels the support, instead of at a computed height</td><td>Off</td></tr>
+        <tr><td>Release height adjustment</td><td>Raises or lowers the release, separately on the table and on blocks</td><td>0&nbsp;mm</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="release">
+  <h2><span class="n">2</span>Setting a block down</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The target pose, the measured heights of the supporting blocks, any drag measured on an earlier attempt</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>The release pose and the motion down to it</p></div></div>
+  <ul class="pts">
+    <li><b>Slow and close.</b> The block is lowered quickly to 15&nbsp;mm above its support and then at 6&nbsp;cm/s, and the gripper opens about 1&nbsp;mm above the support, or 3&nbsp;mm for a slender post on an upper layer (Eq. 2-1). The reasons for an open-loop release are given in <a href="../design/decisions.html#d4-2">Design Decisions 4.2</a>.</li>
+    <li><b>Measured supports.</b> When every supporting block was measured after its own placement and their tops agree within 2&nbsp;mm, a top that sits 1.5&nbsp;mm or more above its design height raises the release by that amount, at most 2&nbsp;mm. A support that reads low never lowers it, so a depth error cannot press the block into the one below.</li>
+    <li><b>Touching neighbours.</b> Where the design has two blocks touching, the block comes down 2&nbsp;mm away from its neighbour and 2.5&nbsp;mm above the support, slides in, and is lowered the last bit, so a neighbour that is a millimetre off is not dragged along.</li>
+    <li><b>Against the drag.</b> If a block was measured to have moved sideways on release, the retry of that block aims against the measured drag (Eq. 2-2). The correction is kept for that block only.</li>
+    <li><b>Force as a guard.</b> During the faster part of the descent, an unexpected contact above 15&nbsp;N stops the arm with the jaws closed. Setting blocks down by feel remains available as a setting (section 1).</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 2-1</span>Release height</p>
+    <div class="eq-body">\[ \begin{gathered} z_{\text{rel}} = z_{\text{sup}} + \max\!\left(0,\ \Delta z_{\text{sup}}\right) + \delta + t \\[0.8em] \delta = 3\ \text{mm for a slender post on an upper layer}, \qquad \delta = 1\ \text{mm otherwise} \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(z_{\text{sup}}\)</dt><dd>design height of the supporting surface</dd></div><div><dt>\(\Delta z_{\text{sup}}\)</dt><dd>measured excess height of the supports, used only when they agree, limited to 2&nbsp;mm</dd></div><div><dt>\(\delta\)</dt><dd>gap left under the block when the gripper opens</dd></div><div><dt>\(t\)</dt><dd>release height adjustment set in the web interface</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 2-2</span>Compensating the drag on a retry</p>
+    <div class="eq-body">\[ \mathbf d = \mathbf r + \mathbf b_{\text{prev}}, \qquad \mathbf b = \mathbf d \cdot \min\!\left(0.75,\ \frac{\ell}{\|\mathbf d\|}\right), \qquad \mathbf p_{\text{rel}} \leftarrow \mathbf p_{\text{rel}} - \mathbf b \]</div>
+    <dl class="eq-legend"><div><dt>\(\mathbf r\)</dt><dd>horizontal offset measured after the release, used when between 5 and 15&nbsp;mm</dd></div><div><dt>\(\mathbf b_{\text{prev}}\)</dt><dd>correction already applied on that attempt</dd></div><div><dt>\(\ell\)</dt><dd>largest correction: 3&nbsp;mm on blocks, 6&nbsp;mm on the table</dd></div></dl>
+  </div>
+  <ul class="chips"><li>Slow from 15&nbsp;mm above</li><li>Final speed 6&nbsp;cm/s</li><li>Gap 1&nbsp;mm, posts 3&nbsp;mm</li><li>Contact stop 15&nbsp;N</li></ul>
+</section>
+
+<section id="check">
+  <h2><span class="n">3</span>Checking each placement</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>Wrist depth views of the build area, the expected poses of all blocks placed so far</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>One state for the block just released: in place, shifted, fallen, missing, or undecided</p></div></div>
+  <ul class="pts">
+    <li><b>One view first.</b> With the arm empty and still, the camera looks at the build area from above. The block's top outline is measured at its expected height with the method of <a href="perception.html#rect">Perception 4</a>, and compared with the target (Eq. 3-1).</li>
+    <li><b>More views when needed.</b> If the first view does not show the block in place, the wrist moves 5.5&nbsp;cm to either side along the build area and looks again, up to two more times. Moving sideways, rather than up or down, is what changes how the depth edges fall.</li>
+    <li><b>Agreement before action.</b> A block is only declared shifted, fallen or missing when two views from camera positions at least 3&nbsp;cm apart reach the same conclusion and place it within 3.5&nbsp;mm and 4° of each other. A single faulty or repeated frame cannot start a repair.</li>
+    <li><b>Render and compare as confirmation.</b> When depth cannot decide, every candidate pose of the block is rendered together with the other blocks into each view and scored against depth, image edges and appearance (Eq. 3-2). It can confirm a block as placed, but never starts a repair by itself; see <a href="../design/decisions.html#d5-1">Design Decisions 5.1</a>.</li>
+  </ul>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 3-1</span>In place, and two views that agree</p>
+    <div class="eq-body">\[ \begin{gathered} \text{in place: } \ \left\| \Delta \mathbf p_{xy} \right\| \le 5\ \text{mm} \ \text{ and } \ |\Delta\psi| \le 7^\circ \\[0.8em] \text{agree: } \ \|\mathbf c_a - \mathbf c_b\| \ge 30\ \text{mm}, \quad s_a = s_b, \quad \|\mathbf p_a - \mathbf p_b\| \le 3.5\ \text{mm}, \quad |\psi_a - \psi_b| \le 4^\circ \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(\Delta \mathbf p_{xy}, \Delta\psi\)</dt><dd>offset and heading error from the target</dd></div><div><dt>\(\mathbf c_a, \mathbf c_b\)</dt><dd>camera positions of the two views</dd></div><div><dt>\(s\)</dt><dd>state found in a view</dd></div><div><dt>\(\mathbf p, \psi\)</dt><dd>block position and heading measured in a view</dd></div></dl>
+  </div>
+  <div class="eq">
+    <p class="eq-h"><span>Eq. 3-2</span>Render-and-compare score of a pose hypothesis \(h\)</p>
+    <div class="eq-body">\[ \begin{gathered} J(h) = \sum_{v} \left( C_{\text{depth}} + C_{\text{table}} + C_{\text{face}} + C_{\text{edge}} \right) + P(h) \\[0.8em] C_{\text{depth}} = \frac{1}{100} \sum_{\text{pixels}} \frac{\min\left(|z_{\text{obs}} - z_h|,\ \tau\right)}{\tau} \\[0.8em] P(h) = \min\!\left(\tfrac12 \left(\tfrac{s}{6\ \text{mm}}\right)^2\!,\ 3\right) + \min\!\left(\tfrac12 \left(\tfrac{\psi}{10^\circ}\right)^2\!,\ 3\right) + P_{\text{lean}} \end{gathered} \]</div>
+    <dl class="eq-legend"><div><dt>\(C_{\text{table}}\)</dt><dd>pixels rendered as table should look like bare table, and pixels rendered as block should not</dd></div><div><dt>\(C_{\text{face}}\)</dt><dd>each visible face should have one uniform appearance</dd></div><div><dt>\(C_{\text{edge}}\)</dt><dd>distance from every visible box edge to an image edge of the same direction</dd></div><div><dt>\(\tau\)</dt><dd>truncation of the depth residual, 8&nbsp;mm</dd></div><div><dt>\(s, \psi\)</dt><dd>shift and turn of the hypothesis from the target; large errors need clear evidence</dd></div><div><dt>\(P_{\text{lean}}\)</dt><dd>a fixed cost for a leaning block plus a cost per degree</dd></div></dl>
+  </div>
+  <p class="ref">A hypothesis is confident when every pose within one cost unit of the best lies within 2&nbsp;mm and 4° of it, and every other block type scores worse.</p>
+  <details class="code">
+    <summary><span>Code excerpt</span><code>_agree_release()</code><em>domino/executor.py</em></summary>
+<pre><code>def _agree_release(self, a, b):
+    if a["state"] != b["state"] or a["state"] == "unknown" or np.linalg.norm(a["camera"] - b["camera"]) &lt; 0.030:
+        return False
+    if a["state"] in ("ok", "absent"):
+        return True
+    Apose, Bpose = a["pose"], b["pose"]
+    return (a["orient"] == b["orient"] and Apose is not None and Bpose is not None
+            and np.linalg.norm(Apose[:3, 3] - Bpose[:3, 3]) &lt;= 0.0035
+            and self._release_yaw_difference(Apose, Bpose) &lt;= 4)</code></pre>
+  </details>
+</section>
+
+<section id="graded">
+  <h2><span class="n">4</span>Inconclusive checks</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>A check that left the block undecided, and what each view showed</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>Continue, ask the operator, or keep the block as an obstacle and build around it</p></div></div>
+  <ul class="pts">
+    <li><b>Why checks stay undecided.</b> The top of a thin post is only 10&nbsp;×&nbsp;25&nbsp;mm; on upper layers its depth is sparse and a fitted plane often reads 8–15° of tilt on posts confirmed upright.</li>
+    <li><b>Graded by the evidence.</b> The response depends on whether any view speaks against the release pose (table below). The reasoning behind this design is in <a href="../design/decisions.html#d5-2">Design Decisions 5.2</a>.</li>
+    <li><b>The operator's choices.</b> The web interface shows the camera views and asks whether the block stands correctly. The operator can continue, put the block right by hand and then continue, or stop. Every answer is recorded with the run.</li>
+    <li><b>Kept as an obstacle.</b> Without an answer, the block's observed volume is added to the planning scene. Blocks that depend on it wait; independent parts of the structure are still built.</li>
+  </ul>
+  <div class="table-wrap">
+    <table class="poses">
+      <thead><tr><th>Evidence in the views</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing against the release: depth missing, views that disagree, a top that reads low</td><td>Continue, assuming the block stands where it was released</td></tr>
+        <tr><td>Something against it: a top 2&nbsp;mm high or tilted, the target looking empty, or every view putting the block in the same wrong place</td><td>Pause and ask the operator</td></tr>
+        <tr><td>Two agreeing views: shifted, fallen or missing</td><td>Repair automatically (section 5)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="repair">
+  <h2><span class="n">5</span>Repair</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>A block confirmed shifted, fallen or missing, the current scene</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>The step done again, or the block left in place with its dependants deferred</p></div></div>
+  <ul class="pts">
+    <li><b>Look again, then retry.</b> A step that went wrong does not end the build. The supply and build areas are looked at again and the step is retried, at most twice.</li>
+    <li><b>Shifted.</b> The block is picked up again where it was measured and placed again, aiming against the measured drag (Eq. 2-2).</li>
+    <li><b>Fallen.</b> A fallen post is stood up again when the permitted routes allow it; otherwise a spare block of the same type is used, or the operator is asked to stand it up.</li>
+    <li><b>Missing.</b> The strip of table between the supply and build areas is searched, since a block dropped during the carry lies there.</li>
+    <li><b>Loaded blocks stay.</b> A block that already carries another one is not moved, even if it is slightly off, because moving it could bring down the blocks above.</li>
+    <li><b>Resume after a stop.</b> When a stopped build is started again, the blocks already standing in the build area are recognised and kept, and the build continues from there.</li>
+  </ul>
+  <ul class="chips"><li>Retries per step 2</li><li>Repair beyond 5&nbsp;mm or 7°</li><li>Agreement 3.5&nbsp;mm and 4°</li></ul>
+</section>
+
+<section id="final">
+  <h2><span class="n">6</span>Final check</h2>
+  <div class="io"><div class="io-b"><p class="io-l">Input</p><p>The finished structure</p></div><div class="io-arr" aria-hidden="true">→</div><div class="io-b out"><p class="io-l">Output</p><p>A block-by-block report, and at most one correction</p></div></div>
+  <ul class="pts">
+    <li><b>The whole structure once more.</b> Every block was checked when it was released, but a later transfer can still disturb one. At the end the camera looks at the whole structure and compares every block with its target.</li>
+    <li><b>A second, higher look.</b> If something seems wrong, a view 3.5&nbsp;cm higher separates a temporary loss of depth from a real deviation.</li>
+    <li><b>One correction.</b> A single displaced block that carries nothing is placed again once. Anything else is written to the build report and the structure is left as it stands.</li>
+  </ul>
+</section>

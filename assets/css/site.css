@@ -891,3 +891,4 @@ table.poses th { background: #e8ecf1; color: #1b1f25; font-family: var(--sans); 
   padding: 0.95rem 1.2rem; border-bottom: 2px solid #c9d0d9; white-space: normal; }
 table.poses td { padding: 0.85rem 1.2rem; }
 .owned th { color: #1b1f25; font-size: 1.02rem; font-weight: 700; border-bottom: 2px solid #c9d0d9; }
+.prose p.ref { font-size: 1.02rem; line-height: 1.6; color: #2f343c; }
